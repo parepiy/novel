@@ -2,7 +2,8 @@
  *
  * Everything the app needs, in one file: library (add / edit / delete, reading
  * status, date added, date finished), cover upload, 🔔 reminders + push,
- * 💡 suggestions, 🔖 bookmarks, 💾 backup / restore, 🏷️ tag tools, ☑️ bulk edits.
+ * 💡 suggestions, 🔖 bookmarks, 💾 backup / restore, 🏷️ tag tools, ☑️ bulk edits,
+ * ✨ filling the add form from a ReadAWrite or Wattpad link.
  *
  * HOW TO INSTALL
  *  1. In the app: 🔑 → "📋 คัดลอก Code.gs".
@@ -598,10 +599,11 @@ function ltBlocked_(title) {
   return /just a moment|attention required|access denied|security check|captcha|cloudflare|ยืนยันตัวตน|forbidden|not found|404/i.test(title);
 }
 
+const UA_ = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 function ltFetch_(urls) {
   const req = u => ({
     url: u, muteHttpExceptions: true, followRedirects: true,
-    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', 'Accept-Language': 'th,en;q=0.8' }
+    headers: { 'User-Agent': UA_, 'Accept-Language': 'th,en;q=0.8' }
   });
   try { return UrlFetchApp.fetchAll(urls.map(req)); }
   catch (e) {   // one bad link fails the whole batch → fetch one by one
@@ -635,7 +637,8 @@ function ltLookup_(list) {
       const ok = String(v[2]) === 'ok';
       // saved before page_title/og_title, covers ('image' empty = never looked) or the novel's
       // name from its own page ('novel' empty while there is a novel page) → read it once more
-      const old = ok && ((!v[4] && !v[5]) || !v[7] || (v[6] && !v[8]));
+      // a Wattpad chapter read before Wattpad was supported (no story link) → read it again
+      const old = ok && ((!v[4] && !v[5]) || !v[7] || (v[6] && !v[8]) || (WP_PART_RE.test(u) && !/wattpad\.com\/story\//i.test(v[6])));
       if (!old && (ok || fresh)) {
         const none = x => String(x || '') === 'none' ? '' : String(x || '');
         out[u] = { title: String(v[1] || ''), status: String(v[2] || ''), page: String(v[4] || ''), og: String(v[5] || ''), parent: String(v[6] || ''),
@@ -646,13 +649,17 @@ function ltLookup_(list) {
     todo.push(u);
   });
   if (todo.length) {
-    const resps = ltFetch_(todo);
+    const resps = ltFetch_(todo.map(u => wpPartApi_(u) || u));   // 🧡 Wattpad chapters: its API (the page needs JavaScript)
     const got = todo.map((u, i) => {
       const res = resps[i];
       let info = { title: '', page: '', og: '', parent: '', image: '' }, status = 'error';
       if (res) {
         const code = res.getResponseCode();
-        if (code === 200) {
+        if (code === 200 && WP_PART_RE.test(u)) {   // the part's own title, its story's name, link and cover
+          const j = wpJson_(res), s = j && j.group, t = j ? String(j.title || '').trim() : '';
+          if (t && s) info = { title: t, page: t, og: '', parent: String(s.url || ''), image: wpCover_(s.cover), novel: String(s.title || '').trim() };
+          status = t && s ? 'ok' : 'no_title';
+        } else if (code === 200) {
           info = ltExtract_(res.getContentText('UTF-8').slice(0, 300000));
           status = !info.title ? 'no_title' : ltBlocked_(info.title) ? 'blocked' : 'ok';
           if (status !== 'ok') info = { title: '', page: '', og: '', parent: '', image: '' };
@@ -664,7 +671,7 @@ function ltLookup_(list) {
     // the novel's own page (readawrite.com/a/…): its real name, and its cover when the chapter has none.
     // A chapter page's title is usually "novel - chapter", but not always (e.g. collections).
     const parents = [];
-    got.forEach(g => { if (g.status === 'ok' && g.info.parent && parents.indexOf(g.info.parent) < 0 && parents.length < 20) parents.push(g.info.parent); });
+    got.forEach(g => { if (g.status === 'ok' && g.info.parent && g.info.novel === undefined && parents.indexOf(g.info.parent) < 0 && parents.length < 20) parents.push(g.info.parent); });
     const pImg = {}, pName = {};
     if (parents.length) {
       const pr = ltFetch_(parents);
@@ -680,7 +687,7 @@ function ltLookup_(list) {
     got.forEach(g => {
       const info = g.info;
       if (g.status === 'ok' && !info.image && info.parent) info.image = pImg[info.parent] || '';
-      info.novel = g.status === 'ok' && info.parent ? (pName[info.parent] || '') : '';
+      if (info.novel === undefined) info.novel = g.status === 'ok' && info.parent ? (pName[info.parent] || '') : '';
       out[g.u] = { title: info.title, status: g.status, page: info.page, og: info.og, parent: info.parent, image: info.image, novel: info.novel };
       const r = rowOf[g.u] || sh.getLastRow() + 1;
       rowOf[g.u] = r;
@@ -784,7 +791,7 @@ function bookmarksRouter_(action, d) {
     for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === id) { r = i + 1; break; }
     const now = new Date().toISOString();
     const created = r ? String(vals[r - 1][6] || now) : now;
-    const row = [id, title, d.source === 'raw' ? 'raw' : 'meb', chapter, String(d.note || ''), String(d.url || ''), created, now];
+    const row = [id, title, d.source === 'raw' || d.source === 'wattpad' ? d.source : 'meb', chapter, String(d.note || ''), String(d.url || ''), created, now];
     sh.getRange(r || sh.getLastRow() + 1, 1, 1, BM_COLS.length).setNumberFormat('@').setValues([row.map(sgText_)]);
     return json_({ ok: true, item: BM_COLS.reduce((o, c, j) => { o[c] = row[j]; return o; }, {}) });
   }
@@ -1098,7 +1105,8 @@ function niApi_(name, id) {
 function novelInfoRouter_(action, d) {
   if (action !== 'novel_info') return null;
   const url = String(d.url || '').trim();
-  if (!/readawrite\.com/i.test(url)) return json_({ ok: false, error: 'ตอนนี้ดึงข้อมูลได้เฉพาะลิงก์ ReadAWrite' });
+  if (/wattpad\.com|(^|[\/.])w\.tt\//i.test(url)) return json_(wpNovelInfo_(url));
+  if (!/readawrite\.com/i.test(url)) return json_({ ok: false, error: 'ตอนนี้ดึงข้อมูลได้เฉพาะลิงก์ ReadAWrite และ Wattpad' });
   const src = {};
   let id = (url.match(/readawrite\.com\/a\/([0-9a-z]{6,})/i) || [])[1] || '';
   if (!id) {   // a chapter link → the novel's own page
@@ -1139,6 +1147,40 @@ function novelInfoRouter_(action, d) {
   } catch (e) { src.api = 'error: ' + (e && e.message ? e.message : e); }
   if (!info.name) return json_({ ok: false, error: 'ReadAWrite ไม่ให้อ่านหน้านี้ตอนนี้ (' + src.page + ') — ลองใหม่อีกครั้งภายหลัง', src: src });
   return json_({ ok: true, info: info, src: src });
+}
+
+// ---------------- 🧡 Wattpad (its public API, no login) ----------------
+// A story link (wattpad.com/story/123-…), a chapter link (wattpad.com/456-…) or a share
+// link (w.tt/…) → the story's name, cover, synopsis, tags, writer, parts, ended, language;
+// a chapter link also gives that part's title (📖 อ่านถึง and chapter names).
+const WP_FIELDS = 'id,title,description,cover,tags,user(name),numParts,completed,language(name),url';
+const WP_PART_RE = /wattpad\.com\/(\d{6,})(?:[-?\/#]|$)/i;
+function wpApi_(path) { return 'https://www.wattpad.com/api/v3/' + path; }
+function wpPartApi_(u) { const m = String(u).match(WP_PART_RE); return m ? wpApi_('story_parts/' + m[1] + '?fields=id,title,url,group(' + WP_FIELDS + ')') : ''; }
+function wpJson_(res) { try { return JSON.parse(res.getContentText('UTF-8')); } catch (e) { return null; } }
+function wpCover_(c) { return String(c || '').replace(/-256-/, '-512-'); }   // a sharper cover
+// a w.tt share link → the wattpad.com link it opens
+function wpResolve_(url) {
+  for (let i = 0; i < 5 && !/^https?:\/\/(www\.)?wattpad\.com\//i.test(url); i++) {
+    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: false, headers: { 'User-Agent': UA_ } });
+    const h = r.getHeaders(), loc = h.Location || h.location;
+    if (!loc) { const m = r.getContentText().match(/https?:\/\/(?:www\.)?wattpad\.com\/(?:story\/)?\d+[^"'\s<>]*/i); return m ? m[0] : url; }
+    url = /^\//.test(loc) ? url.match(/^https?:\/\/[^\/]+/)[0] + loc : loc;
+  }
+  return url;
+}
+function wpNovelInfo_(url) {
+  url = wpResolve_(url);
+  const sid = (url.match(/wattpad\.com\/story\/(\d+)/i) || [])[1];
+  if (!sid && !WP_PART_RE.test(url)) return { ok: false, error: 'ลิงก์นี้ยังไม่ใช่หน้าเรื่องหรือตอนบน Wattpad' };
+  const res = ltFetch_([sid ? wpApi_('stories/' + sid + '?fields=' + WP_FIELDS) : wpPartApi_(url)])[0];
+  const code = res ? res.getResponseCode() : 0, j = res && wpJson_(res), s = j && (sid ? j : j.group);
+  if (code === 400 || code === 404) return { ok: false, error: 'ไม่พบเรื่องนี้บน Wattpad' };
+  if (code !== 200 || !s || !s.title) return { ok: false, error: 'Wattpad ไม่ตอบตอนนี้ (' + (code || 'error') + ') — ลองใหม่อีกครั้งภายหลัง' };
+  return { ok: true, info: { site: 'wattpad', url: String(s.url || ''), id: String(s.id), name: String(s.title).trim(),
+    synopsis: String(s.description || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim(), image: wpCover_(s.cover),
+    author: (s.user && s.user.name) || '', chapters: s.numParts || 0, end: !!s.completed, tags: s.tags || [],
+    language: (s.language && s.language.name) || '', part: sid ? null : { title: String(j.title || '').trim(), url: String(j.url || '') } } };
 }
 
 // ---------------- run these by hand from the editor ----------------
