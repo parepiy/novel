@@ -71,6 +71,11 @@
   --num-gold:linear-gradient(90deg,#f59e0b,#b45309);
   --track-bg:rgba(99,102,241,.1);--bar-dim:#c7cbe6;--dim-bg:rgba(99,102,241,.07);
   --overdue-bg:rgba(194,65,12,.07);--wk-now:#be185d;--wk-now-glow:rgba(219,39,119,.22);
+  /* 🧡 Wattpad: coral-red, kept apart from --overdue / --wish amber */
+  --wp:#dc4a1a;--wp2:#ad2c0d;--wpdim:rgba(220,74,26,.1);--wpbd:rgba(220,74,26,.42);
+  --chip-wp-bd:rgba(220,74,26,.38);--chip-wp-act:linear-gradient(90deg,#c2340f,#be123c);--chip-wp-act-fg:#ffffff;
+  --wpb-bg:rgba(255,255,255,.9);--wpb-fg:#ad2c0d;--wpb-bd:rgba(220,74,26,.55);--wpb-glow:0 2px 8px rgba(220,74,26,.25);
+  --wp-nebula:radial-gradient(720px 420px at 50% -8%,rgba(251,113,60,.26),transparent 66%);--fill-flash:rgba(251,113,60,.24);
 }
 :root[data-theme="dark"]{
   --bg:#0d122d;--s1:#161c40;--s2:#1b224a;--s3:#232b57;--bd:#29316a;--bd2:#38418a;
@@ -126,6 +131,10 @@
   --num-gold:linear-gradient(90deg,#fde68a,#fbbf24);
   --track-bg:rgba(255,255,255,.06);--bar-dim:#4b5277;--dim-bg:rgba(255,255,255,.06);
   --overdue-bg:rgba(240,169,77,.1);--wk-now:#f9a8d4;--wk-now-glow:rgba(249,168,212,.3);
+  --wp:#ff8a5c;--wp2:#ffb199;--wpdim:rgba(255,138,92,.15);--wpbd:rgba(255,138,92,.45);
+  --chip-wp-bd:rgba(255,138,92,.42);--chip-wp-act:linear-gradient(90deg,#ffb199,#fda4af);--chip-wp-act-fg:#2a0e02;
+  --wpb-bg:rgba(58,20,8,.72);--wpb-fg:#ffb199;--wpb-bd:rgba(255,138,92,.55);--wpb-glow:0 0 10px rgba(255,110,60,.38);
+  --wp-nebula:radial-gradient(720px 420px at 50% -8%,rgba(255,110,60,.22),transparent 66%);--fill-flash:rgba(255,138,92,.22);
 }
 html,body{background:var(--bg);color:var(--text);font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-weight:400;min-height:100%;padding-bottom:calc(60px + env(safe-area-inset-bottom));}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}   /* iPhone sideways: clear of the notch */
@@ -886,7 +895,6 @@ body.editor .m-edit{display:inline-block;}
 .f-cover-line{display:flex;gap:10px;align-items:center;}
 .f-cover-prev{width:70px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--s3);flex-shrink:0;}
 .f-note{font-size:.75rem;color:var(--mute);line-height:1.6;margin-top:2px;}
-.f-actions{display:flex;gap:8px;margin-top:14px;align-items:center;}
 .btn{border:none;border-radius:8px;padding:9px 16px;font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.88rem;cursor:pointer;}
 .btn-primary{background:var(--mint);color:#fff;}
 .btn-ghost{background:none;border:1px solid var(--bd2);color:var(--dim);}
@@ -1022,9 +1030,6 @@ button.bm-cov{cursor:pointer;}
 .bmk-err{font-size:.76rem;color:#e05a5a;font-weight:600;margin-top:3px;}
 .bmk-err:empty{display:none;}
 #bmk-hint:empty{display:none;}
-.bmk-seg{display:flex;gap:6px;}
-.bmk-seg button{flex:1;min-height:40px;border:1px solid var(--bd2);background:none;color:var(--dim);border-radius:999px;padding:6px;font-family:inherit;font-size:.86rem;cursor:pointer;}
-.bmk-seg button.on{background:linear-gradient(90deg,#67e8f9,#a78bfa);color:#06101c;font-weight:700;border-color:transparent;}
 #bmk-card .req{color:var(--overdue);}
 .m-newch b{color:#e11d48;}
 :root[data-theme="dark"] .m-newch b{color:#fda4af;}
@@ -1476,6 +1481,87 @@ body.editor .m-icons .m-edit{display:flex;}
 
 /* 📅 the day's add / edit form popup: the form without its own box */
 #dayf-card .nf-form,:root[data-theme] #dayf-card .nf-form{background:none;border:none;box-shadow:none;padding:0;margin:0;}
+/* 🧡 WATTPAD: a third source next to MEB and RAW */
+.wp-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;}
+.src-badge.wattpad{background:var(--wpb-bg);color:var(--wpb-fg);border:1px solid var(--wpb-bd);box-shadow:var(--wpb-glow);letter-spacing:.2px;font-weight:600;}
+.m-src.wattpad,.pill.wattpad{color:var(--wpb-fg);border:1px solid var(--wpb-bd);background:var(--wpb-bg);}
+.fb.wp-fb,:root[data-theme] .fb.wp-fb{color:var(--wp2);border-color:var(--chip-wp-bd);}
+.fb.wp-fb.active,:root[data-theme] .fb.wp-fb.active{color:var(--chip-wp-act-fg);background:var(--chip-wp-act);border-color:transparent;box-shadow:var(--wpb-glow);}
+.fs-chips .fb small{font-weight:400;opacity:.8;}
+.af-chip.wattpad{background:var(--wpdim);border-color:var(--wp);color:var(--wp2);}
+.space-sky::after{content:'';position:absolute;inset:0;background:var(--wp-nebula);opacity:0;transition:opacity .7s;}
+html.wp-sky .space-sky::after{opacity:1;}
+.btn-wp,:root[data-theme] .btn-wp{background:var(--wpdim);border:1px solid var(--chip-wp-bd);color:var(--wp2);}
+.bm-acts.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+.bm-acts.three .btn{padding:8px 4px;font-size:.84rem;}
+.bm-head .nf-chap{display:block;margin-top:4px;}
+.nf-chap.chap-in{animation:chapIn .5s ease both;}
+@keyframes chapIn{from{opacity:0;transform:translateY(3px);}}
+/* the 3-way source switch (add form + 🔖 sheet) */
+.src-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.src-seg button{min-height:44px;border:1px solid var(--bd2);background:var(--glass);color:var(--dim);border-radius:999px;padding:4px;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.src-seg .meb{color:var(--mint2);border-color:var(--chip-meb-bd);}
+.src-seg .raw{color:var(--raw2);border-color:var(--chip-raw-bd);}
+.src-seg .wattpad{color:var(--wp2);border-color:var(--chip-wp-bd);}
+.src-seg button.on{border-color:transparent;font-weight:700;}
+.src-seg .meb.on{background:var(--chip-act);color:var(--chip-act-fg);}
+.src-seg .raw.on{background:var(--chip-raw-act);color:var(--chip-raw-act-fg);}
+.src-seg .wattpad.on{background:var(--chip-wp-act);color:var(--chip-wp-act-fg);box-shadow:var(--wpb-glow);}
+.src-seg .thunk{animation:thunk .55s cubic-bezier(.3,1.6,.5,1);}
+@keyframes thunk{0%{transform:scale(1.3) rotate(-6deg);}100%{transform:none;}}
+.seg-note{font-size:.78rem;color:var(--wp2);font-weight:600;line-height:1.5;}
+.seg-note:empty{display:none;}
+.seg-note .sg-link,.tk-extra .sg-link{padding:9px 0;}   /* a bigger tap area, same line */
+/* the add / edit form: the link goes first; two columns on a wide screen */
+.f-lab{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;}
+.mlink{gap:8px;margin-bottom:14px;padding:12px;border-radius:16px;background:var(--quick-bg);border:1px dashed var(--line2);transition:border-color .3s,box-shadow .3s;}
+.mlink.is-wp{border-style:solid;border-color:var(--wpbd);box-shadow:0 0 0 3px var(--wpdim);}
+.mlink .f-lab label{font-size:.88rem;font-weight:600;color:var(--text);}
+.mlink .f-url-line .btn-sm{min-height:40px;}
+.mlink .f-fetch{margin:0;}
+.ml-kind{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;color:var(--wp2);background:var(--wpdim);border:1px solid var(--chip-wp-bd);border-radius:999px;padding:1px 9px;}
+@media(min-width:760px){
+  #form-card{max-width:880px;}
+  .f-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 22px;align-items:start;}
+  .f-left{position:sticky;top:46px;}
+}
+.fx{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;border-radius:999px;padding:0 9px;min-height:22px;border:1px solid var(--chip-wp-bd);color:var(--wp2);background:var(--wpdim);}
+.fx.mine{color:var(--dim);border-color:var(--line2);background:var(--dim-bg);}
+.f-row input.ni-auto,.f-row textarea.ni-auto,:root[data-theme] .f-row input.ni-auto,:root[data-theme] .f-row textarea.ni-auto{border-color:var(--wpbd);}
+.ni-flash{animation:niFlash 1.1s ease-out;}
+@keyframes niFlash{0%{box-shadow:0 0 0 0 var(--fill-flash);background:var(--fill-flash);}100%{box-shadow:0 0 0 8px transparent;}}
+.tagpick.wpt{border-style:dashed;border-color:var(--chip-wp-bd);color:var(--wp2);}
+.tagpick.wpt.active{border-style:solid;background:var(--wpdim);border-color:var(--wp);}
+/* the story card under a Wattpad link */
+.ticket{border-radius:14px;padding:10px;background:var(--glass-panel);border:1px solid var(--wpbd);display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;font-size:.8rem;}
+.tk-cover{width:56px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--s3);box-shadow:var(--mcover-glow);grid-row:span 2;animation:coverIn .6s cubic-bezier(.2,1.4,.4,1) both;}
+.tk-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+@keyframes coverIn{0%{transform:translateY(-14px) rotate(-8deg) scale(.7);opacity:0;}100%{transform:none;opacity:1;}}
+.tk-t{font-family:'Kanit','Sarabun','Thonburi','Noto Sans Thai',sans-serif;font-weight:500;font-size:.98rem;line-height:1.35;color:var(--text);overflow-wrap:anywhere;}
+.tk-meta{color:var(--dim);line-height:1.55;}
+.tk-meta b{color:var(--text);font-weight:600;}
+.tk-got{grid-column:2;display:flex;flex-wrap:wrap;gap:4px;align-self:start;}
+.got{font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--chip-wp-bd);color:var(--wp2);background:var(--wpdim);animation:pop .35s cubic-bezier(.3,1.7,.5,1) both;}
+.got.skip{color:var(--dim);border:1px dashed var(--line2);background:var(--dim-bg);}
+@keyframes pop{0%{transform:scale(.6);opacity:0;}100%{transform:none;opacity:1;}}
+.tk-extra{grid-column:1/-1;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line2);color:var(--dim);line-height:1.5;}
+.tk-extra b{color:var(--text);}
+.tk-load{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px dashed var(--wpbd);background:var(--wpdim);font-size:.85rem;color:var(--dim);line-height:1.5;}
+.tk-load b{color:var(--text);}
+.flipbook{width:34px;height:24px;position:relative;flex:none;perspective:120px;}
+.flipbook::before,.flipbook i{content:'';position:absolute;top:0;width:50%;height:100%;background:var(--wp);opacity:.85;}
+.flipbook::before{left:0;border-radius:4px 0 0 4px;}
+.flipbook i{left:50%;border-radius:0 4px 4px 0;transform-origin:left center;animation:flip 1.1s infinite ease-in-out;}
+.flipbook i:nth-child(2){animation-delay:.18s;opacity:.6;}
+.flipbook i:nth-child(3){animation-delay:.36s;opacity:.4;}
+@keyframes flip{0%{transform:rotateY(0);}60%,100%{transform:rotateY(-180deg);}}
+.tk-err{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:12px;border-radius:14px;border:1px solid var(--line2);background:var(--glass-panel);}
+.tk-err .em{font-size:1.5rem;grid-row:span 2;}
+.tk-err b{font-size:.9rem;color:var(--text);}
+.tk-err p{font-size:.8rem;color:var(--dim);line-height:1.5;overflow-wrap:anywhere;}
+.tk-err .acts{grid-column:1/-1;margin-top:6px;}
+.tk-err .btn{min-height:40px;}
+@media(prefers-reduced-motion:reduce){.space-sky::after{transition:none;}.src-seg .thunk,.ni-flash,.tk-cover,.got,.flipbook i,.nf-chap.chap-in{animation:none;}}
 </style>
 <script>
 /* Theme: "dark" = 🌌 space (the default look), "light" = original mint.
@@ -1572,58 +1658,60 @@ body.editor .m-icons .m-edit{display:flex;}
   </div>
 </div>
 
-<!-- ADD / EDIT FORM -->
-<div class="overlay" id="form-bg" onclick="if(event.target===this)closeForm()">
-  <div class="f-card" id="form-card" role="dialog" aria-modal="true">
-    <button class="ov-close" onclick="closeForm()">✕</button>
-    <h3 id="form-title">เพิ่มนิยาย</h3>
-    <div class="f-row"><label>ชื่อเรื่อง *</label><input type="text" id="f-title" oninput="formDupHint()">
+<!-- ADD / EDIT FORM: the link goes first (a Wattpad or ReadAWrite link fills the empty boxes) -->
+<div class="overlay as-sheet" id="form-bg" onclick="if(event.target===this)closeForm()">
+  <div class="f-card" id="form-card" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <div class="pop-head"><h3 id="form-title">เพิ่มนิยาย</h3><button class="ov-close" onclick="closeForm()" aria-label="ปิด">✕</button></div>
+    <div class="f-grid"><div class="f-left">
+    <div class="f-row mlink" id="f-mlink"><div class="f-lab"><label for="f-url">🔗 ลิงก์นิยาย</label><span id="f-kind"></span></div>
+      <div class="f-url-line">
+        <input type="url" inputmode="url" autocomplete="off" id="f-url" placeholder="วางลิงก์ Wattpad / ReadAWrite / MEB" oninput="formDupHint();niUrlChanged()" onpaste="setTimeout(()=>niUrlChanged(true))">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="pasteUrl()" title="วางลิงก์ที่คัดลอก">📋 วาง</button>
+      </div>
+      <div class="f-note" id="f-urlhint">ลิงก์ Wattpad หรือ ReadAWrite: แอปเติมชื่อ ปก เรื่องย่อ แท็กให้ (หน้าเรื่องหรือลิงก์ตอนก็ได้)</div>
+      <div class="f-fetch" id="f-fetch" aria-live="polite"></div>
+    </div>
+    <div class="f-row"><label id="f-src-l">ที่มา</label><div class="src-seg" id="f-src-seg" role="radiogroup" aria-labelledby="f-src-l"></div>
+      <div class="seg-note" id="f-src-note"></div><input type="hidden" id="f-source" value="meb"></div>
+    </div><div class="f-right">
+    <div class="f-row"><div class="f-lab"><label for="f-title">ชื่อเรื่อง *</label><span id="fx-title"></span></div><input type="text" id="f-title" oninput="formDupHint();niMarks()">
       <div class="f-dup" id="f-dup"></div></div>
     <div class="f-two">
-      <div class="f-row"><label>หมวด</label>
-        <select id="f-source"><option value="meb">MEB Market</option><option value="raw">RAW</option></select>
-      </div>
-      <div class="f-row"><label>ดาว</label>
+      <div class="f-row"><label for="f-star">ดาว</label>
         <select id="f-star"><option value="0">— ไม่มี —</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select>
       </div>
+      <div class="f-row"><div class="f-lab"><label for="f-progress">📖 อ่านถึง</label><span id="fx-prog"></span></div><input type="text" id="f-progress" placeholder="เช่น ตอนที่ 25" title="เติมให้อัตโนมัติเมื่อกด ✓ เสร็จ ในแจ้งเตือน" oninput="niMarks()"></div>
     </div>
     <div class="f-row"><label>สถานะการอ่าน</label>
       <div class="f-status-pick" id="f-status-pick"></div>
       <input type="hidden" id="f-status" value="">
     </div>
-    <div class="f-row"><label>แท็ก (แตะเพื่อเลือก)</label>
+    <div class="f-row"><div class="f-lab"><label>แท็ก (แตะเพื่อเลือก)</label><span id="fx-tags"></span></div>
       <div class="f-tag-picker" id="f-tag-picker"></div>
       <div class="f-tag-add">
-        <input type="text" id="f-newtag" placeholder="เพิ่มแท็กใหม่..." onkeydown="if(event.key==='Enter'){event.preventDefault();addNewTag();}">
+        <input type="text" id="f-newtag" placeholder="เพิ่มแท็กใหม่..." aria-label="เพิ่มแท็กใหม่" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewTag();}">
         <button type="button" class="btn btn-ghost btn-sm" onclick="addNewTag()">＋ เพิ่ม</button>
       </div>
       <div class="f-rwtags" id="f-rwtags"></div>
     </div>
-    <div class="f-row"><label>ลิงก์อ่านนิยาย</label>
-      <div class="f-url-line">
-        <input type="text" id="f-url" placeholder="https://... (ลิงก์ ReadAWrite = เติมข้อมูลให้)" oninput="formDupHint();niUrlChanged()">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="pasteUrl()" title="วางลิงก์ที่คัดลอก">📋 วาง</button>
-      </div>
-      <div class="f-fetch" id="f-fetch"></div>
-    </div>
-    <div class="f-row"><label>เรื่องย่อ</label><textarea id="f-summary"></textarea></div>
-    <div class="f-row"><label>📖 อ่านถึง</label><input type="text" id="f-progress" placeholder="เช่น ตอนที่ 25 (เติมให้อัตโนมัติเมื่อกด ✓ เสร็จ ในแจ้งเตือน)"></div>
-    <div class="f-row"><label>🏁 อ่านจบเมื่อ</label><input type="date" id="f-finished" class="f-date"><div class="f-note">ใส่ให้อัตโนมัติเมื่อตั้งสถานะ Finished — ใช้ใน 📈 สรุปประจำปี</div></div>
-    <div class="f-row"><label>📝 โน้ต / รีวิวส่วนตัว</label><textarea id="f-note" placeholder="ทำไมให้กี่ดาว คู่ที่ชอบ ฉากที่ประทับใจ…"></textarea></div>
-    <div class="f-row"><label>รูปปก</label>
+    <div class="f-row"><div class="f-lab"><label for="f-summary">เรื่องย่อ</label><span id="fx-summary"></span></div><textarea id="f-summary" oninput="niMarks()"></textarea></div>
+    <div class="f-row"><label for="f-finished">🏁 อ่านจบเมื่อ</label><input type="date" id="f-finished" class="f-date"><div class="f-note">ใส่ให้อัตโนมัติเมื่อตั้งสถานะ Finished — ใช้ใน 📈 สรุปประจำปี</div></div>
+    <div class="f-row"><label for="f-note">📝 โน้ต / รีวิวส่วนตัว</label><textarea id="f-note" placeholder="ทำไมให้กี่ดาว คู่ที่ชอบ ฉากที่ประทับใจ…"></textarea></div>
+    <div class="f-row"><div class="f-lab"><label for="f-image">รูปปก</label><span id="fx-cover"></span></div>
       <div class="f-cover-line">
         <img class="f-cover-prev" id="f-cover-prev" alt="" style="display:none">
         <div style="flex:1;">
-          <input type="file" id="f-image" accept="image/*" onchange="previewImage()">
+          <input type="file" id="f-image" accept="image/*" onchange="previewImage();niMarks()">
           <div class="f-note" id="f-cover-note">เลือกรูปเพื่ออัปโหลดขึ้น Google Drive (ไม่บังคับ)</div>
           <label style="font-size:.78rem;color:var(--dim);display:none;margin-top:6px;" id="f-remove-line"><input type="checkbox" id="f-removecover" style="width:auto;"> เอารูปปกออก</label>
         </div>
       </div>
     </div>
-    <div class="f-actions">
-      <button class="btn btn-primary" id="f-save" onclick="saveForm()">บันทึก</button>
-      <button class="btn btn-ghost" onclick="closeForm()">ยกเลิก</button>
+    </div></div>
+    <div class="pop-foot">
       <button class="btn btn-danger" id="f-delete" onclick="deleteBook()" style="display:none">ลบ</button>
+      <button class="btn btn-ghost" onclick="closeForm()">ยกเลิก</button>
+      <button class="btn btn-primary" id="f-save" onclick="saveForm()">💾 บันทึก</button>
     </div>
     <div class="f-loader" id="f-loader" aria-hidden="true">
       <div class="f-loader-ring"><span class="f-loader-emoji" id="f-loader-emoji">💾</span></div>
@@ -1765,7 +1853,32 @@ body.editor .m-icons .m-edit{display:flex;}
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZ7ehvseyk0sGxEcJ9uxC3F5Oo8Vm-98mZmEfJ-kr7Ph-n4mgr-qzx-1--nD0TVh9eWafrEpfJWU0k/pub?gid=1742731565&single=true&output=csv';
 
 let allBooks = [];
-let activeSource = null;  // null = all novels, 'meb', or 'raw' (single-select source filter)
+let activeSource = null;  // null = all novels, 'meb', 'raw' or 'wattpad' (single-select source filter)
+/* 📚 where a novel is read: MEB, RAW (ReadAWrite) or Wattpad */
+const SRC_NAME = { meb: 'MEB', raw: 'RAW', wattpad: 'Wattpad' };
+const SRC_FB = { meb: 'meb-fb', raw: 'raw-fb', wattpad: 'wp-fb' };
+const srcOf = s => s === 'raw' || s === 'wattpad' ? s : 'meb';
+const srcHtml = s => s === 'wattpad' ? '<span class="wp-dot" aria-hidden="true"></span>Wattpad' : SRC_NAME[s] || 'RAW';
+const srcSegHtml = (cur, act) => Object.keys(SRC_NAME).map(s => '<button type="button" role="radio" aria-checked="' + (s === cur) + '" class="' + s + (s === cur ? ' on' : '') +
+  '" data-act="' + act + '" data-v="' + s + '">' + srcHtml(s) + '</button>').join('');
+const WP_PART = /wattpad\.com\/(\d{6,})(?:[-?\/#]|$)/i;   // a Wattpad chapter link (wattpad.com/<part id>-…)
+/* 🧡 a Wattpad part title → its chapter in the app's words: "5" → "ตอนที่ 5", "Chapter 7: The Night" →
+   "ตอนที่ 7 · The Night", "50 (Part 1)" → "ตอนที่ 50 (Part 1)", "4- Found" → "ตอนที่ 4 · Found";
+   anything else ("Special Chapter", "One- The Meet") stays as it is */
+function wpChap(t) {
+  t = String(t || '').trim(); let m;
+  if (/^\d+$/.test(t)) return 'ตอนที่ ' + t;
+  if ((m = t.match(/^(?:chapter|chap\.?|ch\.?|episode|ep\.?|part)\s*(\d+)\s*(?:[:\-–—.]\s*(.*))?$/i))) return 'ตอนที่ ' + m[1] + (m[2] ? ' · ' + m[2] : '');
+  if ((m = t.match(/^(\d+)\s*(\([^)]+\))$/))) return 'ตอนที่ ' + m[1] + ' ' + m[2];
+  if ((m = t.match(/^(\d+)\s*[-–—:.)]\s*(.+)$/))) return 'ตอนที่ ' + m[1] + ' · ' + m[2];
+  return t;
+}
+/* Wattpad titles often carry a status tag: "[COMPLETED] Calculated Heat … !" → "Calculated Heat …" */
+function wpClean(t) {
+  t = String(t || '').trim();
+  const m = t.match(/^[\[(【{]\s*(completed?|ongoing|on ?going|on hold|hiatus|editing|ended|finished|end)\s*[\])】}]\s*/i);
+  return m ? { t: t.slice(m[0].length).replace(/\s*!+$/, '').trim(), cut: m[0].trim() } : { t: t, cut: '' };
+}
 let view = 'all';   // the tab showing: 'all' (นิยาย) · 'stats' · 'notify' · 'suggest' · 'bookmarks'
 let activeTags = new Set();
 let excludedTags = new Set();   // 🚫 hide novels with these tags (long-press a tag)
@@ -2026,8 +2139,7 @@ function renderFilterStrip() {
   const nf = activeFilterCount();
   const chips = [
     `<button class="fb flt-chip${nf ? ' active' : ''}" onclick="openFilterSheet()" aria-label="ตัวกรอง${nf ? ' ใช้อยู่ ' + nf : ''}"><svg class="ic-f" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>ตัวกรอง${nf ? ' <i class="fl-n">' + nf + '</i>' : ''}</button>`,
-    `<button class="fb src-fb meb-fb${activeSource === 'meb' ? ' active' : ''}" onclick="setSource('meb')">MEB</button>`,
-    `<button class="fb src-fb raw-fb${activeSource === 'raw' ? ' active' : ''}" onclick="setSource('raw')">RAW</button>`,
+    ...Object.keys(SRC_NAME).map(k => `<button class="fb src-fb ${SRC_FB[k]}${activeSource === k ? ' active' : ''}" onclick="setSource('${k}')">${srcHtml(k)}</button>`),
     `<button class="fb st-reading${activeStatus === 'reading' ? ' active' : ''}" onclick="setStatus('reading')">📖 กำลังอ่าน</button>`,
     `<button class="sfb${activeStar === '4+' ? ' active' : ''}" onclick="setStar('4+')">★ 4+</button>`,
     nNew ? `<button class="fb st-new${activeNew ? ' active' : ''}" onclick="setNewFilter()">🆕 มีตอนใหม่ ${nNew}</button>` : '',
@@ -2064,7 +2176,7 @@ function renderActiveFilters() {
   if (!el) return;
   if (view !== 'all') { el.style.display = 'none'; return; }
   const chips = [];
-  if (activeSource) chips.push(afChip(activeSource === 'meb' ? 'MEB' : 'RAW', "setSource('" + activeSource + "')", activeSource === 'raw' ? 'raw' : 'meb'));
+  if (activeSource) chips.push(afChip(SRC_NAME[activeSource], "setSource('" + activeSource + "')", activeSource));
   if (activeStatus && STATUS_META[activeStatus]) chips.push(afChip(STATUS_META[activeStatus].label, "setStatus('" + activeStatus + "')", activeStatus));
   if (activeNew) chips.push(afChip('🆕 มีตอนใหม่', 'setNewFilter()', ''));
   if (activeStar !== null) chips.push(afChip(STAR_OPTS[activeStar] || activeStar, "setStar('" + activeStar + "')", 'star'));
@@ -2111,7 +2223,8 @@ function sortBooks(list) {
 function renderGrid() {
   renderActiveFilters();
   const filtered = getFilteredBooks();
-  const scope = activeSource ? (activeSource === 'meb' ? ' · MEB' : ' · RAW') : '';
+  const scope = activeSource ? ' · ' + SRC_NAME[activeSource] : '';
+  wpSky();
   document.getElementById('header-count').textContent = `แสดง ${filtered.length} จาก ${allBooks.length} เรื่อง${scope}`;
   const sgSec = sgLibrarySearchHtml(searchQ.trim());   // 💡 matching suggested novels + their marks
   if (!filtered.length) {
@@ -2127,10 +2240,13 @@ function renderGrid() {
 }
 
 function emptyStateHtml(hasSuggest) {
+  if (activeSource === 'wattpad' && !allBooks.some(b => b.source === 'wattpad'))
+    return stateBox('🧡', 'ยังไม่มีนิยายจาก Wattpad', 'กด ＋ แล้ววางลิงก์ Wattpad แอปจะเติมชื่อ ปก เรื่องย่อ และแท็กให้',
+      (isEditor() ? '<button class="btn btn-primary st-btn" onclick="openAdd()">＋ เพิ่มจากลิงก์ Wattpad</button>' : '') + '<button class="btn btn-ghost st-btn" onclick="clearAll()">ล้างตัวกรอง</button>');
   const what = [];
   const q = searchQ.trim();
   if (q) what.push('ค้นหา “' + q + '”');
-  if (activeSource) what.push(activeSource === 'meb' ? 'MEB' : 'RAW');
+  if (activeSource) what.push(SRC_NAME[activeSource]);
   if (activeStatus && STATUS_META[activeStatus]) what.push(STATUS_META[activeStatus].label);
   if (activeStar !== null) what.push(STAR_OPTS[activeStar]);
   if (activeNew) what.push('🆕 มีตอนใหม่');
@@ -2223,7 +2339,7 @@ function shelfHtml() {
     if (it.rem) {
       const w = shelfWhen(it.rem.remind_at);
       const c = linkTitles[it.rem.url];
-      const ch = c && c.status === 'ok' ? chapterTitle(chapterTitle(c.title, it.rem.title), it.title) : '';
+      const ch = c && c.status === 'ok' ? linkChap(it.rem.url, chapterTitle(c.title, it.rem.title), it.title) : '';
       remL = `<div class="sh-rem${w.due ? ' due' : ''}" title="${esc(ch || it.rem.title)}">${esc(w.text)}${ch ? ' · ' + esc(ch) : ''}</div>`;
     }
     const nw = b ? cwNew(b) : 0;
@@ -2302,7 +2418,7 @@ function buildCard(b, idx) {
   const picked = selMode && selRows.has(b.row);
   return `<div class="card${picked ? ' picked' : ''}" role="button" tabindex="0" aria-label="${esc(b.title)}"${selMode ? ` data-i="${idx}"` : ''} onclick="${selMode ? `selToggle(${idx})` : `openModal(${idx})`}">
     <div class="cover">${selMode ? '<span class="sel-ck">' + (picked ? '✓' : '') + '</span>' : ''}${coverHtml}<div class="nc" style="${ncStyle}">📖</div><button class="edit-btn" onclick="openEdit(${idx});event.stopPropagation();" title="แก้ไข">✎</button></div>
-    <span class="src-badge ${esc(b.source)}">${b.source === 'meb' ? 'MEB' : 'RAW'}</span>${starHtml}
+    <span class="src-badge ${esc(b.source)}">${srcHtml(b.source)}</span>${starHtml}
     <div class="card-body">
       <div class="title">${esc(b.title)}</div>
       ${stHtml}
@@ -2343,6 +2459,7 @@ function switchTab(tab) {
   if (hideFilters) document.getElementById('active-filters').style.display = 'none';
   view = tab === 'notify' || tab === 'stats' || tab === 'suggest' || tab === 'bookmarks' ? tab : 'all';
   applyScopeUI();
+  wpSky();
   if (!notify) nfDraft = null;   // leaving the tab drops a reminder pre-filled from a novel
   if (notify) {
     nfEditId = null;
@@ -2410,6 +2527,8 @@ function swipeToTab(tab, from) {
   setTimeout(() => m.classList.remove('slide-from-right', 'slide-from-left'), 320);
 }
 
+/* a warm glow in the sky while the library shows Wattpad novels only */
+function wpSky() { document.documentElement.classList.toggle('wp-sky', view === 'all' && activeSource === 'wattpad'); }
 function setSource(s) {
   if (view !== 'all') switchTab('all');
   activeSource = (activeSource === s) ? null : s;
@@ -2746,7 +2865,8 @@ function renderStats() {
   const cnt = f => books.filter(f).length, libAvg = avgStar(books);
   const lib = '<section class="sv-sec" id="sv-lib"><h3>📚 คลังทั้งหมด <small>' + total + ' เรื่อง' + (libAvg ? ' · เฉลี่ย ' + libAvg : '') + ' · แตะแถวเพื่อเปิดรายการ</small></h3>' +
     '<h4>สถานะ</h4>' + svRows('status', SV_STATUS.map(s => [s[0], s[1], cnt(b => s[0] === 'none' ? !b.status : b.status === s[0]), s[2]])) +
-    '<h4>ที่มา</h4>' + svRows('source', [['meb', 'MEB', cnt(b => b.source === 'meb'), 'var(--mint)'], ['raw', 'RAW', cnt(b => b.source === 'raw'), 'var(--raw)']]) +
+    '<h4>ที่มา</h4>' + svRows('source', [['meb', 'MEB', cnt(b => b.source === 'meb'), 'var(--mint)'], ['raw', 'RAW', cnt(b => b.source === 'raw'), 'var(--raw)']]
+      .concat(cnt(b => b.source === 'wattpad') ? [['wattpad', 'Wattpad', cnt(b => b.source === 'wattpad'), 'var(--wp)']] : [])) +
     '<h4>คะแนน</h4>' + svRows('star', [5, 4, 3, 2, 1, 0].map(n => [String(n), n ? '★'.repeat(n) : 'ยังไม่ให้ดาว', cnt(b => (b.star || 0) === n), n ? 'var(--star)' : 'var(--bar-dim)'])) + '</section>';
   const tags = Object.entries(tagCounts()).sort((a, b) => b[1] - a[1]).slice(0, 12), tmax = tags.length ? tags[0][1] : 1;
   const tagSec = tags.length ? '<section class="sv-sec" id="sv-tags"><h3>🏷️ แท็กในคลัง <small>แตะเพื่อเปิดรายการ</small>' +
@@ -3597,7 +3717,7 @@ function openModal(idx) {
   window._mIdx = idx;
   document.getElementById('m-title').textContent = b.title;
   const srcEl = document.getElementById('m-src');
-  srcEl.textContent = b.source === 'meb' ? 'MEB Market' : 'RAW';
+  srcEl.textContent = b.source === 'meb' ? 'MEB Market' : SRC_NAME[b.source] || 'RAW';
   srcEl.className = 'm-src ' + b.source;
   document.getElementById('m-stars').textContent = b.star > 0 ? '★'.repeat(b.star) + '☆'.repeat(5 - b.star) : '';
   document.getElementById('m-tags').innerHTML = b.tags.map(t => `<span class="m-tag">${esc(t)}</span>`).join('');
@@ -3611,7 +3731,7 @@ function openModal(idx) {
   renderNewChapters(b, idx);
   renderModalBookmarks(b);
   const meb = document.getElementById('m-meb');
-  const wantMeb = b.status === 'wishlist' || b.status === 'bought';
+  const wantMeb = (b.status === 'wishlist' || b.status === 'bought') && b.source !== 'wattpad';
   meb.style.display = wantMeb ? 'flex' : 'none';
   meb.href = mebSearchUrl(b);
   setModalRead(b);
@@ -3646,8 +3766,8 @@ function openModal(idx) {
 })();
 
 /* ===== 🔖 BOOKMARKS =====
-   Saved in the Sheet ("bookmarks" tab): id, title, source (meb/raw), chapter (any
-   text), note, url (RAW only), dates. A bookmark belongs to a library novel when
+   Saved in the Sheet ("bookmarks" tab): id, title, source (meb/raw/wattpad), chapter (any
+   text), note, url (RAW / Wattpad only), dates. A bookmark belongs to a library novel when
    its title matches one (loosely); otherwise it shows as "นอกคลัง". */
 let bmItems = [], bmLoaded = false, bmError = '', bmLoading = null;
 let bmQ = '', bmFilt = 'all', bmDrop = '';   // bmDrop: the card whose ribbon drops in (just saved)
@@ -3670,7 +3790,7 @@ function loadBookmarks() {
   return bmLoading;
 }
 function bmNorm(o) {
-  return { id: String(o.id || ''), title: String(o.title || '').trim(), source: o.source === 'raw' ? 'raw' : 'meb', chapter: String(o.chapter || '').trim(),
+  return { id: String(o.id || ''), title: String(o.title || '').trim(), source: srcOf(o.source), chapter: String(o.chapter || '').trim(),
     note: String(o.note || ''), url: String(o.url || ''), created_at: String(o.created_at || ''), updated_at: String(o.updated_at || '') };
 }
 function bmBook(title) { return sgFindInLibrary({ name: title, guid: '', uid: '' }); }
@@ -3710,7 +3830,8 @@ function shortDate(iso) {   // "27 พ.ย." (+ the year if it isn't this year)
   const d = new Date(iso);
   return isNaN(d) ? '' : d.getDate() + ' ' + TH_MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
 }
-const bmSrc = s => s === 'raw' ? 'RAW' : 'MEB';
+const bmSrc = s => SRC_NAME[srcOf(s)];
+const bmPill = s => '<span class="pill ' + s + '">' + srcHtml(s) + '</span>';
 /* chapters out so far (watched RAW novels only) */
 function bmOut(g) { const c = g.book && cwFor(g.book); return c && String(c.found) === '1' ? parseInt(c.chapters, 10) || 0 : 0; }
 
@@ -3741,13 +3862,13 @@ function renderBookmarks() {
     return;
   }
   const gs = bmGroups(), has = s => g => g.items.some(x => x.source === s);
-  const n = { all: gs.length, meb: gs.filter(has('meb')).length, raw: gs.filter(has('raw')).length, out: gs.filter(g => !g.book).length };
+  const n = { all: gs.length, meb: gs.filter(has('meb')).length, raw: gs.filter(has('raw')).length, wattpad: gs.filter(has('wattpad')).length, out: gs.filter(g => !g.book).length };
   document.getElementById('header-count').textContent = '🔖 บุ๊กมาร์ก · ' + gs.length + ' เรื่อง · ' + bmItems.length + ' รายการ';
   const chip = (k, label) => '<button class="fb' + (bmFilt === k ? ' active' : '') + '" data-act="bmFilt" data-v="' + k + '" aria-pressed="' + (bmFilt === k) + '">' + label + ' ' + n[k] + '</button>';
   main.innerHTML = '<div class="bmk-view">' +
     '<div class="bmk-top"><input type="text" id="bmk-q" placeholder="🔍 ชื่อ / ตอน / โน้ต…" aria-label="ค้นหาบุ๊กมาร์ก" value="' + esc(bmQ) + '" oninput="bmQ=this.value;renderBmList()">' +
       '<button class="btn btn-primary btn-sm" onclick="openBookmarkOther()">＋ เรื่องอื่น</button></div>' +
-    '<div class="bmk-chips" role="group" aria-label="ตัวกรอง">' + chip('all', 'ทั้งหมด') + chip('meb', 'MEB') + chip('raw', 'RAW') + chip('out', 'นอกคลัง') + '</div>' +
+    '<div class="bmk-chips" role="group" aria-label="ตัวกรอง">' + chip('all', 'ทั้งหมด') + chip('meb', 'MEB') + chip('raw', 'RAW') + (n.wattpad || bmFilt === 'wattpad' ? chip('wattpad', 'Wattpad') : '') + chip('out', 'นอกคลัง') + '</div>' +
     '<div id="bmk-list" class="bm-grid"></div></div>';
   renderBmList();
 }
@@ -3765,8 +3886,10 @@ function renderBmList() {
   let gs = bmGroups().filter(g => bmFilt === 'all' || (bmFilt === 'out' ? !g.book : g.items.some(x => x.source === bmFilt)));
   if (q) gs = gs.filter(g => g.items.some(x => bmMatch(g, x, q)));
   el.innerHTML = gs.length ? gs.map((g, i) => bmCardHtml(g, i === 0, q)).join('')
-    : bmItems.length ? stateBox('🔎', q ? 'ไม่พบ “' + esc(bmQ.trim()) + '”' : 'ไม่มีบุ๊กมาร์กในตัวกรองนี้', '', '<button class="btn btn-ghost st-btn" data-act="bmClear">ล้างการค้นหา / ตัวกรอง</button>')
+    : bmItems.length ? stateBox('🔎', q ? 'ไม่พบ “' + esc(bmQ.trim()) + '”' : 'ไม่มีบุ๊กมาร์กในตัวกรองนี้',
+      !q && bmFilt === 'wattpad' ? 'กด ＋ เรื่องอื่น แล้ววางลิงก์ตอนจาก Wattpad แอปเติมชื่อเรื่องและเลขตอนให้' : '', '<button class="btn btn-ghost st-btn" data-act="bmClear">ล้างการค้นหา / ตัวกรอง</button>')
     : stateBox('🔖', 'ยังไม่มีบุ๊กมาร์ก', 'อ่านจบตอนไหน กด ＋ บุ๊กมาร์กไว้ ครั้งหน้าจะรู้ทันทีว่าถึงไหนแล้ว', '<button class="btn btn-primary st-btn" onclick="openBookmarkOther()">＋ บุ๊กมาร์กเรื่องแรก</button>');
+  fillChapEls();   // 📖 Wattpad chapter names
 }
 /* the cover: in a popup, tap → the novel's popup (library) or the picture, big */
 function bmCoverHtml(g, tap) {
@@ -3779,21 +3902,24 @@ function bmCoverHtml(g, tap) {
 function bmCardHtml(g, latest, q) {
   const far = g.far, out = bmOut(g), key = esc(g.key), l = g.latest, lk = g.items.find(x => x.url);   // the newest bookmark with a chapter link
   const hits = q ? g.items.filter(x => bmMatch(g, x, q)).length : 0;
+  const wp = lk && WP_PART.test(lk.url), toLib = wp && !g.book;   // a Wattpad chapter: its name, and ＋ เข้าคลัง fills the add form from it
   return '<article class="bm-card' + (latest ? ' latest' : '') + '">' +
     '<span class="bm-ribbon' + (bmDrop === g.key ? ' drop' : '') + '" role="img" aria-label="อ่านถึง ' + esc(far ? 'ตอนที่ ' + far : fmtCh(l.chapter)) + '">' + (far ? '<small>ตอน</small><b>' + far + '</b>' : '<b class="txt">' + esc(l.chapter) + '</b>') + '</span>' +
     '<button class="bm-head" data-act="bmGroup" data-v="' + key + '">' + bmCoverHtml(g) +
-      '<span class="tt"><b>' + esc(g.title) + '</b><span class="bm-meta"><span class="pill ' + g.source + '">' + bmSrc(g.source) + '</span>' +
-        (g.book && (g.book.source === 'raw' ? 'raw' : 'meb') !== g.source ? '<span>(คลัง: ' + bmSrc(g.book.source) + ')</span>' : '') +
+      '<span class="tt"><b>' + esc(g.title) + '</b><span class="bm-meta">' + bmPill(g.source) +
+        (g.book && srcOf(g.book.source) !== g.source ? '<span>(คลัง: ' + bmSrc(g.book.source) + ')</span>' : '') +
         (g.book ? '' : '<span class="pill out">นอกคลัง</span>') +
         '<span class="nw">🔖 ' + g.items.length + ' · ' + (latest ? '📍 ล่าสุด · ' : '') + esc(shortDate(l.created_at)) + '</span></span>' +
+        (wp ? chapHtml(lk.url, g.title, fmtCh(lk.chapter)) : '') +
         (l.note ? '<span class="bm-quote">“' + esc(l.note) + '”</span>' : '') +
         (q ? '<span class="bm-hits">🔍 ตรงกับคำค้น ' + hits + ' รายการ</span>' : '') + '</span></button>' +
     (out && far ? '<div class="bm-trail" role="img" aria-label="อ่านถึงตอน ' + far + ' จาก ' + out + ' ตอนที่ออกแล้ว"><div class="line"><i style="width:' + Math.min(100, far / out * 100) + '%"></i></div>' +
       '<div class="lab"><span>ตอน 1</span><b>' + (out > far ? 'ค้างอ่าน ' + Math.ceil(out - far) + ' ตอน' : 'ตามทันแล้ว ✨') + '</b><span>ออกแล้ว ' + out + '</span></div></div>' : '') +
-    '<div class="bm-acts">' + bmQuickBtn(g) +
+    '<div class="bm-acts' + (toLib ? ' three' : '') + '">' + bmQuickBtn(g) +
       (lk ? '<a class="btn btn-ghost" href="' + esc(lk.url) + '" target="_blank" rel="noopener">🔗 เปิด' + esc(chNum(lk.chapter) ? 'ตอน ' + chNum(lk.chapter) : lk.chapter) + '</a>'
         : g.book ? '<button class="btn btn-ghost" data-act="bmNovel" data-v="' + key + '">📖 เปิดนิยาย</button>'
-        : '<button class="btn btn-ghost" data-act="bmToLib" data-v="' + key + '">＋ เพิ่มเข้าคลัง</button>') + '</div>' +
+        : '<button class="btn btn-ghost" data-act="bmToLib" data-v="' + key + '">＋ เพิ่มเข้าคลัง</button>') +
+      (toLib ? '<button class="btn btn-wp" data-act="bmToLib" data-v="' + key + '">＋ เข้าคลัง</button>' : '') + '</div>' +
   '</article>';
 }
 function bmQuickBtn(g) {
@@ -3822,7 +3948,7 @@ function renderBmGroup() {
   const card = document.getElementById('bmg-card'), top = card.scrollTop, out = bmOut(g), q = bmQ.trim().toLowerCase();
   card.innerHTML =
     '<div class="pop-head bm-phead">' + bmCoverHtml(g, true) +
-      '<div class="tt"><h3 id="bmg-title">' + esc(g.title) + '</h3><div class="bm-meta"><span class="pill ' + g.source + '">' + bmSrc(g.source) + '</span>' +
+      '<div class="tt"><h3 id="bmg-title">' + esc(g.title) + '</h3><div class="bm-meta">' + bmPill(g.source) +
         (g.book ? '' : '<span class="pill out">นอกคลัง</span>') +
         '<span>📖 อ่านถึง ' + esc(g.far ? 'ตอนที่ ' + g.far : fmtCh(g.latest.chapter)) + (out ? ' จาก ' + out : '') + ' · 🔖 ' + g.items.length + '</span></div></div>' +
       '<button class="ov-close" onclick="closeBmGroup()" aria-label="ปิด">✕</button></div>' +
@@ -3849,7 +3975,7 @@ function openBookmark(idx) {
   if (!b || !isEditor()) return;
   const g = bmFor(b);
   const ch = bmNextCh(g ? g.items : [], b);
-  bmForm = { id: bmNewId(), edit: false, title: b.title, source: g ? g.source : b.source === 'raw' ? 'raw' : 'meb', chapter: ch, hint: ch ? BM_HINT : '', note: '', url: '', other: false, fixedTitle: true, autoCh: true };
+  bmForm = { id: bmNewId(), edit: false, title: b.title, source: g ? g.source : srcOf(b.source), chapter: ch, hint: ch ? BM_HINT : '', note: '', url: '', other: false, fixedTitle: true, autoCh: true };
   showBmSheet();
 }
 function openBookmarkFor(key) {
@@ -3879,30 +4005,39 @@ function closeBmSheet() { bmForm = null; const bg = document.getElementById('bmk
 function renderBmSheet() {
   const f = bmForm;
   if (!f) return;
-  const titleInput = !f.fixedTitle;   // a novel that isn't in your library: name + MEB/RAW can be typed
+  const titleInput = !f.fixedTitle;   // a novel that isn't in your library: name + MEB/RAW/Wattpad can be typed
   const head = !f.edit && f.other && !f.fixedTitle ? '🔖 บุ๊กมาร์กเรื่องอื่น' : (f.edit ? '🔖 แก้ไขบุ๊กมาร์ก' : '🔖 บุ๊กมาร์ก');
   document.getElementById('bmk-card').innerHTML =
     '<div class="pop-head"><h3 id="bmk-h">' + head + '</h3><button class="ov-close" onclick="closeBmSheet()" aria-label="ปิด">✕</button></div>' +
     (titleInput
       ? '<div class="f-row"><label for="bmk-title">ชื่อเรื่อง <b class="req">*</b></label><input type="text" id="bmk-title" value="' + esc(f.title) + '" oninput="bmForm.title=this.value;bmForm.autoTitle=\'\';bmTitleHint()"><div class="f-dup" id="bmk-dup"></div></div>' +
-        '<div class="f-row"><label>ที่อ่าน</label><div class="bmk-seg"><button class="' + (f.source === 'meb' ? 'on' : '') + '" onclick="bmSetSource(\'meb\')">MEB</button><button class="' + (f.source === 'raw' ? 'on' : '') + '" onclick="bmSetSource(\'raw\')">RAW</button></div></div>'
-      : '<div class="bmk-novel">' + esc(f.title) + ' · <span class="pill ' + f.source + '">' + bmSrc(f.source) + '</span>' + (f.other ? ' <span class="pill out">นอกคลัง</span>' : '') + '</div>') +
+        '<div class="f-row"><label id="bmk-src-l">ที่อ่าน</label><div class="src-seg" id="bmk-seg" role="radiogroup" aria-labelledby="bmk-src-l">' + srcSegHtml(f.source, 'bmSrc') + '</div>' +
+          '<div class="seg-note" id="bmk-srcnote">' + (f.srcAuto ? '✨ เลือก Wattpad ให้จากลิงก์' : '') + '</div></div>'
+      : '<div class="bmk-novel">' + esc(f.title) + ' · ' + bmPill(f.source) + (f.other ? ' <span class="pill out">นอกคลัง</span>' : '') + '</div>') +
+    (f.source !== 'meb' || titleInput ? '<div class="f-row"><label for="bmk-url">ลิงก์ตอน (ไม่บังคับ)</label><div class="f-url-line">' +
+      '<input type="url" inputmode="url" id="bmk-url" value="' + esc(f.url) + '" placeholder="' + (f.source === 'wattpad' ? 'https://www.wattpad.com/…' : 'https://www.readawrite.com/c/…') + '" oninput="bmForm.url=this.value;bmUrlChanged()">' +
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="bmPasteUrl()">📋 วาง</button></div>' +
+      '<div class="f-note" id="bmk-urlnote">วางลิงก์ตอนจาก ReadAWrite หรือ Wattpad แล้วแอปเติมเลขตอนให้</div></div>' : '') +
     '<div class="f-row"><label for="bmk-ch">ตอนที่ <b class="req">*</b></label><div class="bm-step">' +
       '<button type="button" class="bm-ib" data-act="bmStep" data-v="-1" aria-label="ลดตอน">−</button>' +
       '<input type="text" id="bmk-ch" value="' + esc(f.chapter) + '" placeholder="26 / ตอนพิเศษ 2" oninput="bmForm.chapter=this.value;bmForm.autoCh=false;bmForm.hint=\'\';document.getElementById(\'bmk-err\').textContent=\'\';document.getElementById(\'bmk-hint\').textContent=\'\'">' +
       '<button type="button" class="bm-ib" data-act="bmStep" data-v="1" aria-label="เพิ่มตอน">＋</button></div>' +
       '<div class="bmk-err" id="bmk-err"></div>' +
       '<div class="f-note" id="bmk-hint">' + esc(f.hint || '') + '</div></div>' +
-    (f.source === 'raw' ? '<div class="f-row"><label for="bmk-url">ลิงก์ตอน (ไม่บังคับ)</label><div class="f-url-line">' +
-      '<input type="text" id="bmk-url" value="' + esc(f.url) + '" placeholder="https://www.readawrite.com/c/…" oninput="bmForm.url=this.value;bmUrlChanged()">' +
-      '<button type="button" class="btn btn-ghost btn-sm" onclick="bmPasteUrl()">📋 วาง</button></div>' +
-      '<div class="f-note" id="bmk-urlnote">วางลิงก์แล้วแอปเติมเลขตอนให้ (ถ้าอ่านได้)</div></div>' : '') +
     '<div class="f-row"><label for="bmk-note">โน้ต (ไม่บังคับ)</label><textarea id="bmk-note" placeholder="เช่น ฉากที่ชอบ / หยุดอ่านตรงนี้…" oninput="bmForm.note=this.value">' + esc(f.note) + '</textarea></div>' +
     '<div class="pop-foot">' + (f.edit ? '<button class="btn btn-danger" data-act="bmDel" data-v="' + esc(f.id) + '">🗑 ลบ</button>' : '') +
       '<button class="btn btn-ghost" onclick="closeBmSheet()">ยกเลิก</button><button class="btn btn-primary" onclick="saveBookmark()">💾 บันทึก</button></div>';
   bmTitleHint();
 }
-function bmSetSource(src) { bmForm.source = src; renderBmSheet(); }
+/* ที่อ่าน: tapped (yours from then on), or picked from a Wattpad chapter link; redrawn in place, so typing goes on */
+function bmSetSource(src, auto) {
+  if (!bmForm) return;
+  bmForm.source = src; bmForm.srcAuto = !!auto;
+  if (!auto) bmForm.byUser = true;
+  const seg = document.getElementById('bmk-seg'), note = document.getElementById('bmk-srcnote');
+  if (seg) seg.innerHTML = srcSegHtml(src, 'bmSrc');
+  if (note) note.textContent = auto ? '✨ เลือก Wattpad ให้จากลิงก์' : '';
+}
 function bmTitleHint() {
   const el = document.getElementById('bmk-dup');
   if (!el || !bmForm) return;
@@ -3934,6 +4069,8 @@ function bmUrlChanged(now) {
   bmUrlTimer = setTimeout(async () => {
     const note = document.getElementById('bmk-urlnote');
     if (note) note.textContent = '📖 กำลังอ่านชื่อตอน…';
+    const wp = WP_PART.test(url);
+    if (wp && !bmForm.fixedTitle && !bmForm.byUser && bmForm.source !== 'wattpad') bmSetSource('wattpad', true);
     await fetchLinkTitles([url], true);
     if (!bmForm || (bmForm.url || '').trim() !== url) return;
     const c = linkTitles[url];
@@ -3947,8 +4084,8 @@ function bmUrlChanged(now) {
         bmTitleHint();
       }
     }
-    const ch = c && c.status === 'ok' ? chapterTitle(c.title, bmForm.title) : '';
-    const fill = ch ? chapFromTitle(ch) : '';
+    const ch = c && c.status === 'ok' ? linkChap(url, c.title, bmForm.title) : '';
+    const fill = !ch ? '' : wp ? String(chNum(ch) || ch) : chapFromTitle(ch);   // Wattpad: just the number when it has one
     const inp = document.getElementById('bmk-ch');
     let filled = false;
     if (fill && inp && (bmForm.autoCh || bmForm.chFromLink === inp.value || !inp.value.trim())) {
@@ -3970,11 +4107,11 @@ async function saveBookmark() {
   let source = f.source;
   if (!f.fixedTitle) {
     const d = libDupOf(title, '', null);
-    if (d && confirm('📚 มีเรื่องนี้ในคลังแล้ว: “' + d.title + '”\nบุ๊กมาร์กไว้กับเรื่องนี้เลยไหม?')) { title = d.title; source = d.source === 'raw' ? 'raw' : 'meb'; }
+    if (d && confirm('📚 มีเรื่องนี้ในคลังแล้ว: “' + d.title + '”\nบุ๊กมาร์กไว้กับเรื่องนี้เลยไหม?')) { title = d.title; source = srcOf(d.source); }
   }
   const old = bmItems.find(x => x.id === f.id);
   const item = bmNorm({ id: f.id, title: title, source: source, chapter: ch, note: (document.getElementById('bmk-note').value || '').trim(),
-    url: source === 'raw' ? (f.url || '').trim() : '', created_at: (old && old.created_at) || new Date().toISOString() });
+    url: source !== 'meb' ? (f.url || '').trim() : '', created_at: (old && old.created_at) || new Date().toISOString() });
   const wasEdit = f.edit;
   closeBmSheet();
   if (!await bmPut(item)) return;
@@ -4074,10 +4211,13 @@ Object.assign(ACT, {
   bmToLib: key => {
     const g = bmGroupOf(key);
     if (!g) return;
+    const lk = g.items.find(x => WP_PART.test(x.url));   // a Wattpad chapter link: the form fills itself from it
     openAdd();
-    document.getElementById('f-title').value = g.title;
-    document.getElementById('f-source').value = g.source;
-  }
+    setFormSrc(g.source);
+    if (lk) { document.getElementById('f-url').value = lk.url; niUrlChanged(true); }
+    else document.getElementById('f-title').value = g.title;
+  },
+  bmSrc: v => bmSetSource(v)
 });
 
 /* ===== 🆕 NEW-CHAPTER ALERTS =====
@@ -4231,7 +4371,7 @@ async function quickSave(field, value) {
     renderAll();                        // reflect the change in the tab behind (only that tab)
     msg.textContent = 'บันทึกแล้ว ✓';
     setTimeout(() => { msg.style.opacity = '0'; }, 1500);
-    if (field === 'status') { const mb = document.getElementById('m-meb'); if (mb) { mb.style.display = (value === 'wishlist' || value === 'bought') ? 'inline-block' : 'none'; mb.href = mebSearchUrl(b); } }
+    if (field === 'status') { const mb = document.getElementById('m-meb'); if (mb) { mb.style.display = (value === 'wishlist' || value === 'bought') && b.source !== 'wattpad' ? 'inline-block' : 'none'; mb.href = mebSearchUrl(b); } }
     if (field === 'status' && value === 'bought') offerClearReminders(b.title);
   } catch (err) {
     b[field] = prev;                    // rollback
@@ -4257,7 +4397,7 @@ async function pasteUrl() {
   const m = txt.match(/https?:\/\/\S+/);
   document.getElementById('f-url').value = m ? m[0] : txt;
   const ti = document.getElementById('f-title');
-  if (ti && !ti.value.trim()) {
+  if (ti && !ti.value.trim() && !/wattpad\.com|w\.tt\//i.test(txt)) {   // Wattpad: "Read “…” on #Wattpad" — the link fills the name
     const name = txt.replace(/https?:\/\/\S+/g, '').trim();
     if (name) ti.value = name;
   }
@@ -4471,7 +4611,7 @@ function openAdd() {
   formMode = 'add'; formRow = null; formCover = '';
   document.getElementById('form-title').textContent = 'เพิ่มนิยาย';
   document.getElementById('f-title').value = '';
-  document.getElementById('f-source').value = (activeSource === 'raw' ? 'raw' : 'meb');
+  formSrcUser = false; setFormSrc(activeSource || 'meb');
   document.getElementById('f-star').value = '0';
   document.getElementById('f-status').value = activeStatus || '';
   renderStatusPick();
@@ -4489,8 +4629,9 @@ function openAdd() {
   document.getElementById('f-remove-line').style.display = 'none';
   document.getElementById('f-removecover').checked = false;
   document.getElementById('f-delete').style.display = 'none';
-  document.getElementById('f-cover-note').textContent = 'เลือกรูปเพื่ออัปโหลด (ไม่บังคับ) — หรือวางลิงก์ ReadAWrite แล้วแอปหาปกให้';
+  document.getElementById('f-cover-note').textContent = 'เลือกรูปเพื่ออัปโหลด (ไม่บังคับ) — หรือวางลิงก์ Wattpad / ReadAWrite แล้วแอปหาปกให้';
   niReset('');
+  niUrlChanged();
   openForm();
 }
 
@@ -4502,7 +4643,7 @@ function openEdit(idx) {
   formMode = 'edit'; formRow = b.row; formCover = b.cover || '';
   document.getElementById('form-title').textContent = 'แก้ไขนิยาย';
   document.getElementById('f-title').value = b.title;
-  document.getElementById('f-source').value = b.source === 'raw' ? 'raw' : 'meb';
+  formSrcUser = true; setFormSrc(srcOf(b.source));   // editing: a link only offers its own source
   document.getElementById('f-star').value = String(b.star || 0);
   document.getElementById('f-status').value = b.status || '';
   renderStatusPick();
@@ -4523,7 +4664,8 @@ function openEdit(idx) {
   document.getElementById('f-removecover').checked = false;
   document.getElementById('f-delete').style.display = 'inline-block';
   niReset(b.url || '');
-  if (!b.cover || !b.summary) { niLast = ''; niUrlChanged(); }   // offer ✨ when something is missing
+  if (!b.cover || !b.summary) niLast = '';   // offer ✨ when something is missing
+  niUrlChanged();
   openForm();
 }
 
@@ -4692,7 +4834,7 @@ function setSaving(on, msg, emoji) {
     ld.style.height = card.clientHeight + 'px';
   }
   card.classList.toggle('saving', on);
-  document.getElementById('f-save').textContent = on ? 'กำลังบันทึก...' : 'บันทึก';
+  document.getElementById('f-save').textContent = on ? 'กำลังบันทึก...' : '💾 บันทึก';
   if (on) {
     if (msg)   document.getElementById('f-loader-text').textContent = msg;
     if (emoji) document.getElementById('f-loader-emoji').textContent = emoji;
@@ -4724,7 +4866,7 @@ async function saveForm() {
   const fin = fval('f-finished');
   if (formMode === 'add' ? fin : fin !== ((before && before.finishedAt) || '')) payload.finished_at = fin;
   // ⚠️ already in the library?
-  const dup = libDupOf(title, payload.url, formMode === 'edit' ? formRow : null);
+  const dup = formDup(title, payload.url);
   if (dup && !confirm('📚 มีเรื่องนี้ในคลังแล้ว: “' + dup.title + '”' + (dup.status && STATUS_META[dup.status] ? ' (' + STATUS_META[dup.status].label + ')' : '') +
     '\n\n' + (formMode === 'add' ? 'เพิ่มซ้ำอีกเรื่องไหม?' : 'บันทึกชื่อนี้ต่อไหม?'))) return;
   if (document.getElementById('f-removecover').checked) payload.cover = '';
@@ -4741,6 +4883,7 @@ async function saveForm() {
     let res;
     if (payload.action === 'add') res = await gasWrite(payload, () => bookSaved(payload.title, payload.url));
     else res = await gasPost(payload);
+    if (payload.action === 'add' && activeSource && activeSource !== payload.source) activeSource = null;   // never hide the novel you just added
     const metaChanged = (payload.progress || payload.note) && (!before || before.progress !== payload.progress || before.note !== payload.note);
     if (metaChanged && res && typeof res === 'object' && !res.meta && !res.verified) alert('บันทึกนิยายแล้ว แต่ “อ่านถึง / โน้ต” ยังไม่ถูกบันทึก\nให้อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)');
     setSaving(true, 'กำลังอัปเดต', '✨');
@@ -4764,20 +4907,27 @@ function libDupOf(title, url, exceptRow) {
   const n = sgNormName(title);
   const u = String(url || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
   const id = (u.match(/readawrite\.com\/a\/([0-9a-z]{5,})/) || [])[1];
+  const wid = (u.match(/wattpad\.com\/story\/(\d+)/) || [])[1];   // the same Wattpad story
   return allBooks.find(b => {
     if (exceptRow != null && b.row === exceptRow) return false;
     const bu = String(b.url || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
     if (u && bu && bu === u) return true;
     if (id && bu.indexOf('/a/' + id) >= 0) return true;
+    if (wid && (bu.match(/wattpad\.com\/story\/(\d+)/) || [])[1] === wid) return true;
     const bn = sgNormName(b.title);
     if (!n || !bn) return false;
     return bn === n || (Math.min(bn.length, n.length) >= 6 && (bn.indexOf(n) >= 0 || n.indexOf(bn) >= 0));
   }) || null;
 }
+/* …in the form: also the story a Wattpad chapter link belongs to (known once it was read) */
+function formDup(title, url) {
+  const row = formMode === 'edit' ? formRow : null;
+  return libDupOf(title, url, row) || (niInfo && niInfo.url && niLast === String(url || '').trim() ? libDupOf('', niInfo.url, row) : null);
+}
 function formDupHint() {
   const el = document.getElementById('f-dup');
   if (!el) return;
-  const d = libDupOf(fval('f-title'), fval('f-url'), formMode === 'edit' ? formRow : null);
+  const d = formDup(fval('f-title'), fval('f-url'));
   el.textContent = d ? '⚠️ มีในคลังแล้ว: “' + d.title + '”' + (d.status && STATUS_META[d.status] ? ' · ' + STATUS_META[d.status].label : '') : '';
 }
 
@@ -4812,7 +4962,7 @@ async function recordProgress(r) {
   const parent = c && c.parent ? (String(c.parent).match(/\/a\/([0-9a-z]+)/i) || [])[1] : '';
   const b = sgFindInLibrary({ name: r.title, guid: parent || '', uid: '' });
   if (!b) return;
-  const chap = c && c.status === 'ok' ? chapterTitle(c.title, r.title) : '';
+  const chap = c && c.status === 'ok' ? linkChap(r.url, c.title, r.title) : '';
   const progress = chap || b.progress || '';
   const at = todayYMD();
   const prev = { progress: b.progress, progressAt: b.progressAt };
@@ -5055,7 +5205,7 @@ function completeReminder(id) {
   }
   nfDoneId = id;
   const c = linkTitles[r.url];
-  const ch = c && c.status === 'ok' ? chapterTitle(c.title, r.title) : '';
+  const ch = c && c.status === 'ok' ? linkChap(r.url, c.title, r.title) : '';
   document.getElementById('nfdel-card').innerHTML =
     '<button class="ov-close" onclick="closeNfDel()">✕</button>' +
     '<h3>✓ อ่านเสร็จแล้ว</h3>' +
@@ -5195,6 +5345,8 @@ async function fetchLinkTitles(urls, force) {
     const c = linkTitles[u];
     if (!c) return true;
     if (c.status !== 'ok') return Date.now() - (c.at || 0) > LT_RETRY;
+    // a Wattpad chapter read before Code.gs knew Wattpad (no story link): ask again now and then
+    if (WP_PART.test(u) && !/wattpad\.com\/story\//i.test(c.parent || '')) return force || Date.now() - (c.at || 0) > 10 * 60e3;
     if (c.image === undefined) return true;   // saved before covers were read
     // novel name unknown (Code.gs older than this app): ask again now and then, or right away when pasted
     return c.novel === undefined && (force || Date.now() - (c.novelAt || 0) > 10 * 60e3);
@@ -5215,7 +5367,7 @@ async function fetchLinkTitles(urls, force) {
     if (/unknown action/i.test(e.message || '')) ltUnsupported = true;
   } finally {
     want.forEach(u => ltPending.delete(u));
-    fillChapEls();
+    fillChapEls(want);
     if (view === 'all' && shelfItems.some(it => it.rem && want.indexOf(it.rem.url) >= 0)) renderGrid();
     if ((view === 'bookmarks') && bmItems.some(x => x.url && want.indexOf(x.url) >= 0)) renderBmList();
     nfAutoName('nf'); nfAutoName('day');
@@ -5224,7 +5376,7 @@ async function fetchLinkTitles(urls, force) {
 function ltStripSite(t) {
   return String(t || '').trim()
     .replace(/\s*:\s*นิยาย(?:\s|$).*$/, '')   // ReadAWrite: "… : นิยาย Boy Love Lovely Room"
-    .replace(/\s*[|\-–—:•]+\s*(read\s*a\s*write|readawrite|meb|mebmarket|dek-d|fictionlog|joylada|tunwalai|kawebook)[^|\-–—]*$/i, '').trim();
+    .replace(/\s*[|\-–—:•]+\s*(read\s*a\s*write|readawrite|meb|mebmarket|dek-d|fictionlog|joylada|tunwalai|kawebook|wattpad)[^|\-–—]*$/i, '').trim();
 }
 /* page title → just the chapter: drop the site name and the novel's own name */
 function chapterTitle(raw, novel) {
@@ -5237,22 +5389,29 @@ function chapterTitle(raw, novel) {
   }
   return t.trim();
 }
-function chapHtml(url, novel) {
+/* …and a Wattpad part's bare title ("5", "Chapter 7: …") → "ตอนที่ 5", "ตอนที่ 7 · …" */
+function linkChap(url, title, novel) { const ch = chapterTitle(title, novel); return ch && WP_PART.test(url) ? wpChap(ch) : ch; }
+/* same = what the card already says (🔖 ribbon): the name shows only when it says more */
+function chapHtml(url, novel, same) {
   if (!url || String(url).indexOf(SG_REMIND_MARK) >= 0) return '';
-  return '<div class="nf-chap" data-url="' + esc(url) + '" data-novel="' + esc(novel || '') + '"></div>';
+  return same ? '<span class="nf-chap" data-url="' + esc(url) + '" data-novel="' + esc(novel || '') + '" data-same="' + esc(same) + '"></span>'
+    : '<div class="nf-chap" data-url="' + esc(url) + '" data-novel="' + esc(novel || '') + '"></div>';
 }
-function fillChapEls() {
+/* fresh = links whose names just arrived: those fade in */
+function fillChapEls(fresh) {
   document.querySelectorAll('.nf-chap[data-url]').forEach(el => {
     const u = el.getAttribute('data-url');
     const c = linkTitles[u];
     const form = el.classList.contains('nf-chap-form');
     let txt = '';
     if (c && c.status === 'ok') {
-      const ch = chapterTitle(c.title, el.getAttribute('data-novel'));
-      txt = ch ? '📖 ' + ch : '';
+      const ch = linkChap(u, c.title, el.getAttribute('data-novel'));
+      txt = ch && ch !== el.dataset.same ? '📖 ' + ch : '';
       el.title = c.title;
     } else if (form && ltPending.has(u)) txt = '📖 กำลังดึงชื่อตอน…';
     else if (form && c) txt = '📖 ดึงชื่อตอนจากลิงก์นี้ไม่ได้';
+    if (el.textContent === txt) return;
+    if (fresh && txt && !el.textContent && fresh.indexOf(u) >= 0) el.classList.add('chap-in');
     el.textContent = txt;
   });
 }
@@ -5272,7 +5431,8 @@ function guessNovelName(info) {
   }
   // the name on the novel's own page (read by Code.gs) — the reliable one;
   // else the share title when it's one part of the page title (that's the novel's name)
-  const own = ltStripSite(info.novel || '') || (ltOgIsNovel(info) ? String(info.og).trim() : '');
+  let own = ltStripSite(info.novel || '') || (ltOgIsNovel(info) ? String(info.og).trim() : '');
+  if (/wattpad\.com/i.test(info.parent || '')) own = wpClean(own).t;   // "[COMPLETED] …" → the name
   if (own) {
     const lib = allBooks.find(b => nameMatch(b.title, own));
     return lib ? lib.title : own;
@@ -5934,6 +6094,7 @@ function renderDayPopup() {
     '<div class="pop-head"><h3>' + dateLabel + '</h3><button class="ov-close" onclick="closeDayPopup()" aria-label="ปิด">✕</button></div>' +
     '<div class="nf-list" style="margin-bottom:14px;">' + itemsHtml + '</div>' +
     '<button class="btn btn-primary day-add-btn" onclick="openDayForm()">＋ เพิ่มแจ้งเตือนตอนใหม่</button>';
+  fillChapEls();   // 📖 chapter names already known
 }
 
 /* the add / edit form of the open day, in its own popup (drawn when it opens, so a
@@ -6076,7 +6237,8 @@ function renderFilterSheet() {
   card.innerHTML =
     '<div class="pop-head fs-head"><span class="fs-handle" aria-hidden="true"></span><h3>ตัวกรอง' + (n ? ' <span class="fs-n">ใช้อยู่ ' + n + '</span>' : '') + '</h3><button class="ov-close" onclick="closeFilterSheet()" aria-label="ปิด">✕</button></div>' +
     '<div class="fs-sec"><div class="fs-l">เรียงตาม</div><div class="fs-seg">' + seg('default', 'ตามชีต') + seg('newest', 'เพิ่มล่าสุด') + seg('star', 'ดาวสูงสุด') + seg('title', 'ก-ฮ') + '</div></div>' +
-    '<div class="fs-sec"><div class="fs-l">ที่อ่าน</div><div class="fs-chips">' + chip(activeSource === 'meb', 'src-fb meb-fb', "setSource('meb')", 'MEB') + chip(activeSource === 'raw', 'src-fb raw-fb', "setSource('raw')", 'RAW') + '</div></div>' +
+    '<div class="fs-sec"><div class="fs-l">ที่อ่าน</div><div class="fs-chips">' + Object.keys(SRC_NAME).map(k => chip(activeSource === k, 'src-fb ' + SRC_FB[k], "setSource('" + k + "')",
+      srcHtml(k) + ' <small>' + allBooks.filter(b => b.source === k).length + '</small>')).join('') + '</div></div>' +
     '<div class="fs-sec"><div class="fs-l">สถานะ</div><div class="fs-chips">' + present.map(k => chip(activeStatus === k, STATUS_META[k].cls, "setStatus('" + k + "')", STATUS_META[k].label)).join('') +
       (nNew ? chip(activeNew, 'st-new', 'setNewFilter()', '🆕 มีตอนใหม่ ' + nNew) : '') + '</div></div>' +
     '<div class="fs-sec"><div class="fs-l">ดาว</div><div class="fs-chips">' + STAR_ORDER.map(k => chip(activeStar === k, '', "setStar('" + k + "')", STAR_OPTS[k])).join('') + '</div></div>' +
@@ -6397,7 +6559,7 @@ function remBook(r) {   // the library novel of a reminder (by name, or by its R
 }
 function remChapter(r) {
   const c = r && linkTitles[r.url];
-  return c && c.status === 'ok' ? chapFromTitle(chapterTitle(c.title, r.title)) : '';
+  return c && c.status === 'ok' ? chapFromTitle(linkChap(r.url, c.title, r.title)) : '';
 }
 /* ✓ เสร็จ → 🔖 bookmark the chapter you just read (chapter + link filled in) */
 async function bookmarkFromReminder(r) {
@@ -6405,11 +6567,11 @@ async function bookmarkFromReminder(r) {
   if (!bmLoaded) await loadBookmarks();
   const b = remBook(r);
   const title = b ? b.title : String(r.title || '').trim();
-  const source = b ? (b.source === 'raw' ? 'raw' : 'meb') : (r.url ? 'raw' : 'meb');   // read from a link → RAW
+  const source = b ? srcOf(b.source) : !r.url ? 'meb' : /wattpad\.com/i.test(r.url) ? 'wattpad' : 'raw';   // read from a link → RAW or Wattpad
   const g = bmGroupOf(bmKey(title));
   const ch = remChapter(r) || bmNextCh(g ? g.items : [], b);
   bmForm = { id: bmNewId(), edit: false, title: title, source: source, chapter: ch, hint: remChapter(r) ? 'เติมให้จากตอนที่เพิ่งอ่าน (✓ เสร็จ)' : ch ? BM_HINT : '',
-    note: '', url: source === 'raw' ? String(r.url || '') : '', other: !b, fixedTitle: true, autoCh: !remChapter(r) };
+    note: '', url: source !== 'meb' ? String(r.url || '') : '', other: !b, fixedTitle: true, autoCh: !remChapter(r) };
   showBmSheet();
   setTimeout(() => { const n = document.getElementById('bmk-note'); if (n) n.focus(); }, 80);
 }
@@ -6619,44 +6781,97 @@ function backupNag() {
 }
 
 /* ===== ✨ FILL THE ADD FORM FROM A LINK =====
-   Paste a ReadAWrite link (novel page or a chapter) → name, cover, synopsis, tags,
-   pen name, category, chapters, ended. Only empty boxes (or ones the app filled) are
-   filled; what you typed yourself is never replaced. */
-let niTimer = null, niLast = '', niAuto = {}, niTagList = [], niInfo = null;
+   Paste a ReadAWrite or Wattpad link (the novel's page or a chapter) → name, cover,
+   synopsis, tags, pen name, chapters, ended. Only empty boxes (or ones the app filled)
+   are filled; what you typed yourself is never replaced. Wattpad shows a story card
+   with ✓ for what it filled, and ✨ / ✍️ marks on the boxes. */
+let niTimer = null, niLast = '', niAuto = {}, niTagList = [], niInfo = null, niTagMore = false;
+let formSrcUser = false;   // you tapped ที่มา yourself → a link only offers its own source
 function niReset(url) {
   clearTimeout(niTimer);
-  niLast = url || ''; niAuto = {}; niTagList = []; niInfo = null;
+  niLast = url || ''; niAuto = {}; niTagList = []; niInfo = null; niTagMore = false;
   document.getElementById('f-fetch').innerHTML = '';
   document.getElementById('f-rwtags').innerHTML = '';
+  niMarks();
 }
 function niIsRw(url) { return /readawrite\.com\/(a|c)\/[0-9a-z]/i.test(url || ''); }
+/* what a link is: a Wattpad story / chapter / share link, another Wattpad page, or ReadAWrite */
+function niLink(u) {
+  u = String(u || '').trim();
+  if (/wattpad\.com\/story\/\d/i.test(u)) return { site: 'wattpad', kind: 'story' };
+  if (WP_PART.test(u)) return { site: 'wattpad', kind: 'part' };
+  if (/(^|[\/.])w\.tt\//i.test(u)) return { site: 'wattpad', kind: 'short' };
+  if (/wattpad\.com/i.test(u)) return { site: 'wattpad', kind: 'other' };
+  return niIsRw(u) ? { site: 'raw' } : null;
+}
+const NI_KIND = { story: 'หน้าเรื่อง', part: 'ลิงก์ตอน', short: 'ลิงก์ย่อ', other: 'ลิงก์อื่น' };
+function setFormSrc(v, how) {   // how: 'user' (tapped), 'auto' (from the link), or nothing (the form opened)
+  document.getElementById('f-source').value = v;
+  if (how === 'user') formSrcUser = true;
+  const seg = document.getElementById('f-src-seg');
+  seg.innerHTML = srcSegHtml(v, 'fSrc');
+  if (how === 'auto') seg.querySelector('.on').classList.add('thunk');
+  document.getElementById('f-src-note').textContent = how === 'auto' ? '✨ เลือก ' + SRC_NAME[v] + ' ให้จากลิงก์ · แตะเพื่อเปลี่ยนได้' : '';
+  if (how === 'user') niSrcFromLink();
+}
+/* the link's site picks ที่มา while adding (unless you tapped one); otherwise it only offers (ReadAWrite: adding only) */
+function niSrcFromLink() {
+  const L = niLink(fval('f-url')), note = document.getElementById('f-src-note');
+  const v = L && (L.site === 'wattpad' || formMode === 'add') ? L.site : '';
+  if (!v || v === fval('f-source')) { if (!v) note.textContent = ''; return; }
+  if (formMode === 'add' && !formSrcUser) { setFormSrc(v, 'auto'); return; }
+  note.innerHTML = 'ลิงก์นี้มาจาก ' + SRC_NAME[v] + ' · <button type="button" class="sg-link" data-act="fSrcUse" data-v="' + v + '">ใช้ ' + SRC_NAME[v] + '</button>';
+}
 function niUrlChanged(now) {
   clearTimeout(niTimer);
-  const url = fval('f-url').trim();
-  const el = document.getElementById('f-fetch');
-  if (!niIsRw(url)) { if (!niInfo) el.innerHTML = ''; return; }
+  const inp = document.getElementById('f-url'), el = document.getElementById('f-fetch');
+  const one = (inp.value.match(/https?:\/\/\S+/) || [])[0];   // shared text ("Read … on #Wattpad https://…") → just its link
+  if (one && one !== inp.value.trim()) { inp.value = one.replace(/[)\]”"'.,]+$/, ''); toast('✂️ เก็บไว้แค่ลิงก์ ตัดข้อความที่ติดมาออกแล้ว'); }
+  const url = inp.value.trim(), L = niLink(url), wp = !!L && L.site === 'wattpad';
+  document.getElementById('f-mlink').classList.toggle('is-wp', wp);
+  document.getElementById('f-kind').innerHTML = wp ? '<span class="ml-kind"><span class="wp-dot" aria-hidden="true"></span>Wattpad · ' + NI_KIND[L.kind] + '</span>' : '';
+  document.getElementById('f-urlhint').hidden = !!url;
+  niSrcFromLink();
+  if (!L) { if (!niInfo) el.innerHTML = ''; return; }
   if (url === niLast) return;
+  if (L.kind === 'other') { el.innerHTML = niErr('🧭', 'ลิงก์นี้ยังไม่ใช่หน้าเรื่องหรือตอน', 'อาจเป็นโปรไฟล์หรือรายการอ่าน เปิดเรื่องในแอป Wattpad › แชร์ › คัดลอกลิงก์ แล้ววางใหม่'); return; }
   if (formMode === 'edit' && !now) {   // editing: only when you ask (fills empty boxes)
-    el.innerHTML = '<button type="button" class="sg-link" onclick="niFetch(fval(\'f-url\').trim())">✨ ดึงข้อมูลจากลิงก์นี้</button> <span class="f-note">เติมเฉพาะช่องที่ยังว่าง</span>';
+    el.innerHTML = '<button type="button" class="sg-link" data-act="niGo">✨ ดึงข้อมูลจาก' + (wp ? ' Wattpad' : 'ลิงก์นี้') + '</button> <span class="f-note">เติมเฉพาะช่องที่ยังว่าง</span>';
     return;
   }
   niTimer = setTimeout(() => niFetch(url), now ? 0 : 700);
 }
+function niErr(em, title, text, retry) {
+  return '<div class="tk-err" role="alert"><span class="em" aria-hidden="true">' + em + '</span><b>' + title + '</b><p>' + text + '</p>' +
+    (retry ? '<div class="acts"><button type="button" class="btn btn-sm btn-wp" data-act="niGo">↻ ลองใหม่</button></div>' : '') + '</div>';
+}
 async function niFetch(url) {
   if (!isEditor()) return;
   niLast = url;
-  const el = document.getElementById('f-fetch');
-  const id = ((url.match(/readawrite\.com\/a\/([0-9a-z]{6,})/i) || [])[1] || '').toLowerCase();
-  const sg = id && sgList.find(x => [x.guid, x.uid].some(g => g && String(g).toLowerCase() === id));
-  if (sg) niApply({ name: sg.name, synopsis: sg.syn, image: sg.thumb, author: sg.author, category: sg.cat, chapters: sg.ch, end: !!sg.end, tags: sg.tags }, true);
-  el.innerHTML = (sg ? niSummaryHtml() + '<br>' : '') + '<span class="ni-spin"></span> กำลังอ่านข้อมูลจาก ReadAWrite…';
+  const el = document.getElementById('f-fetch'), wp = (niLink(url) || {}).site === 'wattpad';
+  if (wp) el.innerHTML = '<div class="tk-load"><span class="flipbook" aria-hidden="true"><i></i><i></i><i></i></span><div><b>กำลังเปิดหน้า Wattpad…</b><br>พิมพ์ช่องอื่นไปก่อนได้เลย</div></div>';
+  else {
+    const id = ((url.match(/readawrite\.com\/a\/([0-9a-z]{6,})/i) || [])[1] || '').toLowerCase();
+    const sg = id && sgList.find(x => [x.guid, x.uid].some(g => g && String(g).toLowerCase() === id));
+    if (sg) niApply({ name: sg.name, synopsis: sg.syn, image: sg.thumb, author: sg.author, category: sg.cat, chapters: sg.ch, end: !!sg.end, tags: sg.tags }, true);
+    el.innerHTML = (sg ? niSummaryHtml() + '<br>' : '') + '<span class="ni-spin"></span> กำลังอ่านข้อมูลจาก ReadAWrite…';
+  }
   try {
+    if (wp && !navigator.onLine) throw new Error('offline');
     const r = await gasPost({ action: 'novel_info', url: url });
     if (fval('f-url').trim() !== url) return;
     niApply(r.info, false);
   } catch (e) {
     if (fval('f-url').trim() !== url) return;
-    if (/unknown action/i.test(e.message || '')) {
+    const m = e.message || '';
+    if (wp) {
+      el.innerHTML = /เฉพาะลิงก์ ReadAWrite$|unknown action/i.test(m) ? niErr('🛠️', 'ยังดึงข้อมูล Wattpad ไม่ได้', 'อัปเดต Code.gs ก่อน: 🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่', true)
+        : /ไม่พบเรื่องนี้/.test(m) ? niErr('🙈', 'ไม่พบเรื่องนี้บน Wattpad', 'อาจถูกลบ ตั้งเป็นส่วนตัว หรือลิงก์ไม่ครบ · พิมพ์ข้อมูลเองได้เลย', true)
+        : m === 'offline' || /^เชื่อมต่อ Google ไม่ได้/.test(m) ? niErr('📶', 'ยังต่ออินเทอร์เน็ตไม่ได้', 'ที่พิมพ์ไว้ยังอยู่ครบ ต่อเน็ตแล้วกดลองใหม่', true)
+        : niErr('⚠️', 'ดึงข้อมูลจาก Wattpad ไม่ได้', esc(m) + ' · พิมพ์ข้อมูลเองได้เลย', true);
+      return;
+    }
+    if (/unknown action/i.test(m)) {
       // an older Code.gs: just the name + cover, read from the page title
       await fetchLinkTitles([url], true);
       const c = linkTitles[url];
@@ -6665,21 +6880,25 @@ async function niFetch(url) {
       el.innerHTML = (niInfo ? niSummaryHtml() + '<br>' : '') + '<span class="f-note">อัปเดต Code.gs เพื่อดึงเรื่องย่อ แท็ก และนามปากกาด้วย (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)</span>';
       return;
     }
-    el.innerHTML = (niInfo ? niSummaryHtml() + '<br>' : '') + '<span class="f-note">⚠️ ' + esc(e.message || 'อ่านข้อมูลไม่ได้') + '</span>';
+    el.innerHTML = (niInfo ? niSummaryHtml() + '<br>' : '') + '<span class="f-note">⚠️ ' + esc(m || 'อ่านข้อมูลไม่ได้') + '</span>';
   }
 }
+const NI_IDS = { title: 'f-title', summary: 'f-summary', prog: 'f-progress' };
 function niApply(info, fromSuggest) {
   if (!info) return;
-  niInfo = Object.assign({}, niInfo || {}, Object.fromEntries(Object.entries(info).filter(([k, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length))));
-  const filled = [];
-  const put = (id, key, val) => {
-    const inp = document.getElementById(id);
+  const wp = info.site === 'wattpad';
+  if (wp) { const ct = wpClean(info.name); info = Object.assign({}, info, { name: ct.t, cut: ct.cut }); }
+  niInfo = Object.assign({}, wp ? {} : niInfo || {}, Object.fromEntries(Object.entries(info).filter(([k, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length))));
+  const filled = [], skip = [];
+  const put = (key, val) => {
+    const inp = document.getElementById(NI_IDS[key]);
     if (!val || !inp) return;
     if (!inp.value.trim() || inp.value === niAuto[key]) { if (inp.value !== val) { inp.value = val; } niAuto[key] = val; filled.push(key); }
+    else skip.push(key);
   };
-  put('f-title', 'title', String(info.name || '').trim());
-  put('f-summary', 'summary', String(info.synopsis || '').trim());
-  if (formMode === 'add' && !niAuto.source) { document.getElementById('f-source').value = 'raw'; niAuto.source = 'raw'; }
+  put('title', String(info.name || '').trim());
+  put('summary', String(info.synopsis || '').trim());
+  if (info.part) { const n = chNum(wpChap(info.part.title)); if (n) put('prog', 'ตอนที่ ' + n); }   // a Wattpad chapter link → 📖 อ่านถึง
   // 🖼️ cover (unless you chose a picture or the novel already has one)
   const file = document.getElementById('f-image');
   if (info.image && !(file.files && file.files[0]) && (!formCover || formCover === niAuto.cover)) {
@@ -6687,10 +6906,10 @@ function niApply(info, fromSuggest) {
     const prev = document.getElementById('f-cover-prev');
     prev.src = info.image; prev.style.display = 'block';
     prev.onerror = () => { prev.style.display = 'none'; if (formCover === niAuto.cover) formCover = ''; };
-    document.getElementById('f-cover-note').innerHTML = '🖼️ ใช้ปกจาก ReadAWrite · <button type="button" class="sg-link" onclick="niNoCover()">ไม่ใช้รูปนี้</button> (หรือเลือกรูปเองด้านบน)';
+    document.getElementById('f-cover-note').innerHTML = '🖼️ ใช้ปกจาก ' + (wp ? 'Wattpad' : 'ReadAWrite') + ' · <button type="button" class="sg-link" onclick="niNoCover()">ไม่ใช้รูปนี้</button> (หรือเลือกรูปเองด้านบน)';
     filled.push('cover');
-  }
-  // 🏷️ tags: the ones you already use are ticked for you, the rest are offered
+  } else if (info.image) skip.push('cover');
+  // 🏷️ tags: the ones you already use are ticked for you, the rest are offered (Wattpad: only the rest)
   const tags = (info.tags || []).map(t => String(t).trim()).filter(Boolean);
   if (tags.length) {
     const mine = allTagList();
@@ -6698,18 +6917,32 @@ function niApply(info, fromSuggest) {
     tags.forEach(t => {
       const own = mine.find(m => sgNormName(m) === sgNormName(t));
       const use = own || t;
-      if (niTagList.indexOf(use) < 0) niTagList.push(use);
+      if (niTagList.indexOf(use) < 0 && !(wp && own)) niTagList.push(use);
       if (own && !niAuto['tag:' + own]) { formTags.add(own); niAuto['tag:' + own] = 1; if (filled.indexOf('tags') < 0) filled.push('tags'); }
     });
     renderTagPicker();
   }
-  niAuto.filled = [...new Set((niAuto.filled || []).concat(filled))];
+  niAuto.filled = [...new Set((wp ? [] : niAuto.filled || []).concat(filled))];
+  niAuto.skip = skip;
   niAuto.fromSuggest = fromSuggest;
   document.getElementById('f-fetch').innerHTML = niSummaryHtml();
+  niMarks();
   formDupHint();
+  if (wp) filled.forEach((k, i) => { const el = NI_IDS[k] && document.getElementById(NI_IDS[k]); if (el) setTimeout(() => {   // a quick glow on each box it filled
+    el.classList.add('ni-flash'); el.addEventListener('animationend', () => el.classList.remove('ni-flash'), { once: true }); }, i * 140); });
 }
+const NI_LBL = { title: 'ชื่อเรื่อง', cover: 'ปก', summary: 'เรื่องย่อ', tags: 'แท็ก', prog: '📖 อ่านถึง' };
 function niSummaryHtml() {
   const i = niInfo || {};
+  if (i.site === 'wattpad') {   // the story card: cover, writer · parts · ended · language, and what it filled
+    const ch = i.part ? wpChap(i.part.title) : '';
+    const meta = [i.author ? '✍️ <b>' + esc(i.author) + '</b>' : '', i.chapters ? esc(String(i.chapters)) + ' ตอน' : '', i.end ? '✅ จบแล้ว' : '⏳ ยังไม่จบ', i.language ? '🌐 ' + esc(i.language) : ''].filter(Boolean).join(' · ');
+    return '<div class="ticket"><div class="tk-cover">' + (i.image ? '<img src="' + esc(i.image) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</div>' +
+      '<div><div class="tk-t">' + esc(i.name || '') + '</div><div class="tk-meta">' + meta + '</div>' + (i.cut ? '<div class="f-note">✂️ ตัด “' + esc(i.cut) + '” ออกจากชื่อให้</div>' : '') + '</div>' +
+      '<div class="tk-got">' + (niAuto.filled || []).map((k, n) => '<span class="got" style="animation-delay:' + n * 120 + 'ms">✓ ' + NI_LBL[k] + '</span>').join('') +
+        (niAuto.skip || []).map(k => '<span class="got skip">✍️ ' + NI_LBL[k] + ' (ของคุณ)</span>').join('') + '</div>' +
+      (ch ? '<div class="tk-extra" id="tk-extra">🔗 ลิงก์นี้คือ <b>“' + esc(ch) + '”</b> · <button type="button" class="sg-link" data-act="niStory">ใช้ลิงก์หน้าเรื่องแทน</button></div>' : '') + '</div>';
+  }
   const lbl = { title: 'ชื่อเรื่อง', summary: 'เรื่องย่อ', cover: 'ปก', tags: 'แท็ก' };
   const got = (niAuto.filled || []).map(k => lbl[k]).filter(Boolean);
   const meta = [i.author ? '✍️ ' + esc(i.author) : '', i.category ? '📚 ' + esc(i.category) : '', i.chapters ? esc(String(i.chapters)) + ' ตอน' : '',
@@ -6717,20 +6950,50 @@ function niSummaryHtml() {
   return '<div class="ni-ok">✨ ' + (got.length ? 'เติมให้แล้ว: ' + got.join(' · ') : 'อ่านข้อมูลแล้ว (ช่องที่คุณพิมพ์เองไม่ถูกแทนที่)') + '</div>' +
     (meta ? '<div class="ni-meta">' + meta + '</div>' : '');
 }
+/* ✨ จาก Wattpad on a box the link filled (until you change it), ✍️ on one it left alone */
+function niMarks() {
+  const wp = !!niInfo && niInfo.site === 'wattpad', skip = niAuto.skip || [];
+  const FX = '<span class="fx">✨ จาก Wattpad</span>';
+  Object.keys(NI_IDS).forEach(k => {
+    const inp = document.getElementById(NI_IDS[k]), auto = wp && !!niAuto[k] && inp.value === niAuto[k];
+    document.getElementById('fx-' + k).innerHTML = auto ? FX : wp && skip.indexOf(k) >= 0 && inp.value.trim() ? '<span class="fx mine">✍️ ของคุณ · ไม่แทนที่</span>' : '';
+    inp.classList.toggle('ni-auto', auto);
+  });
+  const file = document.getElementById('f-image');
+  document.getElementById('fx-cover').innerHTML = wp && niAuto.cover && niAuto.cover !== '__off' && formCover === niAuto.cover && !(file.files && file.files[0]) ? FX : '';
+  const nt = wp ? Object.keys(niAuto).filter(k => k.indexOf('tag:') === 0 && formTags.has(k.slice(4))).length : 0;
+  document.getElementById('fx-tags').innerHTML = nt ? '<span class="fx">✨ ติ๊กให้ ' + nt + '</span>' : '';
+}
 function niNoCover() {
   if (formCover === niAuto.cover) formCover = '';
   niAuto.cover = '__off';
   document.getElementById('f-cover-prev').style.display = 'none';
   document.getElementById('f-cover-note').textContent = 'เลือกรูปเพื่ออัปโหลด (ไม่บังคับ)';
+  niMarks();
 }
 function niRenderTags() {
   const el = document.getElementById('f-rwtags');
   if (!el) return;
-  if (!niTagList.length) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="ni-tl">แท็กจาก ReadAWrite — แตะเพื่อเพิ่ม/เอาออก</div>' + niTagList.map((t, i) =>
-    '<button type="button" class="tagpick ni-tag' + (formTags.has(t) ? ' active' : '') + '" onclick="niTag(' + i + ')">' + (formTags.has(t) ? '✓ ' : '＋ ') + esc(t) + '</button>').join('');
+  const wp = !!niInfo && niInfo.site === 'wattpad', list = wp && !niTagMore ? niTagList.slice(0, 8) : niTagList;   // Wattpad: 8, then "อีก N แท็ก"
+  el.innerHTML = !niTagList.length ? '' : '<div class="ni-tl">' + (wp ? '🏷️ แท็กจาก Wattpad (ไม่ได้ติ๊กให้) · แตะเพื่อเพิ่ม' : 'แท็กจาก ReadAWrite — แตะเพื่อเพิ่ม/เอาออก') + '</div>' + list.map((t, i) =>
+    '<button type="button" class="tagpick ni-tag' + (wp ? ' wpt' : '') + (formTags.has(t) ? ' active' : '') + '" aria-pressed="' + formTags.has(t) + '" onclick="niTag(' + i + ')">' + (formTags.has(t) ? '✓ ' : '＋ ') + esc(t) + '</button>').join('') +
+    (list.length < niTagList.length ? '<button type="button" class="tagpick" data-act="niTagMore">อีก ' + (niTagList.length - list.length) + ' แท็ก</button>' : '');
+  niMarks();
 }
 function niTag(i) { const t = niTagList[i]; if (!t) return; if (formTags.has(t)) formTags.delete(t); else formTags.add(t); renderTagPicker(); }
+Object.assign(ACT, {
+  fSrc: v => setFormSrc(v, 'user'),
+  fSrcUse: v => setFormSrc(v, 'auto'),
+  niGo: () => niFetch(fval('f-url').trim()),
+  niTagMore: () => { niTagMore = true; niRenderTags(); },
+  niStory: () => {   // a chapter link → save the story's own page instead
+    if (!niInfo || !niInfo.url) return;
+    document.getElementById('f-url').value = niLast = niInfo.url;
+    niUrlChanged(); formDupHint();
+    const x = document.getElementById('tk-extra');
+    if (x) x.textContent = '✓ เปลี่ยนเป็นลิงก์หน้าเรื่องแล้ว';
+  }
+});
 
 /* ===== KEYBOARD ===== */
 // Enter / Space on a focused card opens it (cards are role="button")
@@ -6930,7 +7193,7 @@ function handleShareTarget() {
   if (!isEditor()) { alert('ปลดล็อกการแก้ไข (🔑) ก่อน แล้วแชร์อีกครั้งเพื่อเพิ่มนิยาย'); return; }
   openAdd();
   if (url) document.getElementById('f-url').value = url;
-  if (name) document.getElementById('f-title').value = name;
+  if (name && !/wattpad\.com|w\.tt\//i.test(url)) document.getElementById('f-title').value = name;
   formDupHint();
   niUrlChanged(true);
 }
