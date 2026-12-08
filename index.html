@@ -2273,11 +2273,39 @@ function markRead(idx) {
   log[b.title] = Date.now();
   try { localStorage.setItem('lastRead', JSON.stringify(log)); } catch (e) {}
 }
+/* 📱 iPhone/iPad: a ReadAWrite chapter (/c/…) or novel (/a/…) link opens the app by its
+   own scheme, as readawrite.com does (the https link leaves a blank Safari sheet behind).
+   Still on screen after 3 s = no app → the web page, as before. Everything else: as before. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function rawAppUrl(url) {
+  const m = IOS && String(url || '').match(/^https?:\/\/(?:www\.)?readawrite\.com\/([ac])\/([0-9a-z]+)\/?(?:[?#]|$)/i);
+  return m ? 'readawrite://' + (m[1].toLowerCase() === 'c' ? 'chapter/' : 'article/') + m[2] : '';
+}
+function openWeb(url) {
+  const w = window.open(url, '_blank');
+  if (w) w.opener = null;
+  else toastAction('เปิดแอป ReadAWrite ไม่ได้', '🔗 เปิดในเว็บ', () => openWeb(url));   // popup blocked after the wait
+}
+function openLink(url) {
+  const app = rawAppUrl(url);
+  if (!app) { window.open(url, '_blank', 'noopener'); return; }
+  let t = 0;
+  const stop = () => { clearTimeout(t); document.removeEventListener('visibilitychange', stop); removeEventListener('pagehide', stop); };
+  document.addEventListener('visibilitychange', stop);
+  addEventListener('pagehide', stop);
+  t = setTimeout(() => { stop(); if (!document.hidden) openWeb(url); }, 3000);
+  location.href = app;
+}
+/* every <a target="_blank"> to a ReadAWrite chapter/novel (their own onclick, e.g. markRead, runs first) */
+document.addEventListener('click', e => {
+  const a = !e.defaultPrevented && e.target.closest ? e.target.closest('a[target="_blank"][href]') : null;
+  if (a && rawAppUrl(a.href)) { e.preventDefault(); openLink(a.href); }
+});
 function continueRead(idx) {
   const b = allBooks[idx];
   if (!b || !b.url) return;
   markRead(idx);
-  window.open(b.url, '_blank', 'noopener');
+  openLink(b.url);
   setTimeout(() => { if (view === 'all') renderGrid(); }, 400);
 }
 /* ▶️ อ่านต่อ = your Reading novels + every novel that has a 🔔 reminder.
@@ -2398,7 +2426,7 @@ function shelfPlay(i) {
   if (!url) return;
   if (it.b) markRead(allBooks.indexOf(it.b));
   else { const log = readLog(); log[it.title] = Date.now(); try { localStorage.setItem('lastRead', JSON.stringify(log)); } catch (e) {} }
-  window.open(url, '_blank', 'noopener');
+  openLink(url);
   setTimeout(() => { if (view === 'all') renderGrid(); }, 400);
 }
 /* a novel that's only in 🔔 (not in your library) → its reminders */
@@ -5848,7 +5876,7 @@ document.getElementById('main-content').addEventListener('click', e => {
     editFromDay(r.id);
     setTimeout(() => { const u = document.getElementById('day-url'); if (u) u.focus(); }, 60);
   } else if (String(r.url || '').indexOf(SG_REMIND_MARK) >= 0) switchTab('suggest');
-  else { const bk = remBook(r); if (bk) markRead(allBooks.indexOf(bk)); window.open(r.url, '_blank', 'noopener'); }
+  else { const bk = remBook(r); if (bk) markRead(allBooks.indexOf(bk)); openLink(r.url); }
 });
 /* ☄️ the now-line follows the clock while the week is open (redrawn only when a reminder falls due or the day changes) */
 setInterval(() => {
