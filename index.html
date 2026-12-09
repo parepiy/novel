@@ -868,7 +868,9 @@ body.editor .m-edit{display:inline-block;}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:210;display:none;align-items:center;justify-content:center;padding:20px;}
 .overlay.open{display:flex;}
 .help-card,.f-card{background:var(--s1);border-radius:14px;width:100%;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.2);}
-.help-card{max-width:360px;padding:20px 22px 24px;}
+.help-card{max-width:360px;max-height:90vh;overflow:auto;overscroll-behavior:contain;padding:20px 22px 24px;}
+.help-card .pop-head{margin:-20px -22px 12px;padding-left:22px;}
+.help-card .pop-head h3{margin:0;}
 .f-card{max-width:480px;max-height:90vh;overflow:auto;padding:20px 18px 24px;}
 .help-card h3,.f-card h3{font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:1.05rem;color:var(--mint2);margin-bottom:12px;font-weight:700;}
 .help-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--s2);font-size:.9rem;}
@@ -881,8 +883,9 @@ body.editor .m-edit{display:inline-block;}
 .pop-foot{position:sticky;bottom:-24px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;margin:14px -18px -24px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--panel-solid,var(--s1));border-top:1px solid var(--line);}
 .pop-foot .btn{flex:1 1 auto;min-height:44px;margin:0;}
 .day-add-btn{display:block;width:100%;min-height:44px;}
-.pop-head .ov-close{top:50%;right:12px;transform:translateY(-50%);font-size:1.25rem;padding:6px 8px;}
-.ov-close{position:absolute;top:11px;right:13px;background:none;border:none;font-size:1.2rem;color:var(--mute);cursor:pointer;padding:2px;}
+.pop-head .ov-close{top:50%;right:8px;transform:translateY(-50%);font-size:1.25rem;padding:0;min-width:40px;min-height:40px;}
+.ov-close{position:absolute;top:11px;right:13px;background:none;border:none;font-size:1.2rem;color:var(--mute);cursor:pointer;padding:2px;min-width:36px;min-height:36px;}
+body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays still (popOpen / popClose) */
 
 /* FORM CONTROLS */
 .f-row{display:flex;flex-direction:column;gap:4px;margin-bottom:11px;}
@@ -939,10 +942,11 @@ body.editor .m-edit{display:inline-block;}
 .sh-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .cov-wide::before{content:'';position:absolute;inset:-12px;background:var(--cov-bg) center/cover no-repeat;filter:blur(10px) brightness(.75);}
 .cov-wide img{object-fit:contain !important;}
-.cover-view{z-index:400;cursor:zoom-out;}
+.cover-view{cursor:zoom-out;}
 .cover-view figure{margin:0;max-width:min(92vw,900px);text-align:center;}
 .cover-view img{max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
 .cover-view figcaption{color:#fff;margin-top:10px;font-size:.95rem;text-shadow:0 1px 4px rgba(0,0,0,.6);}
+.cover-view .ov-close{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:40px;height:40px;border-radius:50%;background:var(--s1);color:var(--text);}
 .sh-nc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--mute);}
 .sh-play{position:absolute;right:6px;bottom:6px;z-index:1;width:30px;height:30px;border-radius:50%;border:none;background:var(--mint);color:#fff;font-size:.78rem;display:flex;align-items:center;justify-content:center;padding-left:2px;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s;}
 .sh-play:hover{transform:scale(1.1);}
@@ -1623,7 +1627,7 @@ html.wp-sky .space-sky::after{opacity:1;}
 </div>
 
 <!-- VIEW MODAL -->
-<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+<div class="modal-bg" id="modal-bg">
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
     <div class="m-top">
       <button class="m-handle" onclick="closeModalBtn()" aria-label="ปิด"></button>
@@ -1647,11 +1651,11 @@ html.wp-sky .space-sky::after{opacity:1;}
     <div id="m-quick"></div>
     <div class="mq-msg" id="m-quick-msg"></div>
     <div class="m-actions">
-      <a class="m-link" id="m-link" href="#" target="_blank" rel="noopener" onclick="markRead(window._mIdx)">อ่านนิยาย →</a>
+      <a class="m-link" id="m-link" href="#" target="_blank" rel="noopener" onclick="markRead(mBook)">อ่านนิยาย →</a>
       <div class="m-icons">
-        <button class="m-edit m-ic" id="m-edit" onclick="openEdit(window._mIdx)"><svg class="ic-m" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>แก้ไข</span></button>
-        <button class="m-edit m-ic" id="m-remind" onclick="remindFromNovel(window._mIdx)" title="ตั้งเตือนให้อ่านเรื่องนี้"><svg class="ic-m" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span>เตือน</span></button>
-        <button class="m-edit m-ic" id="m-bmk-btn" onclick="openBookmark(window._mIdx)" title="บุ๊กมาร์กตอนที่อ่าน"><svg class="ic-m" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>บุ๊กมาร์ก</span></button>
+        <button class="m-edit m-ic" id="m-edit" onclick="openEdit()"><svg class="ic-m" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>แก้ไข</span></button>
+        <button class="m-edit m-ic" id="m-remind" onclick="remindFromNovel()" title="ตั้งเตือนให้อ่านเรื่องนี้"><svg class="ic-m" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span>เตือน</span></button>
+        <button class="m-edit m-ic" id="m-bmk-btn" onclick="openBookmark()" title="บุ๊กมาร์กตอนที่อ่าน"><svg class="ic-m" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>บุ๊กมาร์ก</span></button>
         <a class="m-meb m-ic" id="m-meb" href="#" target="_blank" rel="noopener" title="ค้นหาเรื่องนี้ใน MEB"><svg class="ic-m" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6M9 20h.01M18 20h.01"/></svg><span>หาใน MEB</span></a>
       </div>
     </div>
@@ -1659,7 +1663,7 @@ html.wp-sky .space-sky::after{opacity:1;}
 </div>
 
 <!-- ADD / EDIT FORM: the link goes first (a Wattpad or ReadAWrite link fills the empty boxes) -->
-<div class="overlay as-sheet" id="form-bg" onclick="if(event.target===this)closeForm()">
+<div class="overlay as-sheet" id="form-bg">
   <div class="f-card" id="form-card" role="dialog" aria-modal="true" aria-labelledby="form-title">
     <div class="pop-head"><h3 id="form-title">เพิ่มนิยาย</h3><button class="ov-close" onclick="closeForm()" aria-label="ปิด">✕</button></div>
     <div class="f-grid"><div class="f-left">
@@ -1730,49 +1734,48 @@ html.wp-sky .space-sky::after{opacity:1;}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 💡 NOT-INTERESTED REASONS -->
-<div class="overlay" id="reason-bg" onclick="if(event.target===this)sgCloseReasons()">
+<div class="overlay" id="reason-bg">
   <div class="f-card" id="reason-card" role="dialog" aria-modal="true" aria-labelledby="reason-title" style="max-width:420px;"></div>
 </div>
 
 <!-- CALENDAR DAY POPUP -->
 <!-- 📅 the add / edit form of a day: its own popup above the day -->
-<div class="overlay" id="dayf-bg" style="z-index:214" onclick="if(event.target===this)closeDayForm()">
+<div class="overlay" id="dayf-bg">
   <div class="f-card" id="dayf-card" style="max-width:440px;" role="dialog" aria-modal="true"></div>
 </div>
-<div class="overlay" id="day-bg" onclick="if(event.target===this)closeDayPopup()">
+<div class="overlay" id="day-bg">
   <div class="f-card" id="day-card" role="dialog" aria-modal="true" style="max-width:460px;"></div>
 </div>
 
 <!-- 🔖 A NOVEL'S BOOKMARKS -->
-<div class="overlay as-sheet" id="bmg-bg" style="z-index:215" onclick="if(event.target===this)closeBmGroup()">
+<div class="overlay as-sheet" id="bmg-bg">
   <div class="f-card" id="bmg-card" role="dialog" aria-modal="true" aria-labelledby="bmg-title" style="max-width:520px;"></div>
 </div>
 
 <!-- 🔖 ADD / EDIT BOOKMARK -->
-<div class="overlay as-sheet" id="bmk-bg" style="z-index:225" onclick="if(event.target===this)closeBmSheet()">
+<div class="overlay as-sheet" id="bmk-bg">
   <div class="f-card" id="bmk-card" role="dialog" aria-modal="true" aria-labelledby="bmk-h" style="max-width:440px;"></div>
 </div>
 
 <!-- 🏷️ TAG MANAGER -->
-<div class="overlay" id="tagm-bg" style="z-index:212" onclick="if(event.target===this)closeTagManager()">
+<div class="overlay" id="tagm-bg">
   <div class="f-card" id="tagm-card" role="dialog" aria-modal="true" style="max-width:480px;"></div>
 </div>
 
 <!-- 💾 / ☑️ small sheets (backup ready, restore, bulk status / tags) -->
-<div class="overlay" id="tools-bg" style="z-index:222" onclick="if(event.target===this)closeTools()">
+<div class="overlay" id="tools-bg">
   <div class="f-card" id="tools-card" role="dialog" aria-modal="true" aria-labelledby="tools-title"></div>
 </div>
 
 <!-- 🔔 DELETE: this one or the whole novel -->
-<div class="overlay" id="nfdel-bg" style="z-index:230" onclick="if(event.target===this)closeNfDel()">
+<div class="overlay" id="nfdel-bg">
   <div class="f-card" id="nfdel-card" role="dialog" aria-modal="true" style="max-width:400px;"></div>
 </div>
 
 <!-- SETTINGS -->
-<div class="overlay" id="settings-bg" onclick="if(event.target===this)closeSettings()">
-  <div class="f-card" style="max-width:440px;" id="settings-card" role="dialog" aria-modal="true">
-    <button class="ov-close" onclick="closeSettings()">✕</button>
-    <h3>🔑 ตั้งค่าการแก้ไข</h3>
+<div class="overlay" id="settings-bg">
+  <div class="f-card" style="max-width:440px;" id="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="pop-head"><h3 id="settings-title">🔑 ตั้งค่าการแก้ไข</h3><button class="ov-close" onclick="closeSettings()" aria-label="ปิด">✕</button></div>
     <p class="f-note" style="margin-bottom:12px;">ใส่ URL ของ Apps Script Web App และรหัสลับ เพื่อปลดล็อกการเพิ่ม/แก้ไข/ลบ (เก็บไว้ในเครื่องนี้เท่านั้น)</p>
     <div class="f-row"><label>Web App URL</label><input type="text" id="s-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div class="f-row"><label>รหัสลับ (SECRET)</label><input type="password" id="s-token" placeholder="รหัสที่ตั้งไว้ในสคริปต์"></div>
@@ -1810,7 +1813,7 @@ html.wp-sky .space-sky::after{opacity:1;}
 <nav class="tabbar" id="tabbar" aria-label="แท็บ"><button class="tb active" data-tab="all" onclick="switchTab('all')"><span class="tbi"><svg viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg></span><span class="tbl">นิยาย</span></button><button class="tb" data-tab="stats" onclick="switchTab('stats')"><span class="tbi"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="tbl">สถิติ</span></button><button class="tb tb-ed" data-tab="notify" onclick="switchTab('notify')"><span class="tbi"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="nb" id="tb-nb"></i></span><span class="tbl">แจ้งเตือน</span></button><button class="tb tb-ed" data-tab="suggest" onclick="switchTab('suggest')"><span class="tbi"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span><span class="tbl">แนะนำ</span></button><button class="tb tb-ed" data-tab="bookmarks" onclick="switchTab('bookmarks')"><span class="tbi"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span><span class="tbl">บุ๊กมาร์ก</span></button></nav>
 
 <!-- 🔎 FILTER SHEET -->
-<div class="overlay as-sheet" id="filt-bg" style="z-index:211" onclick="if(event.target===this)closeFilterSheet()">
+<div class="overlay as-sheet" id="filt-bg">
   <div class="f-card" id="filt-card" role="dialog" aria-modal="true" aria-label="ตัวกรอง"></div>
 </div>
 
@@ -1819,10 +1822,9 @@ html.wp-sky .space-sky::after{opacity:1;}
 
 <!-- HELP / SHORTCUTS -->
 <button class="help-btn" id="help-btn" onclick="toggleHelp()" title="คีย์ลัด (?)" aria-label="คีย์ลัด">?</button>
-<div class="overlay" id="help-overlay" onclick="if(event.target===this)toggleHelp()">
-  <div class="help-card">
-    <button class="ov-close" onclick="toggleHelp()">✕</button>
-    <h3>⌨️ คีย์ลัด & ท่าทาง</h3>
+<div class="overlay" id="help-overlay">
+  <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="pop-head"><h3 id="help-title">⌨️ คีย์ลัด & ท่าทาง</h3><button class="ov-close" onclick="toggleHelp()" aria-label="ปิด">✕</button></div>
     <div class="help-row"><span>แท็บนิยาย</span><kbd>1</kbd></div>
     <div class="help-row"><span>แท็บสถิติ</span><kbd>2</kbd></div>
     <div class="help-row"><span>แท็บแจ้งเตือน (เมื่อปลดล็อก)</span><kbd>3</kbd></div>
@@ -2266,8 +2268,7 @@ function emptyStateHtml(hasSuggest) {
 function readLog() {
   try { return JSON.parse(localStorage.getItem('lastRead') || '{}') || {}; } catch (e) { return {}; }
 }
-function markRead(idx) {
-  const b = allBooks[idx];
+function markRead(b) {
   if (!b) return;
   const log = readLog();
   log[b.title] = Date.now();
@@ -2304,7 +2305,7 @@ document.addEventListener('click', e => {
 function continueRead(idx) {
   const b = allBooks[idx];
   if (!b || !b.url) return;
-  markRead(idx);
+  markRead(b);
   openLink(b.url);
   setTimeout(() => { if (view === 'all') renderGrid(); }, 400);
 }
@@ -2412,19 +2413,22 @@ function showCover(src, title) {
   if (!o) {
     o = document.createElement('div');
     o.id = 'cover-view'; o.className = 'overlay cover-view';
-    o.onclick = () => o.classList.remove('open');
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.onclick = closeCover;   // a tap anywhere closes it
     document.body.appendChild(o);
   }
-  o.innerHTML = '<figure><img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer"><figcaption>' + esc(title || '') + '</figcaption></figure>';
-  o.classList.add('open');
+  o.setAttribute('aria-label', title || 'ปก');
+  o.innerHTML = '<figure><img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer"><figcaption>' + esc(title || '') + '</figcaption></figure><button class="ov-close" aria-label="ปิด">✕</button>';
+  popOpen('cover-view', closeCover);
 }
+function closeCover() { popClose('cover-view'); }
 /* ▶ on the shelf: the reminder's chapter link, else the novel's link */
 function shelfPlay(i) {
   const it = shelfItems[i];
   if (!it) return;
   const url = (it.rem && it.rem.url) || (it.b && it.b.url);
   if (!url) return;
-  if (it.b) markRead(allBooks.indexOf(it.b));
+  if (it.b) markRead(it.b);
   else { const log = readLog(); log[it.title] = Date.now(); try { localStorage.setItem('lastRead', JSON.stringify(log)); } catch (e) {} }
   openLink(url);
   setTimeout(() => { if (view === 'all') renderGrid(); }, 400);
@@ -2595,7 +2599,7 @@ function surpriseMe() {
   }
   if (list.length > 1) list = list.filter(b => b !== lastSurprise);
   lastSurprise = list[Math.floor(Math.random() * list.length)];
-  openModal(allBooks.indexOf(lastSurprise));
+  openModal(lastSurprise);
 }
 
 function openSheet() {
@@ -3409,11 +3413,10 @@ function sgOpenReasons(x) {
   sgRs = { x: x, sel: new Set(sgReasonsOf(x)), adding: false, editing: false };
   sgRs.sel.forEach(t => { if (sgReasons.indexOf(t) < 0) sgReasons.push(t); });   // a reason saved on another device
   renderReasons();
-  document.getElementById('reason-bg').classList.add('open');
+  popOpen('reason-bg', sgCloseReasons);
 }
 function sgCloseReasons() {
-  const bg = document.getElementById('reason-bg');
-  if (bg) bg.classList.remove('open');
+  popClose('reason-bg');
   sgRs = null;
 }
 function renderReasons() {
@@ -3428,7 +3431,7 @@ function renderReasons() {
     ? '<div class="rs-add"><input type="text" id="rs-new" maxlength="40" placeholder="พิมพ์เหตุผลใหม่…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sgAddReason();}">' +
         '<button class="btn btn-primary btn-sm" onclick="sgAddReason()">เพิ่ม</button><button class="btn btn-ghost btn-sm" onclick="sgRs.adding=false;renderReasons()">ยกเลิก</button></div>'
     : (sgRs.editing ? '' : '<button class="rs-chip rs-new" onclick="sgRs.adding=true;renderReasons();document.getElementById(\'rs-new\').focus()">＋ เพิ่มเหตุผลใหม่</button>');
-  card.innerHTML = '<div class="pop-head"><h3 id="reason-title">🙅 ไม่สนใจเพราะ…</h3><button class="ov-close" onclick="sgCloseReasons()" aria-label="ปิด">✕</button></div>' +
+  card.innerHTML = popHead('🙅 ไม่สนใจเพราะ…', 'sgCloseReasons', 'reason-title') +
     '<div class="rs-novel">' + esc(sgRs.x.name) + '</div>' +
     '<div class="rs-hint">' + (sgRs.editing ? 'แตะเหตุผลที่ต้องการลบออกจากรายการ (เรื่องที่มาร์กไว้แล้วยังเก็บเหตุผลเดิม)' : 'เลือกได้หลายข้อ หรือไม่เลือกก็ได้') + '</div>' +
     '<div class="rs-chips">' + (chips || '<span class="rs-hint">ยังไม่มีเหตุผล — กด ＋ เพิ่มเหตุผลใหม่</span>') + (sgRs.adding ? '' : add) + '</div>' +
@@ -3740,9 +3743,24 @@ function focusSearch(scope) {
 }
 
 /* ===== VIEW MODAL ===== */
-function openModal(idx) {
-  const b = allBooks[idx];
-  window._mIdx = idx;
+/* The popup and the edit form keep the novel itself, never its place in the list: a background
+   refresh replaces allBooks and can drop or reorder rows. liveBook() finds the same novel in
+   today's list (its row may have moved); null = it's gone (deleted or renamed elsewhere). */
+function liveBook(b) {
+  if (!b || allBooks.indexOf(b) >= 0) return b || null;
+  const same = allBooks.filter(x => x.title === b.title);
+  return same.find(x => x.row === b.row) || (same.length > 1 ? same.find(x => x.url === b.url) : same[0]) || null;
+}
+let mBook = null;   // the novel in the popup
+function mLive() {   // …as it is now, for an action from the popup
+  const b = liveBook(mBook);
+  if (!b && mBook) toast('ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น)', 4000);
+  return b ? (mBook = b) : null;
+}
+function openModal(x) {   // x = a list position (from a list drawn just now) or the novel
+  const b = typeof x === 'number' ? allBooks[x] : liveBook(x);
+  if (!b) return;
+  mBook = b;
   document.getElementById('m-title').textContent = b.title;
   const srcEl = document.getElementById('m-src');
   srcEl.textContent = b.source === 'meb' ? 'MEB Market' : SRC_NAME[b.source] || 'RAW';
@@ -3756,7 +3774,7 @@ function openModal(idx) {
     ? '📖 อ่านถึง ' + (b.progress || '—') + (b.progressAt ? ' · อ่านล่าสุด ' + sgThaiDate(b.progressAt) : '') : '';
   const nt = document.getElementById('m-note');
   nt.textContent = isEditor() && b.note ? b.note : '';
-  renderNewChapters(b, idx);
+  renderNewChapters(b);
   renderModalBookmarks(b);
   const meb = document.getElementById('m-meb');
   const wantMeb = (b.status === 'wishlist' || b.status === 'bought') && b.source !== 'wattpad';
@@ -3774,11 +3792,9 @@ function openModal(idx) {
   const modal = document.getElementById('modal');
   modal.classList.remove('m-compact');   // every novel opens with the full header, at the top
   modal.style.transform = '';
-  if (!document.getElementById('modal-bg').classList.contains('open')) modalOpener = document.activeElement;
-  document.getElementById('modal-bg').classList.add('open');
+  popOpen('modal-bg', closeModalBtn);
   modal.scrollTop = 0;
   if (lastInputKeyboard) try { modal.querySelector('.m-close').focus({ preventScroll: true }); } catch (e) {}
-  document.body.style.overflow = 'hidden';
 }
 /* the novel popup's header shrinks once you scroll down and grows back at the top.
    The two thresholds are far apart (the header shrinks by ~96px) so it never flickers. */
@@ -3961,13 +3977,12 @@ function openBmGroup(key) {
   bmGroupKey = key;
   renderBmGroup();
   if (!bmGroupKey) return;
-  document.getElementById('bmg-bg').classList.add('open');
+  popOpen('bmg-bg', closeBmGroup);
   document.getElementById('bmg-card').scrollTop = 0;
 }
 function closeBmGroup() {
   bmGroupKey = null;
-  const bg = document.getElementById('bmg-bg');
-  if (bg) bg.classList.remove('open');
+  popClose('bmg-bg');
 }
 function renderBmGroup() {
   if (!bmGroupKey) return;
@@ -3998,9 +4013,9 @@ function renderBmGroup() {
 
 /* ---- add / edit sheet ---- */
 function bmNewId() { return 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
-function openBookmark(idx) {
-  const b = allBooks[idx];
-  if (!b || !isEditor()) return;
+function openBookmark() {   // from the novel popup
+  const b = isEditor() && mLive();
+  if (!b) return;
   const g = bmFor(b);
   const ch = bmNextCh(g ? g.items : [], b);
   bmForm = { id: bmNewId(), edit: false, title: b.title, source: g ? g.source : srcOf(b.source), chapter: ch, hint: ch ? BM_HINT : '', note: '', url: '', other: false, fixedTitle: true, autoCh: true };
@@ -4028,15 +4043,15 @@ function editBookmark(id, focusNote) {
   showBmSheet();
   if (focusNote) setTimeout(() => { const n = document.getElementById('bmk-note'); if (n) n.focus(); }, 50);
 }
-function showBmSheet() { renderBmSheet(); document.getElementById('bmk-bg').classList.add('open'); document.getElementById('bmk-card').scrollTop = 0; }
-function closeBmSheet() { bmForm = null; const bg = document.getElementById('bmk-bg'); if (bg) bg.classList.remove('open'); }
+function showBmSheet() { renderBmSheet(); popOpen('bmk-bg', closeBmSheet); document.getElementById('bmk-card').scrollTop = 0; }
+function closeBmSheet() { bmForm = null; popClose('bmk-bg'); }
 function renderBmSheet() {
   const f = bmForm;
   if (!f) return;
   const titleInput = !f.fixedTitle;   // a novel that isn't in your library: name + MEB/RAW/Wattpad can be typed
   const head = !f.edit && f.other && !f.fixedTitle ? '🔖 บุ๊กมาร์กเรื่องอื่น' : (f.edit ? '🔖 แก้ไขบุ๊กมาร์ก' : '🔖 บุ๊กมาร์ก');
   document.getElementById('bmk-card').innerHTML =
-    '<div class="pop-head"><h3 id="bmk-h">' + head + '</h3><button class="ov-close" onclick="closeBmSheet()" aria-label="ปิด">✕</button></div>' +
+    popHead(head, 'closeBmSheet', 'bmk-h') +
     (titleInput
       ? '<div class="f-row"><label for="bmk-title">ชื่อเรื่อง <b class="req">*</b></label><input type="text" id="bmk-title" value="' + esc(f.title) + '" oninput="bmForm.title=this.value;bmForm.autoTitle=\'\';bmTitleHint()"><div class="f-dup" id="bmk-dup"></div></div>' +
         '<div class="f-row"><label id="bmk-src-l">ที่อ่าน</label><div class="src-seg" id="bmk-seg" role="radiogroup" aria-labelledby="bmk-src-l">' + srcSegHtml(f.source, 'bmSrc') + '</div>' +
@@ -4221,7 +4236,8 @@ function deleteBookmark(id) {
 function bmRerender() {
   if (view === 'bookmarks') renderBookmarks();
   if (bmGroupKey) renderBmGroup();
-  if (document.getElementById('modal-bg').classList.contains('open') && allBooks[window._mIdx]) renderModalBookmarks(allBooks[window._mIdx]);
+  const mb = document.getElementById('modal-bg').classList.contains('open') && liveBook(mBook);
+  if (mb) renderModalBookmarks(mb);
 }
 Object.assign(ACT, {
   bmFilt: k => { bmFilt = k; renderBookmarks(); },
@@ -4234,7 +4250,7 @@ Object.assign(ACT, {
   bmDel: deleteBookmark,
   bmStep: v => bmStep(+v),
   bmRemind: key => { const g = bmGroupOf(key); if (g) remindNext(g.title); },
-  bmNovel: key => { const g = bmGroupOf(key); if (g && g.book) { closeBmGroup(); openModal(allBooks.indexOf(g.book)); } },
+  bmNovel: key => { const g = bmGroupOf(key); if (g && g.book) { closeBmGroup(); openModal(g.book); } },
   bmBig: key => { const g = bmGroupOf(key); if (g) showCover(shelfCover({ b: g.book, title: g.title, rem: null }), g.title); },
   bmToLib: key => {
     const g = bmGroupOf(key);
@@ -4311,7 +4327,7 @@ function chapFromTitle(ch) {
   const m = t.match(/^(?:ตอนที่|ตอน|บทที่|บท|chapter|ch\.?|ep\.?|episode)\s*(\d+(?:\.\d+)?)\s*[:.\-–—]?\s*(.*)$/i);
   return m ? (m[1] + (m[2] ? ' ' + m[2] : '')) : t;
 }
-function renderNewChapters(b, idx) {
+function renderNewChapters(b) {
   const el = document.getElementById('m-newch');
   if (!el) return;
   const c = isEditor() && b.status === 'reading' ? cwFor(b) : null;
@@ -4335,18 +4351,18 @@ function renderNewChapters(b, idx) {
   if (left) lines.push('<span class="mn-sub">📖 คุณอ่านถึง ตอนที่ ' + at + ' → เหลืออีก ' + left + ' ตอน</span>');
   if (!nw && String(c.end) !== '1' && !left) { el.className = 'm-newch end'; }
   el.innerHTML = lines.join('<br>') + (nw > 0
-    ? '<div class="mn-btns"><button class="btn btn-primary btn-sm" onclick="remindFromNovel(' + idx + ')">🔔 ตั้งเตือนตอนถัดไป</button>' +
-      '<button class="btn btn-ghost btn-sm" onclick="cwAck(' + idx + ')">✓ รับทราบ</button></div>' : '');
+    ? '<div class="mn-btns"><button class="btn btn-primary btn-sm" onclick="remindFromNovel()">🔔 ตั้งเตือนตอนถัดไป</button>' +
+      '<button class="btn btn-ghost btn-sm" onclick="cwAck()">✓ รับทราบ</button></div>' : '');
 }
-async function cwAck(idx) {
-  const b = allBooks[idx];
+async function cwAck() {
+  const b = mLive();
   const c = cwFor(b);
   if (!b || !c) return;
   const prev = c.seen;
   c.seen = String(c.chapters);   // optimistic
-  renderNewChapters(b, idx); renderAll();
+  renderNewChapters(b); renderAll();
   try { await gasPost({ action: 'cw_ack', aid: c.aid || '', title: c.title, seen: parseInt(c.chapters, 10) || 0 }); }
-  catch (e) { c.seen = prev; renderNewChapters(b, idx); renderAll(); alert('บันทึกไม่ได้: ' + e.message); }
+  catch (e) { c.seen = prev; renderNewChapters(b); renderAll(); alert('บันทึกไม่ได้: ' + e.message); }
 }
 
 /* 🛒 the novel on MEB: its own link when it's an MEB link, otherwise a search */
@@ -4370,16 +4386,13 @@ function renderModalQuick(b) {
     '<div class="mq-row"><span class="mq-lbl">สถานะ</span><div class="mq-status">' + status + '</div></div>';
 }
 function quickStar(n) {
-  const b = allBooks[window._mIdx]; if (!b) return;
-  quickSave('star', b.star === n ? 0 : n);
+  const b = mLive(); if (b) quickSave(b, 'star', b.star === n ? 0 : n);
 }
 function quickStatus(k) {
-  const b = allBooks[window._mIdx]; if (!b) return;
-  quickSave('status', b.status === k ? '' : k);
+  const b = mLive(); if (b) quickSave(b, 'status', b.status === k ? '' : k);
 }
-async function quickSave(field, value) {
+async function quickSave(b, field, value) {
   if (!isEditor()) return;
-  const b = allBooks[window._mIdx]; if (!b) return;
   const prev = b[field];
   if (prev === value) return;
   const prevFin = b.finishedAt;
@@ -4457,21 +4470,40 @@ async function pasteRemindUrl(p) {
   nfFormChanged(p);
 }
 
-function closeModal(e) { if (e.target === document.getElementById('modal-bg')) closeModalBtn(); }
 function closeModalBtn() {
-  const bg = document.getElementById('modal-bg');
-  const was = bg.classList.contains('open');
-  bg.classList.remove('open');
+  popClose('modal-bg');
   document.getElementById('modal').style.transform = '';
-  document.body.style.overflow = '';
-  // back to where you were (keyboard / VoiceOver)
-  if (was && modalOpener && document.contains(modalOpener) && modalOpener.focus) try { modalOpener.focus({ preventScroll: true }); } catch (e) {}
-  modalOpener = null;
 }
-let modalOpener = null;
 let lastInputKeyboard = false;   // the last thing you did was a key press (not a tap / click)
 document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey) lastInputKeyboard = true; }, true);
 document.addEventListener('pointerdown', () => { lastInputKeyboard = false; }, true);
+
+/* ===== POPUPS: one helper for all of them =====
+   popOpen(id, close) puts a popup on top of any open ones, keeps the page behind still and
+   remembers what had focus; popClose(id) hides it and gives the focus back. `close` is the
+   popup's own close function: Esc and a tap beside the card call it, for the top popup only. */
+const pops = [];   // the open popups, the top one last: { el, close, back }
+const popTop = () => pops[pops.length - 1];
+function popOpen(id, close) {
+  const el = document.getElementById(id), i = pops.findIndex(p => p.el === el);
+  pops.push(i >= 0 ? pops.splice(i, 1)[0] : { el, close, back: document.activeElement });
+  pops.forEach((p, k) => { p.el.style.zIndex = 210 + 2 * k; });
+  if (i < 0) el.firstElementChild.scrollTop = 0;   // a new popup starts at its top
+  el.classList.add('open');
+  document.body.classList.add('pop-lock');
+}
+function popClose(id) {
+  const el = document.getElementById(id), i = pops.findIndex(p => p.el === el);
+  if (el) el.classList.remove('open');
+  if (i < 0) return;
+  const b = pops.splice(i, 1)[0].back;
+  document.body.classList.toggle('pop-lock', pops.length > 0);
+  // focus back where it was (keyboard / VoiceOver) — not into a text box after a tap: that pops the iPhone keyboard
+  if (b && b.focus && b !== document.body && document.contains(b) && (lastInputKeyboard || !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName))) try { b.focus({ preventScroll: true }); } catch (e) {}
+}
+/* a popup's pinned title + ✕ (h is HTML) */
+const popHead = (h, close, id) => '<div class="pop-head"><h3' + (id ? ' id="' + id + '"' : '') + '>' + h + '</h3><button class="ov-close" onclick="' + close + '()" aria-label="ปิด">✕</button></div>';
+document.addEventListener('click', e => { const p = popTop(); if (p && e.target === p.el) p.close(); });   // a tap beside the card
 /* the novel's next reminder with a link (the one ▶ อ่านต่อ opens), or null */
 function modalReminder(b) {
   if (!isEditor() || !b) return null;
@@ -4511,9 +4543,8 @@ function setModalRead(b) {
 
 /* ===== HELP ===== */
 function toggleHelp() {
-  const o = document.getElementById('help-overlay');
-  const open = o.classList.toggle('open');
-  document.body.style.overflow = open ? 'hidden' : '';
+  if (document.getElementById('help-overlay').classList.contains('open')) popClose('help-overlay');
+  else popOpen('help-overlay', toggleHelp);
 }
 
 /* ===== SETTINGS (unlock editing) ===== */
@@ -4531,8 +4562,7 @@ function openSettings() {
   document.getElementById('s-rotate-note').textContent = (cfg().token || '').length < 24
     ? '⚠️ รหัสลับตอนนี้สั้นไป — กดเพื่อสร้างรหัสยาว 48 ตัวแบบสุ่ม แล้วเปลี่ยนในสคริปต์ให้เลย'
     : 'สร้างรหัสยาว 48 ตัวแบบสุ่ม แล้วเปลี่ยนในสคริปต์ให้เลย';
-  document.getElementById('settings-bg').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  popOpen('settings-bg', closeSettings);
   loadCodeGs();   // fetch now, so the copy button can copy straight away (Safari needs that)
 }
 
@@ -4588,22 +4618,19 @@ async function rotateSecret() {
     try { localStorage.setItem('gasToken', nt); localStorage.setItem('secretSaved', cfg().url); } catch (e) {}
     document.getElementById('s-token').value = nt;
     setBusy(false);
-    openTools('<h3>🔄 เปลี่ยนรหัสลับแล้ว</h3><p class="f-note">เครื่องนี้ใช้รหัสใหม่แล้ว คัดลอกไปใส่ที่อื่นตามรายการด้านล่าง</p>' +
+    openTools('<p class="f-note">เครื่องนี้ใช้รหัสใหม่แล้ว คัดลอกไปใส่ที่อื่นตามรายการด้านล่าง</p>' +
       '<div class="rot-key"><code id="rot-key">' + esc(nt) + '</code><button class="btn btn-primary btn-sm" onclick="sgCopyText(document.getElementById(\'rot-key\').textContent, \'คัดลอกรหัสใหม่แล้ว ✓\')">📋 คัดลอก</button></div>' +
       '<ol class="rot-list"><li>แอปบนเครื่องอื่น: 🔑 › ช่องรหัสลับ › วาง › บันทึก</li>' +
       '<li>GitHub › repo novel › Settings › Secrets and variables › Actions › <b>GAS_SECRET</b> › Update › วาง</li>' +
       '<li>แท็บ 💡 แนะนำ › ลากปุ่มบุ๊กมาร์กใหม่ไปแทนอันเดิม</li></ol>' +
       '<p class="f-note">⚠️ อย่าส่งรหัสนี้ในแชตหรือที่สาธารณะ</p>' +
-      '<div class="f-actions"><button class="btn btn-ghost" onclick="closeTools()">เสร็จ</button></div>');
+      '<div class="f-actions"><button class="btn btn-ghost" onclick="closeTools()">เสร็จ</button></div>', '🔄 เปลี่ยนรหัสลับแล้ว');
   } catch (e) {
     setBusy(false);
     alert('เปลี่ยนรหัสไม่ได้ (รหัสเดิมยังใช้ได้): ' + (/unknown action/i.test(e.message || '') ? 'อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)' : e.message));
   }
 }
-function closeSettings() {
-  document.getElementById('settings-bg').classList.remove('open');
-  document.body.style.overflow = '';
-}
+function closeSettings() { popClose('settings-bg'); }
 function saveSettings() {
   const url = document.getElementById('s-url').value.trim();
   const token = document.getElementById('s-token').value.trim();
@@ -4620,23 +4647,17 @@ function clearSettings() {
 
 /* ===== ADD / EDIT FORM ===== */
 let formMode = 'add';
-let formRow = null;
+let formBook = null;   // the novel being edited (null = adding)
 let formCover = '';
 
 function fval(id){ return document.getElementById(id).value; }
 
-function openForm() {
-  document.getElementById('form-bg').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function closeForm() {
-  document.getElementById('form-bg').classList.remove('open');
-  document.body.style.overflow = '';
-}
+function openForm() { popOpen('form-bg', closeForm); }
+function closeForm() { popClose('form-bg'); }
 
 function openAdd() {
   if (!isEditor()) { openSettings(); return; }
-  formMode = 'add'; formRow = null; formCover = '';
+  formMode = 'add'; formBook = null; formCover = '';
   document.getElementById('form-title').textContent = 'เพิ่มนิยาย';
   document.getElementById('f-title').value = '';
   formSrcUser = false; setFormSrc(activeSource || 'meb');
@@ -4663,12 +4684,12 @@ function openAdd() {
   openForm();
 }
 
-function openEdit(idx) {
+function openEdit(idx) {   // idx = a card's list position; none = the popup's novel
   if (!isEditor()) { openSettings(); return; }
-  if (idx == null || !allBooks[idx]) return;
+  const b = idx == null ? mLive() : allBooks[idx];
+  if (!b) return;
   closeModalBtn();
-  const b = allBooks[idx];
-  formMode = 'edit'; formRow = b.row; formCover = b.cover || '';
+  formMode = 'edit'; formBook = b; formCover = b.cover || '';
   document.getElementById('form-title').textContent = 'แก้ไขนิยาย';
   document.getElementById('f-title').value = b.title;
   formSrcUser = true; setFormSrc(srcOf(b.source));   // editing: a link only offers its own source
@@ -4887,9 +4908,11 @@ async function saveForm() {
     progress: fval('f-progress').trim(),
     note: fval('f-note').trim()
   };
-  if (formMode === 'edit') payload.row = formRow;
-  const before = formMode === 'edit' ? allBooks.find(b => b.row === formRow) : null;
-  if (before) payload.expect_title = before.title;   // the script checks it's still this novel's row
+  const before = formMode === 'edit' ? liveBook(formBook) : null;   // its row now (a refresh may have moved it)
+  if (formMode === 'edit') {
+    if (!before) { alert('ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น) — ปิดแล้วเปิดใหม่อีกครั้ง'); return; }
+    payload.row = before.row; payload.expect_title = before.title;   // the script checks it's still this novel's row
+  }
   if (payload.progress && (!before || before.progress !== payload.progress)) payload.progress_at = todayYMD();
   const fin = fval('f-finished');
   if (formMode === 'add' ? fin : fin !== ((before && before.finishedAt) || '')) payload.finished_at = fin;
@@ -4949,7 +4972,7 @@ function libDupOf(title, url, exceptRow) {
 }
 /* …in the form: also the story a Wattpad chapter link belongs to (known once it was read) */
 function formDup(title, url) {
-  const row = formMode === 'edit' ? formRow : null;
+  const cur = formMode === 'edit' && liveBook(formBook), row = cur ? cur.row : null;
   return libDupOf(title, url, row) || (niInfo && niInfo.url && niLast === String(url || '').trim() ? libDupOf('', niInfo.url, row) : null);
 }
 function formDupHint() {
@@ -5011,14 +5034,13 @@ async function libDelete(row, title) {
     (await gasGetBooks()).filter(x => String(x.title || '').trim() === title.trim()).length < had);
 }
 async function deleteBook() {
-  if (formMode !== 'edit' || !formRow) return;
+  if (formMode !== 'edit' || !formBook) return;
+  const cur = liveBook(formBook);
+  if (!cur) { alert('ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น)'); return; }
   if (!confirm('ลบนิยายเรื่องนี้ออกจากชีตถาวร?')) return;
   setSaving(true, 'กำลังลบ', '🗑️');
-  const row = formRow;
-  const cur = allBooks.find(b => b.row === row);
-  const title = cur ? cur.title : fval('f-title').trim();
   try {
-    await libDelete(row, title);
+    await libDelete(cur.row, cur.title);
     setSaving(true, 'กำลังอัปเดต', '✨');
     await refreshFromGas();
     closeForm();
@@ -5165,8 +5187,7 @@ function deleteReminder(id) {
   nfDelId = id;
   const next = all.filter(x => Number(x.remind_at) > Date.now()).length;
   document.getElementById('nfdel-card').innerHTML =
-    '<button class="ov-close" onclick="closeNfDel()">✕</button>' +
-    '<h3>🗑 ลบการแจ้งเตือน</h3>' +
+    popHead('🗑 ลบการแจ้งเตือน', 'closeNfDel') +
     '<div class="rs-novel">' + esc(r.title) + '</div>' +
     '<div class="rs-hint">เรื่องนี้มีการแจ้งเตือนทั้งหมด ' + all.length + ' รายการ' + (next ? ' (ยังไม่ถึงเวลา ' + next + ')' : '') + '</div>' +
     '<div class="nfdel-btns">' +
@@ -5174,9 +5195,9 @@ function deleteReminder(id) {
       '<button class="btn btn-danger" onclick="nfDelPick(true)">🗑 ลบทั้งเรื่อง (' + all.length + ' รายการ)</button>' +
       '<button class="btn btn-ghost" onclick="closeNfDel()">ยกเลิก</button>' +
     '</div>';
-  document.getElementById('nfdel-bg').classList.add('open');
+  popOpen('nfdel-bg', closeNfDel);
 }
-function closeNfDel() { nfDelId = null; nfDoneId = null; const bg = document.getElementById('nfdel-bg'); if (bg) bg.classList.remove('open'); }
+function closeNfDel() { nfDelId = null; nfDoneId = null; popClose('nfdel-bg'); }
 function nfDelPick(all) {
   const id = nfDelId;
   closeNfDel();
@@ -5235,8 +5256,7 @@ function completeReminder(id) {
   const c = linkTitles[r.url];
   const ch = c && c.status === 'ok' ? linkChap(r.url, c.title, r.title) : '';
   document.getElementById('nfdel-card').innerHTML =
-    '<button class="ov-close" onclick="closeNfDel()">✕</button>' +
-    '<h3>✓ อ่านเสร็จแล้ว</h3>' +
+    popHead('✓ อ่านเสร็จแล้ว', 'closeNfDel') +
     '<div class="rs-novel">' + esc(r.title) + '</div>' +
     (ch ? '<div class="nf-chap">📖 ' + esc(ch) + '</div>' : '') +
     '<div class="nfdone-q">นี่คือการแจ้งเตือน<b>อันสุดท้าย</b>ของเรื่องนี้<br>เป็นตอนสุดท้ายจริงไหม หรือยังมีตอนต่อไปแต่ลืมตั้งเตือน?</div>' +
@@ -5245,7 +5265,7 @@ function completeReminder(id) {
       '<button class="btn btn-ghost" onclick="nfDonePick(false)">🏁 ใช่ ตอนสุดท้ายแล้ว</button>' +
       '<button class="btn btn-ghost" onclick="closeNfDel()">ยกเลิก</button>' +
     '</div>';
-  document.getElementById('nfdel-bg').classList.add('open');
+  popOpen('nfdel-bg', closeNfDel);
 }
 async function nfDonePick(next) {
   const id = nfDoneId;
@@ -5876,7 +5896,7 @@ document.getElementById('main-content').addEventListener('click', e => {
     editFromDay(r.id);
     setTimeout(() => { const u = document.getElementById('day-url'); if (u) u.focus(); }, 60);
   } else if (String(r.url || '').indexOf(SG_REMIND_MARK) >= 0) switchTab('suggest');
-  else { const bk = remBook(r); if (bk) markRead(allBooks.indexOf(bk)); openLink(r.url); }
+  else { const bk = remBook(r); if (bk) markRead(bk); openLink(r.url); }
 });
 /* ☄️ the now-line follows the clock while the week is open (redrawn only when a reminder falls due or the day changes) */
 setInterval(() => {
@@ -6032,9 +6052,9 @@ function nfPickTitle(p) {
 /* 🔔 from the novel popup: open the reminder form pre-filled with that novel.
    The draft survives the tab re-rendering (e.g. when the list finishes loading). */
 let nfDraft = null;
-function remindFromNovel(idx) {
-  const b = allBooks[idx];
-  if (!b || !isEditor()) return;
+function remindFromNovel() {   // from the novel popup
+  const b = isEditor() && mLive();
+  if (!b) return;
   nfDraft = { title: b.title, url: b.url || '', when: '' };
   closeModalBtn();
   nfView = 'list';
@@ -6071,8 +6091,7 @@ function openDayPopup(key) {
   dayPopupKey = key;
   dayEditId = null;
   dayFormOpen = false;
-  document.getElementById('day-bg').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  popOpen('day-bg', closeDayPopup);
   renderDayPopup();
   // nothing on that day yet → straight to the add form
   if (!reminders.some(r => dkey(r.remind_at) === key)) openDayForm();
@@ -6081,8 +6100,7 @@ function openDayPopup(key) {
 function closeDayPopup() {
   closeDayForm();
   dayPopupKey = null;
-  document.getElementById('day-bg').classList.remove('open');
-  document.body.style.overflow = '';
+  popClose('day-bg');
 }
 
 function renderDayPopup() {
@@ -6119,7 +6137,7 @@ function renderDayPopup() {
 
   // the day: its reminders and one ＋ button. The add / edit form opens in its own popup.
   document.getElementById('day-card').innerHTML =
-    '<div class="pop-head"><h3>' + dateLabel + '</h3><button class="ov-close" onclick="closeDayPopup()" aria-label="ปิด">✕</button></div>' +
+    popHead(dateLabel, 'closeDayPopup') +
     '<div class="nf-list" style="margin-bottom:14px;">' + itemsHtml + '</div>' +
     '<button class="btn btn-primary day-add-btn" onclick="openDayForm()">＋ เพิ่มแจ้งเตือนตอนใหม่</button>';
   fillChapEls();   // 📖 chapter names already known
@@ -6136,7 +6154,7 @@ function renderDayForm() {
   const editing = dayEditId ? reminders.find(r => String(r.id) === String(dayEditId)) : null;
   const addLabel = editing ? '💾 บันทึกการแก้ไข' : '＋ เพิ่มในวันนี้';
   document.getElementById('dayf-card').innerHTML =
-    '<div class="pop-head"><h3>' + (editing ? '✏️ แก้ไขแจ้งเตือน' : '➕ เพิ่มแจ้งเตือน') + ' · ' + esc(dateShort) + '</h3><button class="ov-close" onclick="closeDayForm()" aria-label="ปิด">✕</button></div>' +
+    popHead((editing ? '✏️ แก้ไขแจ้งเตือน' : '➕ เพิ่มแจ้งเตือน') + ' · ' + esc(dateShort), 'closeDayForm') +
     '<div class="nf-form day-form">' +
       nfTitlePickHtml('day') +
       '<div class="f-url-line"><input id="day-url" type="url" placeholder="ลิงก์นิยาย (https://...)">' +
@@ -6193,14 +6211,13 @@ function openDayForm() { dayEditId = null; showDayForm(); }
 function showDayForm() {
   dayFormOpen = true;
   renderDayForm();   // no focus on the first box: that would pop the iOS picker
-  document.getElementById('dayf-bg').classList.add('open');
+  popOpen('dayf-bg', closeDayForm);
   renderDayPopup();   // marks the reminder being edited
 }
 function closeDayForm() {
   const was = dayFormOpen || dayEditId;
   dayFormOpen = false; dayEditId = null;
-  const bg = document.getElementById('dayf-bg');
-  if (bg) bg.classList.remove('open');
+  popClose('dayf-bg');
   const card = document.getElementById('dayf-card');
   if (card) card.innerHTML = '';   // no hidden copy of the form left behind
   if (was && dayPopupKey) renderDayPopup();
@@ -6232,16 +6249,9 @@ function openFilterSheet() {
   if (view !== 'all') switchTab('all');
   fsQ = '';
   renderFilterSheet();
-  fsOpener = document.activeElement;
-  document.getElementById('filt-bg').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  popOpen('filt-bg', closeFilterSheet);
 }
-let fsOpener = null;
-function closeFilterSheet() {
-  document.getElementById('filt-bg').classList.remove('open');
-  document.body.style.overflow = '';
-  if (fsOpener && fsOpener.focus) try { fsOpener.focus({ preventScroll: true }); } catch (e) {}
-}
+function closeFilterSheet() { popClose('filt-bg'); }
 function renderFilterSheet() {
   const card = document.getElementById('filt-card');
   const keep = card.scrollTop;
@@ -6304,9 +6314,9 @@ function openTagManager() {
   if (!isEditor()) { openSettings(); return; }
   tmSel = new Set(); tmQ = '';
   renderTagManager();
-  document.getElementById('tagm-bg').classList.add('open');
+  popOpen('tagm-bg', closeTagManager);
 }
-function closeTagManager() { document.getElementById('tagm-bg').classList.remove('open'); }
+function closeTagManager() { popClose('tagm-bg'); }
 function renderTagManager() {
   const m = tagCounts();
   const all = Object.keys(m);
@@ -6330,7 +6340,7 @@ function renderTagManager() {
     '</div>').join('');
   const n = tmSel.size;
   document.getElementById('tagm-card').innerHTML =
-    '<div class="pop-head"><h3>🏷️ จัดการแท็ก <span class="tm-count">' + all.length + ' แท็ก</span></h3><button class="ov-close" onclick="closeTagManager()">✕</button></div>' +
+    popHead('🏷️ จัดการแท็ก <span class="tm-count">' + all.length + ' แท็ก</span>', 'closeTagManager') +
     '<div class="tm-top"><input type="text" id="tm-q" placeholder="🔍 ค้นหาแท็ก…" value="' + esc(tmQ) + '" oninput="tmQ=this.value;tmRefreshRows()">' +
       '<select class="sort-sel" onchange="tmSort=this.value;renderTagManager()"><option value="count"' + (tmSort === 'count' ? ' selected' : '') + '>ใช้มากสุด</option><option value="name"' + (tmSort === 'name' ? ' selected' : '') + '>ก-ฮ</option></select></div>' +
     twinHtml +
@@ -6448,18 +6458,16 @@ function renderSelBar() {
 function openTools(html, title, foot, wide) {
   const card = document.getElementById('tools-card');
   card.classList.toggle('wide', !!wide);
-  card.innerHTML = title
-    ? '<div class="pop-head"><h3 id="tools-title">' + title + '</h3><button class="ov-close" onclick="closeTools()" aria-label="ปิด">✕</button></div>' + html + (foot ? '<div class="pop-foot">' + foot + '</div>' : '')
-    : '<button class="ov-close" onclick="closeTools()">✕</button>' + html;
-  document.getElementById('tools-bg').classList.add('open');
+  card.innerHTML = popHead(title, 'closeTools', 'tools-title') + html + (foot ? '<div class="pop-foot">' + foot + '</div>' : '');
+  popOpen('tools-bg', closeTools);
 }
-function closeTools() { document.getElementById('tools-bg').classList.remove('open'); }
+function closeTools() { popClose('tools-bg'); }
 function selStatusPick() {
   const n = selRows.size;
   if (!n) return;
-  openTools('<h3>📖 เปลี่ยนสถานะ ' + n + ' เรื่อง</h3><div class="sel-st">' +
+  openTools('<div class="sel-st">' +
     STATUS_ORDER.map(k => '<button class="stpick ' + STATUS_META[k].cls + '" onclick="closeTools();bulkEdit({status:\'' + k + '\'})">' + STATUS_META[k].label + '</button>').join('') +
-    '<button class="stpick" onclick="closeTools();bulkEdit({status:\'\'})">— ไม่ระบุ</button></div>');
+    '<button class="stpick" onclick="closeTools();bulkEdit({status:\'\'})">— ไม่ระบุ</button></div>', '📖 เปลี่ยนสถานะ ' + n + ' เรื่อง');
 }
 let selTagAdd = true, selTagSet = new Set(), selTagChoices = [];
 function selTagPick(add) {
@@ -6476,10 +6484,10 @@ function renderSelTags() {
   const n = selRows.size;
   const chips = selTagChoices.map((t, i) => '<button type="button" class="tagpick' + (selTagSet.has(t) ? ' active' : '') + '" onclick="selTagToggle(' + i + ')">' + esc(t) +
     (selTagAdd ? '' : ' <small>' + selTagCounts[t] + '</small>') + '</button>').join('');
-  openTools('<h3>🏷️ ' + (selTagAdd ? 'เพิ่มแท็กให้' : 'เอาแท็กออกจาก') + ' ' + n + ' เรื่อง</h3>' +
-    '<div class="f-tag-picker sel-tags">' + (chips || '<span class="f-note">เรื่องที่เลือกยังไม่มีแท็ก</span>') + '</div>' +
+  openTools('<div class="f-tag-picker sel-tags">' + (chips || '<span class="f-note">เรื่องที่เลือกยังไม่มีแท็ก</span>') + '</div>' +
     (selTagAdd ? '<div class="f-tag-add"><input type="text" id="sel-newtag" placeholder="แท็กใหม่… (คั่นด้วย ,)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();selTagNew();}"><button type="button" class="btn btn-ghost btn-sm" onclick="selTagNew()">＋ เพิ่ม</button></div>' : '') +
-    '<div class="f-actions"><button class="btn btn-primary" onclick="selTagGo()">' + (selTagAdd ? '＋ เพิ่ม' : '－ เอาออก') + (selTagSet.size ? ' ' + selTagSet.size + ' แท็ก' : '') + '</button><button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button></div>');
+    '<div class="f-actions"><button class="btn btn-primary" onclick="selTagGo()">' + (selTagAdd ? '＋ เพิ่ม' : '－ เอาออก') + (selTagSet.size ? ' ' + selTagSet.size + ' แท็ก' : '') + '</button><button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button></div>',
+    '🏷️ ' + (selTagAdd ? 'เพิ่มแท็กให้' : 'เอาแท็กออกจาก') + ' ' + n + ' เรื่อง');
 }
 function selTagToggle(i) { const t = selTagChoices[i]; if (selTagSet.has(t)) selTagSet.delete(t); else selTagSet.add(t); renderSelTags(); }
 function selTagNew() {
@@ -6714,9 +6722,9 @@ async function backupDownload() {
     const rows = Object.keys(d.sheets).filter(n => (d.sheets[n].values || []).length > 1).map(n =>
       '<div class="bk-row"><span>' + esc(bkLabel(n, d.sheets[n])) + '</span><b>' + (d.sheets[n].values.length - 1) + '</b></div>').join('');
     setBusy(false);
-    openTools('<h3>💾 ไฟล์สำรองพร้อมแล้ว</h3><div class="bk-list">' + rows + '</div>' +
+    openTools('<div class="bk-list">' + rows + '</div>' +
       '<p class="f-note">' + esc(name) + ' · ' + Math.max(1, Math.round(text.length / 1024)) + ' KB · รูปที่วางในเซลล์ (คอลัมน์ J) ไม่อยู่ในไฟล์ แต่ลิงก์รูปปกอยู่ครบ</p>' +
-      '<div class="f-actions"><button class="btn btn-primary" onclick="backupSave()">⬇️ บันทึกไฟล์</button><button class="btn btn-ghost" onclick="closeTools()">ปิด</button></div>');
+      '<div class="f-actions"><button class="btn btn-primary" onclick="backupSave()">⬇️ บันทึกไฟล์</button><button class="btn btn-ghost" onclick="closeTools()">ปิด</button></div>', '💾 ไฟล์สำรองพร้อมแล้ว');
   } catch (e) {
     setBusy(false);
     alert('สำรองไม่ได้: ' + (/unknown action/i.test(e.message || '') ? 'อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)' : e.message));
@@ -6763,10 +6771,10 @@ function renderRestore() {
   const d = bkRestore.data;
   const names = Object.keys(d.sheets).filter(n => (d.sheets[n].values || []).length).sort((a, b) => (d.sheets[b].library ? 1 : 0) - (d.sheets[a].library ? 1 : 0));
   bkRestore.names = names;
-  openTools('<h3>⬆️ กู้คืนข้อมูล</h3><p class="f-note">ไฟล์วันที่ ' + esc(sgThaiDate(d.created_at)) + ' · เลือกแท็บที่จะกู้คืน</p>' +
+  openTools('<p class="f-note">ไฟล์วันที่ ' + esc(sgThaiDate(d.created_at)) + ' · เลือกแท็บที่จะกู้คืน</p>' +
     '<div class="bk-list">' + names.map((n, i) => '<label class="bk-row bk-pick"><input type="checkbox"' + (bkRestore.pick.has(n) ? ' checked' : '') + ' onchange="bkToggle(' + i + ')"><span>' + esc(bkLabel(n, d.sheets[n])) + '</span><b>' + Math.max(0, d.sheets[n].values.length - 1) + '</b></label>').join('') + '</div>' +
     '<div class="bk-warn">⚠️ ข้อมูลตอนนี้ในแท็บที่เลือกจะถูกแทนที่ด้วยข้อมูลในไฟล์ — แต่ Sheet จะเก็บสำเนาของเดิมไว้ให้ก่อนเสมอ (แท็บชื่อ backup_…) ย้อนกลับได้ · รูปที่วางในเซลล์ (คอลัมน์ J) อยู่กับเรื่องเดิมของมัน (จับคู่ตามชื่อเรื่อง)</div>' +
-    '<div class="f-actions"><button class="btn btn-primary" onclick="backupRestoreRun()"' + (bkRestore.pick.size ? '' : ' disabled') + '>⬆️ กู้คืน ' + bkRestore.pick.size + ' แท็บ</button><button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button></div>');
+    '<div class="f-actions"><button class="btn btn-primary" onclick="backupRestoreRun()"' + (bkRestore.pick.size ? '' : ' disabled') + '>⬆️ กู้คืน ' + bkRestore.pick.size + ' แท็บ</button><button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button></div>', '⬆️ กู้คืนข้อมูล');
 }
 function bkToggle(i) { const n = bkRestore.names[i]; if (bkRestore.pick.has(n)) bkRestore.pick.delete(n); else bkRestore.pick.add(n); renderRestore(); }
 async function backupRestoreRun() {
@@ -7029,22 +7037,11 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.card[role="button"], .sh-card[role="button"]')) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (nfDelId != null || nfDoneId != null) { closeNfDel(); return; }
-    if (document.getElementById('tools-bg').classList.contains('open')) { closeTools(); return; }
-    if (document.getElementById('tagm-bg').classList.contains('open')) { closeTagManager(); return; }
-    if (bmForm) { closeBmSheet(); return; }
-    if (bmGroupKey) { closeBmGroup(); return; }
-    const cv = document.getElementById('cover-view');
-    if (cv && cv.classList.contains('open')) { cv.classList.remove('open'); return; }
-    if (document.getElementById('filt-bg').classList.contains('open')) { closeFilterSheet(); return; }
-    if (document.getElementById('dayf-bg').classList.contains('open')) { closeDayForm(); return; }
-    if (document.getElementById('modal-bg').classList.contains('open') && !document.querySelector('.overlay.open')) { closeModalBtn(); return; }
-    if (selMode && !document.querySelector('.overlay.open,.modal-bg.open')) { selExit(); return; }
-    closeModalBtn(); closeForm(); closeSettings(); closeDayPopup(); sgCloseReasons();
-    const help = document.getElementById('help-overlay');
-    if (help.classList.contains('open')) { help.classList.remove('open'); document.body.style.overflow = ''; }
-    if (document.activeElement) document.activeElement.blur();
+  if (e.key === 'Escape') {   // closes only the top popup
+    const p = popTop();
+    if (p) p.close();
+    else if (selMode) selExit();
+    else if (document.activeElement) document.activeElement.blur();
     return;
   }
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
@@ -7121,7 +7118,7 @@ var hdrLastY = window.scrollY;
 window.addEventListener('scroll', () => {
   const y = window.scrollY, d = y - hdrLastY;
   hdrLastY = y;
-  if (!matchMedia('(max-width:560px)').matches || document.body.style.overflow === 'hidden') { setHeaderCompact(false); return; }
+  if (!matchMedia('(max-width:560px)').matches || document.body.classList.contains('pop-lock')) { setHeaderCompact(false); return; }
   if (y < 90) setHeaderCompact(false);
   else if (d > 6) setHeaderCompact(true);
   else if (d < -6) setHeaderCompact(false);
