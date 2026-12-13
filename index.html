@@ -893,6 +893,7 @@ body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays stil
 .f-row input,.f-row textarea,.f-row select{background:var(--bg);border:1px solid var(--bd2);color:var(--text);border-radius:8px;padding:8px 10px;font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.9rem;outline:none;width:100%;}
 .f-row input:focus,.f-row textarea:focus,.f-row select:focus{border-color:var(--mint);}
 .f-row textarea{min-height:90px;resize:vertical;line-height:1.7;}
+.f-row input:disabled,.f-row textarea:disabled{opacity:.55;cursor:wait;}
 .f-two{display:flex;gap:10px;}
 .f-two>.f-row{flex:1;}
 .f-cover-line{display:flex;gap:10px;align-items:center;}
@@ -1969,7 +1970,9 @@ function onResume() {
   if (Date.now() - lastResume < 15000 && wasEditor === ed) return;
   lastResume = Date.now();
   if (!allBooks.length) loadData();
+  else if (ed && Date.now() - listAt > 60000) refreshFromGas();   // edits made on other devices meanwhile
   if (!ed) return;
+  pushResync();
   const before = JSON.stringify(reminders);
   loadReminders().then(() => {
     if ((view === 'notify') && JSON.stringify(reminders) !== before) renderNotify(true);
@@ -2107,14 +2110,20 @@ function offlineBannerHtml() {
     '<details class="st-tech ob-tech"><summary>รายละเอียด</summary>' + esc(loadError.msg) + '</details>';
 }
 
+let listSeq = 0, listAt = 0;   // the newest 'list' asked for, and when
 async function refreshFromGas() {
   const c = cfg();
   if (!c.url) return;
+  const seq = ++listSeq, askedAt = Date.now();
+  listAt = askedAt;
   try {
     const books = await gasGetBooks();
+    if (seq !== listSeq) return;   // a newer list was asked for meanwhile: only that one is used
     const prev = allBooks;
     const before = JSON.stringify(prev);
     allBooks = books.map(fromGas);
+    keepLocalEdits(askedAt);
+    if (formMode === 'edit' && !formMeta.loaded && document.getElementById('form-bg').classList.contains('open')) formMetaFill(liveBook(formBook));
     // same as what was already on screen → don't redraw (covers would flicker)
     const cached = libCacheAt > 0, nBefore = prev.length;
     if (JSON.stringify(allBooks) !== before || cached || loadError) libFresh(cached ? nBefore : -1);
@@ -3508,10 +3517,7 @@ async function sgSyncLibrary(x, status) {
 async function sgSetLibStatus(b, status) {
   setBusy(true, 'กำลังอัปเดตคลัง');
   try {
-    await gasPost({
-      action: 'edit', row: b.row, expect_title: b.title, title: b.title, summary: b.summary, url: b.url,
-      tags: (b.tags || []).join('|'), source: b.source, star: b.star || 0, status: status, cover: b.cover || ''
-    });
+    await gasEdit(b, { status: status });
     b.status = status;
     return true;
   } catch (e) { alert('อัปเดตคลังไม่ได้: ' + e.message); return false; }
@@ -3749,7 +3755,10 @@ function focusSearch(scope) {
    today's list (its row may have moved); null = it's gone (deleted or renamed elsewhere). */
 function liveBook(b) {
   if (!b || allBooks.indexOf(b) >= 0) return b || null;
-  const same = allBooks.filter(x => x.title === b.title);
+  return sameIn(allBooks, b);
+}
+function sameIn(list, b) {   // the same novel in another copy of the list
+  const same = list.filter(x => x.title === b.title);
   return same.find(x => x.row === b.row) || (same.length > 1 ? same.find(x => x.url === b.url) : same[0]) || null;
 }
 let mBook = null;   // the novel in the popup
@@ -4405,20 +4414,15 @@ async function quickSave(b, field, value) {
   const msg = document.getElementById('m-quick-msg');
   msg.style.opacity = '1'; msg.textContent = 'กำลังบันทึก…';
   try {
-    await gasPost({
-      action: 'edit', row: b.row, expect_title: b.title,
-      title: b.title, summary: b.summary, url: b.url,
-      tags: (b.tags || []).join('|'), source: b.source,
-      star: b.star || 0, status: b.status || '', cover: b.cover || ''
-    });
+    await gasEdit(b, field === 'star' ? { star: value || 0 } : { status: value || '' }, { finishedAt: b.finishedAt });
+    saveLibCache();
     renderAll();                        // reflect the change in the tab behind (only that tab)
     msg.textContent = 'บันทึกแล้ว ✓';
     setTimeout(() => { msg.style.opacity = '0'; }, 1500);
     if (field === 'status') { const mb = document.getElementById('m-meb'); if (mb) { mb.style.display = (value === 'wishlist' || value === 'bought') && b.source !== 'wattpad' ? 'inline-block' : 'none'; mb.href = mebSearchUrl(b); } }
     if (field === 'status' && value === 'bought') offerClearReminders(b.title);
   } catch (err) {
-    b[field] = prev;                    // rollback
-    b.finishedAt = prevFin;
+    [b, liveBook(b)].forEach(x => { if (x) { x[field] = prev; x.finishedAt = prevFin; } });   // rollback (also the copy a reload put on screen)
     renderModalQuick(b);
     document.getElementById('m-stars').textContent = b.star > 0 ? '★'.repeat(b.star) + '☆'.repeat(5 - b.star) : '';
     msg.textContent = '';
@@ -4651,6 +4655,20 @@ function clearSettings() {
 let formMode = 'add';
 let formBook = null;   // the novel being edited (null = adding)
 let formCover = '';
+let formOrig = null;   // the edit form's fields as they were filled in (only what you change is saved)
+let formMeta = { loaded: true, progress: '', note: '', finished: '' };   // 📖 / 🏁 / 📝 as filled in
+/* 📖 อ่านถึง, 🏁 อ่านจบ and 📝 โน้ต are private: they come only from the script, never the
+   public CSV. Until they're here the three fields wait (disabled, "กำลังโหลด…") and are not saved. */
+function formMetaFill(b) {
+  const ok = !!b && typeof b.note === 'string';
+  formMeta = { loaded: ok, progress: ok ? b.progress || '' : '', note: ok ? b.note || '' : '', finished: ok ? b.finishedAt || '' : '' };
+  [['f-progress', formMeta.progress], ['f-finished', formMeta.finished], ['f-note', formMeta.note]].forEach(([id, v]) => {
+    const el = document.getElementById(id);
+    el.value = v; el.disabled = !ok;
+    if (el.dataset.ph === undefined) el.dataset.ph = el.placeholder || '';
+    if (id !== 'f-finished') el.placeholder = ok ? el.dataset.ph : 'กำลังโหลด…';
+  });
+}
 
 function fval(id){ return document.getElementById(id).value; }
 
@@ -4671,9 +4689,7 @@ function openAdd() {
   document.getElementById('f-newtag').value = '';
   document.getElementById('f-url').value = '';
   document.getElementById('f-summary').value = '';
-  document.getElementById('f-progress').value = '';
-  document.getElementById('f-finished').value = '';
-  document.getElementById('f-note').value = '';
+  formMetaFill({ note: '', progress: '', finishedAt: '' });
   document.getElementById('f-dup').textContent = '';
   document.getElementById('f-image').value = '';
   document.getElementById('f-cover-prev').style.display = 'none';
@@ -4703,9 +4719,7 @@ function openEdit(idx) {   // idx = a card's list position; none = the popup's n
   document.getElementById('f-newtag').value = '';
   document.getElementById('f-url').value = b.url || '';
   document.getElementById('f-summary').value = b.summary || '';
-  document.getElementById('f-progress').value = b.progress || '';
-  document.getElementById('f-finished').value = b.finishedAt || '';
-  document.getElementById('f-note').value = b.note || '';
+  formMetaFill(b);
   document.getElementById('f-dup').textContent = '';
   document.getElementById('f-image').value = '';
   const prev = document.getElementById('f-cover-prev');
@@ -4714,6 +4728,7 @@ function openEdit(idx) {   // idx = a card's list position; none = the popup's n
   document.getElementById('f-remove-line').style.display = b.cover ? 'block' : 'none';
   document.getElementById('f-removecover').checked = false;
   document.getElementById('f-delete').style.display = 'inline-block';
+  formOrig = Object.assign(formFields(), { cover: formCover });
   niReset(b.url || '');
   if (!b.cover || !b.summary) niLast = '';   // offer ✨ when something is missing
   niUrlChanged();
@@ -4777,9 +4792,9 @@ async function fetchT(url, opts, ms) {
     if (timer) clearTimeout(timer);
   }
 }
-const GAS_REPEATABLE = new Set(['list', 'novel_info', 'remind_move', 'tag_edit', 'bulk_edit', 'bulk_delete', 'backup_dump', 'backup_restore', 'fill_covers', 'log_read', 'log_list', 'bm_list', 'bm_save', 'bm_delete', 'cw_state', 'cw_ack', 'cw_save', 'progress', 'link_titles', 'sg_state', 'sg_mark', 'sg_save', 'sg_reasons', 'remind_list', 'remind_delete', 'remind_mark', 'edit', 'sub_save', 'sub_remove', 'push_pull']);
+const GAS_REPEATABLE = new Set(['list', 'novel_info', 'remind_move', 'tag_edit', 'bulk_edit', 'bulk_delete', 'backup_dump', 'fill_covers', 'log_read', 'log_list', 'bm_list', 'bm_save', 'bm_delete', 'cw_state', 'cw_ack', 'cw_save', 'progress', 'link_titles', 'sg_state', 'sg_mark', 'sg_save', 'sg_reasons', 'remind_list', 'remind_delete', 'remind_mark', 'edit', 'sub_save', 'sub_remove', 'push_pull']);
 const GAS_RETRY_WAITS = [1500, 3500, 7000];
-const GAS_QUIET = new Set(['list', 'novel_info', 'log_list', 'log_read', 'remind_list', 'sg_state', 'push_pull', 'link_titles', 'cw_state', 'bm_list']);
+const GAS_QUIET = new Set(['sub_save', 'list', 'novel_info', 'log_list', 'log_read', 'remind_list', 'sg_state', 'push_pull', 'link_titles', 'cw_state', 'bm_list']);
 const gasSleep = ms => new Promise(r => setTimeout(r, ms));
 function gasRetryNotice(text) {
   const b = document.getElementById('busy-overlay');
@@ -4787,7 +4802,7 @@ function gasRetryNotice(text) {
   const fc = document.getElementById('form-card');
   if (fc && fc.classList.contains('saving')) document.getElementById('f-loader-text').textContent = text;
 }
-async function gasPostWith(c, payload) {
+async function gasPostWith(c, payload, once) {   // once: no automatic retries
   payload.token = c.token;
   const repeatable = GAS_REPEATABLE.has(payload.action);
   for (let attempt = 0; ; attempt++) {
@@ -4799,7 +4814,7 @@ async function gasPostWith(c, payload) {
       let data = null;
       try { data = JSON.parse(text); } catch (e) { /* HTML error page */ }
       if (data) {
-        if (!data.ok && /^busy/.test(String(data.error || '')) && attempt < GAS_RETRY_WAITS.length) {
+        if (!data.ok && /^busy/.test(String(data.error || '')) && attempt < GAS_RETRY_WAITS.length && !once) {
           // another save was running (the script does one at a time) — this one didn't run yet
           if (!GAS_QUIET.has(payload.action)) gasRetryNotice('รอการบันทึกอื่นให้เสร็จก่อน…');
           await gasSleep(GAS_RETRY_WAITS[attempt]);
@@ -4814,7 +4829,7 @@ async function gasPostWith(c, payload) {
       problem = 'เชื่อมต่อ Google ไม่ได้: ' + (e.message || e);
     }
     const safe = repeatable || ran === false;
-    if (safe && attempt < GAS_RETRY_WAITS.length) {
+    if (safe && attempt < GAS_RETRY_WAITS.length && !once) {
       // background reads retry silently so they don't relabel a save that's in progress
       if (!GAS_QUIET.has(payload.action)) gasRetryNotice('Google ขัดข้องชั่วคราว — กำลังลองใหม่ (' + (attempt + 1) + '/' + GAS_RETRY_WAITS.length + ')…');
       await gasSleep(GAS_RETRY_WAITS[attempt]);
@@ -4825,6 +4840,43 @@ async function gasPostWith(c, payload) {
     throw err;
   }
 }
+/* ✏️ Save some fields of a library novel. changes = only what changed ({ star: 5 }, …).
+   A Code.gs that writes only the fields sent (caps.patch, from its 'list' answer) gets just
+   those, so an old copy on this device can't undo edits made elsewhere. An older Code.gs
+   writes the whole row A–H, so it gets the whole row: the newest one from the script + the changes. */
+let gasCaps = {};   // what the deployed Code.gs can do; {} until its first 'list' answer (= treat as older)
+const localEdits = [];   // saves from this device, so a list that left before one finished doesn't undo it on screen
+async function gasEdit(b, changes, setExtra) {
+  let cur = b;
+  if (!gasCaps.patch) { try { cur = sameIn((await gasGetBooks(true)).map(fromGas), b) || b; } catch (e) {} }
+  const full = gasCaps.patch ? {} : { title: cur.title, summary: cur.summary, url: cur.url, tags: (cur.tags || []).join('|'),
+    source: cur.source, star: cur.star || 0, status: cur.status || '', cover: cur.cover || '' };
+  const set = Object.assign({}, setExtra);
+  Object.keys(changes).forEach(k => {
+    const v = changes[k];
+    if (k === 'tags') set.tags = String(v).split('|').map(t => t.trim()).filter(Boolean);
+    else if (k === 'finished_at') set.finishedAt = v;
+    else if (/^(title|summary|url|source|star|status|cover|progress|note)$/.test(k)) set[k] = v;
+  });
+  const rec = { from: b.title, to: set.title || b.title, row: b.row, set: set, at: Date.now(), done: 0 };
+  localEdits.push(rec);
+  try {
+    const res = await gasPost(Object.assign({ action: 'edit', row: cur.row, expect_title: cur.title }, full, changes));
+    rec.done = Date.now();
+    return res;
+  } catch (e) { localEdits.splice(localEdits.indexOf(rec), 1); throw e; }
+}
+/* a list from the script that was asked for before a save here finished: put that save's fields back */
+function keepLocalEdits(askedAt) {
+  for (let i = localEdits.length - 1; i >= 0; i--) {
+    const r = localEdits[i];
+    if ((r.done && r.done < askedAt) || Date.now() - r.at > 600000) { localEdits.splice(i, 1); continue; }
+    const same = allBooks.filter(x => x.title === r.from || x.title === r.to);
+    const b = same.find(x => x.row === r.row) || same[0];
+    if (b) Object.assign(b, r.set);
+  }
+}
+
 /* For add / remind_add / delete: if Google's answer got lost, check whether the
    change happened before sending it once more. */
 async function gasWrite(payload, happened) {
@@ -4842,11 +4894,12 @@ async function gasWrite(payload, happened) {
 }
 /* Library rows straight from the script. It's a POST with the secret: the script
    no longer hands out your library (notes included) to anyone with its URL. */
-async function gasGetBooks() {
-  const data = await gasPost({ action: 'list' });
+async function gasGetBooks(once) {
+  const data = await gasPostWith(cfg(), { action: 'list' }, once);
   if (!data || !Array.isArray(data.books)) throw new Error((data && data.error) || 'bad response');
   // this Code.gs keeps the secret in its own settings → 📋 can copy it without the secret
   try { if (data.secret_saved) localStorage.setItem('secretSaved', cfg().url); } catch (e) {}
+  gasCaps = data.caps || {};
   return data.books;
 }
 async function reminderSaved(title, url, ms) {
@@ -4866,6 +4919,7 @@ function gasErrorText(html) {
   } catch (e) { return String(html || '').slice(0, 200); }
 }
 function gasPost(payload) { return gasPostWith(cfg(), payload); }
+function newRid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
 /* the script's short error codes → what to do */
 function friendlyGasError(err) {
   err = String(err || 'error');
@@ -4892,6 +4946,10 @@ function setSaving(on, msg, emoji) {
   }
 }
 
+function formFields() {
+  return { title: fval('f-title').trim(), summary: fval('f-summary'), url: fval('f-url').trim(), tags: [...formTags].join('|'),
+    source: fval('f-source'), star: parseInt(fval('f-star'), 10) || 0, status: fval('f-status') };
+}
 async function saveForm() {
   const title = fval('f-title').trim();
   if (!title) { alert('กรุณาใส่ชื่อเรื่อง'); return; }
@@ -4912,14 +4970,18 @@ async function saveForm() {
   };
   const before = formMode === 'edit' ? liveBook(formBook) : null;   // its row now (a refresh may have moved it)
   if (formMode === 'edit') {
+    // only what you changed in the form; 📖 / 📝 only once they came from the script
+    Object.keys(formOrig || {}).forEach(k => { if (payload[k] === formOrig[k]) delete payload[k]; });
+    if (!formMeta.loaded || payload.progress === formMeta.progress) delete payload.progress;
+    if (!formMeta.loaded || payload.note === formMeta.note) delete payload.note;
     if (!before) { alert('ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น) — ปิดแล้วเปิดใหม่อีกครั้ง'); return; }
     payload.row = before.row; payload.expect_title = before.title;   // the script checks it's still this novel's row
   }
   if (payload.progress && (!before || before.progress !== payload.progress)) payload.progress_at = todayYMD();
   const fin = fval('f-finished');
-  if (formMode === 'add' ? fin : fin !== ((before && before.finishedAt) || '')) payload.finished_at = fin;
+  if (formMode === 'add' ? fin : formMeta.loaded && fin !== formMeta.finished) payload.finished_at = fin;
   // ⚠️ already in the library?
-  const dup = formDup(title, payload.url);
+  const dup = formDup(title, fval('f-url').trim());
   if (dup && !confirm('📚 มีเรื่องนี้ในคลังแล้ว: “' + dup.title + '”' + (dup.status && STATUS_META[dup.status] ? ' (' + STATUS_META[dup.status].label + ')' : '') +
     '\n\n' + (formMode === 'add' ? 'เพิ่มซ้ำอีกเรื่องไหม?' : 'บันทึกชื่อนี้ต่อไหม?'))) return;
   if (document.getElementById('f-removecover').checked) payload.cover = '';
@@ -4935,7 +4997,7 @@ async function saveForm() {
     setSaving(true, 'กำลังบันทึก', '💾');
     let res;
     if (payload.action === 'add') res = await gasWrite(payload, () => bookSaved(payload.title, payload.url));
-    else res = await gasPost(payload);
+    else { const ch = Object.assign({}, payload); ['action', 'row', 'expect_title'].forEach(k => delete ch[k]); res = await gasEdit(before, ch); }
     if (payload.action === 'add' && activeSource && activeSource !== payload.source) activeSource = null;   // never hide the novel you just added
     const metaChanged = (payload.progress || payload.note) && (!before || before.progress !== payload.progress || before.note !== payload.note);
     if (metaChanged && res && typeof res === 'object' && !res.meta && !res.verified) alert('บันทึกนิยายแล้ว แต่ “อ่านถึง / โน้ต” ยังไม่ถูกบันทึก\nให้อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)');
@@ -5106,10 +5168,34 @@ async function enableNotify() {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
     const j = sub.toJSON();
     await gasPost({ action: 'sub_save', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    pushSavedNow(j);
     alert('เปิดการแจ้งเตือนบนอุปกรณ์นี้แล้ว ✅');
     renderNotifyStatus();
   } catch(e) { alert('เปิดการแจ้งเตือนไม่ได้: ' + e.message); }
   finally { setBusy(false); }
+}
+
+/* 🔔 The browser can renew this device's push subscription (the old one then stops working).
+   Each time the app opens: save it on the server again if it changed, or once a day. Quietly. */
+function pushKey(j) {   // a short fingerprint: the subscription itself isn't kept here
+  let h = 5381;
+  for (const ch of cfg().url + '|' + j.endpoint + '|' + j.keys.p256dh + '|' + j.keys.auth) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+function pushSavedNow(j) { try { localStorage.setItem('pushSaved', JSON.stringify({ k: pushKey(j), at: Date.now() })); } catch (e) {} }
+async function pushResync() {
+  try {
+    if (!isEditor() || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const j = sub.toJSON();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('pushSaved') || '{}') || {}; } catch (e) {}
+    if (saved.k === pushKey(j) && Date.now() - (saved.at || 0) < 864e5) return;
+    await gasPost({ action: 'sub_save', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    pushSavedNow(j);
+  } catch (e) {}
 }
 
 async function loadReminders() {
@@ -6790,7 +6876,8 @@ async function backupRestoreRun() {
     for (let i = 0; i < names.length; i++) {
       const n = names[i], sh = d.sheets[n];
       setBusy(true, '⬆️ กำลังกู้คืน ' + bkLabel(n, sh) + ' (' + (i + 1) + '/' + names.length + ')');
-      await gasPost({ action: 'backup_restore', name: n, library: !!sh.library, values: sh.values });
+      // not resent automatically (each run makes a safety copy); rid: the script runs this request once
+      await gasPost({ action: 'backup_restore', name: n, library: !!sh.library, values: sh.values, rid: newRid() });
       done.push(n);
     }
     setBusy(true, '✨ กำลังโหลดข้อมูลใหม่');
@@ -6799,7 +6886,8 @@ async function backupRestoreRun() {
     renderAll();
     toast('⬆️ กู้คืนแล้ว ' + done.length + ' แท็บ · สำเนาของเดิมอยู่ใน Sheet (backup_…)', 5000);
   } catch (e) {
-    alert('กู้คืนไม่ครบ (สำเร็จ ' + done.length + '/' + names.length + '): ' + (/unknown action/i.test(e.message || '') ? 'อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)' : e.message));
+    alert('กู้คืนไม่ครบ (สำเร็จ ' + done.length + '/' + names.length + '): ' + (/unknown action/i.test(e.message || '') ? 'อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)' :
+      e.uncertain ? 'Google ไม่ตอบ — ไม่แน่ใจว่าแท็บนี้กู้คืนแล้วหรือยัง ดูในชีตก่อน แล้วค่อยกู้คืนอีกครั้งถ้ายังไม่เปลี่ยน' : e.message));
   } finally { setBusy(false); }
 }
 /* a gentle reminder once a day when the last backup is over 30 days old */
@@ -7176,6 +7264,8 @@ applyEditorUI();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'pushsubchange') pushResync(); });
+    setTimeout(pushResync, 4000);
     // When a newly-deployed service worker takes control, reload once so the
     // page picks up the fresh code instead of the previously-cached version.
     if (navigator.serviceWorker.controller) {

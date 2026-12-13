@@ -7,7 +7,7 @@
      refreshed in the background. That cache is kept across deploys.
    - Apps Script replies (they hold your notes) are never cached.
    - Everything else (the Sheet CSV, …): network-first with a cache fallback. */
-const CACHE = 'novel-v53';
+const CACHE = 'novel-v54';
 const IMG = 'novel-img-v1';   // covers: NOT tied to the app version, so a deploy keeps them
 const SHELL = ['./', './index.html', './manifest.json'];
 
@@ -90,9 +90,23 @@ self.addEventListener('push', e => {
     icon: './icon-192.png',
     badge: './icon-192.png',
     tag: data.tag || ('novel-' + Date.now()),
-    renotify: true
+    renotify: false   // the same reminder sent twice (a retry) replaces the first one quietly
   };
   e.waitUntil(self.registration.showNotification(title, options));
+});
+
+/* The browser replaced this device's push subscription (it expired or was renewed):
+   subscribe again with the same key and tell any open page, which saves it on the server.
+   The secret is not available here, so if no page is open, the page notices the new
+   subscription the next time the app opens (pushResync in index.html) and saves it then. */
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    let sub = e.newSubscription || await self.registration.pushManager.getSubscription();
+    const key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
+    if (!sub && key) sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => null);
+    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    pages.forEach(c => c.postMessage({ type: 'pushsubchange' }));
+  })());
 });
 
 self.addEventListener('notificationclick', e => {
