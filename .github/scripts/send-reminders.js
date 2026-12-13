@@ -79,30 +79,54 @@ async function gas(body) {
     } catch (e) { fail(n.id, e); }
   }
 
+  // Claim a reminder before sending it (Code.gs remind_claim): a reminder that another run
+  // claimed, or that was sent but whose remind_mark failed, is not sent again. A claim that is
+  // never marked or released (this run died) expires after 30 min (CLAIM_MS in Code.gs).
+  // An older Code.gs without remind_claim → send as before.
+  let canClaim = true;
+  const unknown = e => /unknown action/i.test(e.message || '');
+  async function claim(id) {
+    if (!canClaim) return true;
+    try { return (await gas({ action: 'remind_claim', token: SECRET, id })).claimed === true; }
+    catch (e) { if (unknown(e)) { canClaim = false; return true; } throw e; }
+  }
+  // the same call again after a short wait (only for calls that are safe to repeat)
+  async function again(body) {
+    for (let i = 0; ; i++) {
+      try { return await gas(body); }
+      catch (e) { if (i >= 2 || unknown(e)) throw e; await new Promise(r => setTimeout(r, 3000 * (i + 1))); }
+    }
+  }
+
   for (const rem of due) {
     try {
+      if (!(await claim(rem.id))) { console.log('skipped (sent or being sent):', rem.id); continue; }
       const weekly = String(rem.url || '').includes(WEEKLY_MARK);
       const payload = JSON.stringify({
         title: weekly ? '💡 นิยายแนะนำ' : '📖 ถึงเวลาอ่านนิยาย',
         body: rem.title || '',
         url: rem.url || DEFAULT_URL,
-        tag: 'reminder-' + rem.id
+        tag: 'reminder-' + rem.id + '-' + rem.remind_at   // the same send twice → one notification; a snooze → a new one
       });
       const delivered = await sendAll(payload);
-      if (delivered && weekly) {
+      if (!delivered) {
+        if (canClaim) await again({ action: 'remind_release', token: SECRET, id: rem.id });
+        console.log('not delivered, leaving unmarked:', rem.id);
+        continue;
+      }
+      if (weekly) {
         // Keep the same weekday/time: step forward whole weeks past "now".
         let next = Number(rem.remind_at) + WEEK;
         while (next <= now) next += WEEK;
-        // Delete this week's only once next week's exists (an earlier run may already have added it).
+        // Next week's first (an earlier run may already have added it), then this one is marked sent and deleted.
         if (!all.some(r => r.url === rem.url && Number(r.remind_at) === next))
           await gas({ action: 'remind_add', token: SECRET, title: rem.title, url: rem.url, remind_at: next });
-        await gas({ action: 'remind_delete', token: SECRET, id: rem.id });
+        await again({ action: 'remind_mark', token: SECRET, id: rem.id });
+        await again({ action: 'remind_delete', token: SECRET, id: rem.id });
         console.log('sent weekly:', rem.id, '- next at', new Date(next).toISOString());
-      } else if (delivered) {
-        await gas({ action: 'remind_mark', token: SECRET, id: rem.id });
-        console.log('sent + marked:', rem.id);   // no titles in the public log
       } else {
-        console.log('not delivered, leaving unmarked:', rem.id);
+        await again({ action: 'remind_mark', token: SECRET, id: rem.id });
+        console.log('sent + marked:', rem.id);   // no titles in the public log
       }
     } catch (e) { fail(rem.id, e); }
   }

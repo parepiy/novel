@@ -207,15 +207,30 @@ function doGet(e) {
 }
 
 // Changes run one at a time (iPhone + Mac + the bookmarklet + the reminder sender can
-// all write at once). Plain reads don't wait for the lock.
-const NO_LOCK = { list: 1, remind_list: 1, push_pull: 1, sg_state: 1, cw_state: 1, bm_list: 1, log_list: 1, backup_dump: 1, novel_info: 1 };
+// all write at once). Plain reads don't wait for the lock. link_titles / fill_covers read
+// web pages first (slow) and take the lock only for their final write (withLock_).
+const NO_LOCK = { list: 1, remind_list: 1, push_pull: 1, sg_state: 1, cw_state: 1, bm_list: 1, log_list: 1, backup_dump: 1, novel_info: 1, link_titles: 1, fill_covers: 1 };
+const BUSY = 'busy: มีการบันทึกอื่นกำลังทำงานอยู่ — ลองใหม่อีกครั้ง';
+// What this script can do, so a newer app knows (an older script doesn't send it):
+// patch = edit writes only the fields sent · rid = a resent request (same rid) isn't run twice · claim = remind_claim
+const CAPS = { patch: 1, rid: 1, claim: 1 };
 function doPost(e) {
-  let action = '';
-  try { action = String(JSON.parse(e.postData.contents).action || ''); } catch (x) {}
+  let action = '', rid = '';
+  try { const p = JSON.parse(e.postData.contents); action = String(p.action || ''); rid = String(p.rid || ''); } catch (x) {}
   if (NO_LOCK[action]) return doPost_(e);
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(25000)) return json_({ ok: false, error: 'busy: มีการบันทึกอื่นกำลังทำงานอยู่ — ลองใหม่อีกครั้ง' });
-  try { return doPost_(e); } finally { lock.releaseLock(); }
+  if (!lock.tryLock(25000)) return json_({ ok: false, error: BUSY });
+  try {
+    const out = doPost_(e);
+    // a request id (💾 restore): keep the answer 6 h, so the same request sent again isn't run again
+    if (rid) try { if (JSON.parse(out.getContent()).ok) CacheService.getScriptCache().put('rid_' + rid.slice(0, 64), out.getContent(), 21600); } catch (x) {}
+    return out;
+  } finally { lock.releaseLock(); }
+}
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error(BUSY);
+  try { return fn(); } finally { lock.releaseLock(); }
 }
 
 // the row of a novel for edit / delete: the row the app sent, if that novel is still there.
@@ -245,11 +260,15 @@ function doPost_(e) {
     if (!secret) return json_({ ok: false, error: 'ยังไม่ได้ใส่รหัสลับ (SECRET) ในสคริปต์' });
     // everything below requires the secret
     if (!sameSecret_(d.token, secret)) return json_({ ok: false, error: 'unauthorized' });
+    if (d.rid) {   // this exact request already ran → its answer again, nothing done twice
+      const seen = CacheService.getScriptCache().get('rid_' + String(d.rid).slice(0, 64));
+      if (seen) return ContentService.createTextOutput(seen).setMimeType(ContentService.MimeType.JSON);
+    }
 
     ghToken_();   // remember the GitHub token (if this file has one) for future copies of the script
 
     // secret_saved: the app may now copy this file without the secret in it
-    if (action === 'list') return json_({ ok: true, books: readAll_(), secret_saved: true });
+    if (action === 'list') return json_({ ok: true, books: readAll_(), secret_saved: true, caps: CAPS });
 
     // 🔄 a new secret (from 🔑 in the app). At least 24 characters.
     if (action === 'secret_rotate') {
@@ -292,16 +311,22 @@ function doPost_(e) {
       const at = rowFor_(sh, d.row, d.expect_title);
       if (at.error) return json_({ ok: false, error: at.error });
       const row = at.row;
-      let cover = d.cover || '';
+      // only the fields the app sent are written (a ★ tap sends just the star), so an
+      // edit from a device with an old copy can't undo changes made elsewhere
+      let cover = d.cover === undefined ? undefined : (d.cover || '');
       if (d.imageB64) cover = saveImage_(d.imageB64, d.imageType, d.imageName);
       // 🏁 set to Finished just now → remember the day (unless the app sent a date)
       const wasStatus = String(sh.getRange(row, 8).getValue() || '').trim().toLowerCase();
       if (d.status === 'finished' && wasStatus !== 'finished' && d.finished_at === undefined) d.finished_at = today_();
       // columns A..H only — the date added (column I) is kept as it is
-      plain_(sh.getRange(row, 1, 1, 6), [[d.title, d.summary, d.url, d.tags, d.source || 'meb', cover]]);
-      sh.getRange(row, 7, 1, 2).setValues([[d.star || 0, d.status || '']]);
+      const ah = [d.title, d.summary, d.url, d.tags, d.source === undefined ? undefined : (d.source || 'meb'), cover];
+      if (ah.every(v => v !== undefined)) plain_(sh.getRange(row, 1, 1, 6), [ah]);
+      else ah.forEach((v, j) => { if (v !== undefined) plain_(sh.getRange(row, j + 1), [[v]]); });
+      if (d.star !== undefined) sh.getRange(row, 7).setValue(d.star || 0);
+      if (d.status !== undefined) sh.getRange(row, 8).setValue(d.status || '');
       metaSet_(sh, row, d);   // progress / note / finished date, only when sent
-      return json_({ ok: true, row: row, moved: !!at.moved, cover: cover, meta: true });
+      if (cover === undefined) cover = cellText_(sh.getRange(row, 6).getValue());
+      return json_({ ok: true, row: row, moved: !!at.moved, cover: cover, meta: true, patch: true });
     }
 
     // 📖 "read up to": set after ✓ เสร็จ on a reminder. The title must still be on
@@ -368,6 +393,7 @@ function readSubs_() {
   return out;
 }
 
+const CLAIM_MS = 30 * 60 * 1000;
 function reminderRouter_(action, d) {
   if (action === 'remind_list') return json_({ ok: true, reminders: readReminders_() });
   if (action === 'push_pull')   return json_({ ok: true, reminders: readReminders_(), subs: readSubs_(), notices: sgRead_('push_queue', NOTICE_COLS) });
@@ -407,9 +433,28 @@ function reminderRouter_(action, d) {
     if (!ms) return json_({ ok: false, error: 'bad time' });
     for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === String(d.id)) {
       sh.getRange(i + 1, 4, 1, 2).setValues([[ms, 0]]);
+      if (vals[0].length >= 7) sh.getRange(i + 1, 7).setValue('');   // a new time: free to send again
       return json_({ ok: true, moved: true, id: String(d.id), remind_at: ms });
     }
     return json_({ ok: false, error: 'ไม่พบการแจ้งเตือนนี้ (อาจถูกลบไปแล้ว)' });
+  }
+
+  // the GitHub sender takes a reminder before sending it, so a second run (or a failed
+  // remind_mark) never sends it twice. A claim that is never marked or released (the run
+  // died) expires after CLAIM_MS and the reminder is sent on a later run.
+  if (action === 'remind_claim' || action === 'remind_release') {
+    const sh = remindersSheet_();
+    const vals = sh.getDataRange().getValues();
+    const now = Date.now();
+    for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === String(d.id)) {
+      if (action === 'remind_release') { if (vals[0].length >= 7) sh.getRange(i + 1, 7).setValue(''); return json_({ ok: true }); }
+      if (Number(vals[i][4])) return json_({ ok: true, claimed: false, sent: true });
+      if (now - (Number(vals[i][6]) || 0) < CLAIM_MS) return json_({ ok: true, claimed: false });
+      if (String(vals[0][6] || '') !== 'claim_at') sh.getRange(1, 7).setValue('claim_at');
+      sh.getRange(i + 1, 7).setValue(now);
+      return json_({ ok: true, claimed: true });
+    }
+    return json_({ ok: true, claimed: false, gone: true });
   }
 
   if (action === 'remind_mark') {   // used by the GitHub Action after sending
@@ -683,17 +728,24 @@ function ltLookup_(list) {
         if (x.title && !ltBlocked_(x.title)) pName[pu] = x.title;
       });
     }
-    sh.getRange(1, 1, 1, LT_COLS.length).setValues([LT_COLS]);
     got.forEach(g => {
       const info = g.info;
       if (g.status === 'ok' && !info.image && info.parent) info.image = pImg[info.parent] || '';
       if (info.novel === undefined) info.novel = g.status === 'ok' && info.parent ? (pName[info.parent] || '') : '';
       out[g.u] = { title: info.title, status: g.status, page: info.page, og: info.og, parent: info.parent, image: info.image, novel: info.novel };
-      const r = rowOf[g.u] || sh.getLastRow() + 1;
-      rowOf[g.u] = r;
-      sh.getRange(r, 1, 1, LT_COLS.length).setNumberFormat('@')
-        .setValues([[g.u, info.title, g.status, new Date().toISOString(), info.page, info.og, info.parent,
-          g.status === 'ok' ? (info.image || 'none') : '', g.status === 'ok' && info.parent ? (info.novel || 'none') : ''].map(sgText_)]);
+    });
+    withLock_(() => {   // the pages were read without the lock; only saving them takes it
+      sh.getRange(1, 1, 1, LT_COLS.length).setValues([LT_COLS]);
+      const now = {};   // rows as they are now (another call may have added some meanwhile)
+      sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().forEach((r, i) => { if (i && r[0]) now[String(r[0])] = i + 1; });
+      got.forEach(g => {
+        const info = out[g.u];
+        const r = now[g.u] || sh.getLastRow() + 1;
+        now[g.u] = r;
+        sh.getRange(r, 1, 1, LT_COLS.length).setNumberFormat('@')
+          .setValues([[g.u, info.title, g.status, new Date().toISOString(), info.page, info.og, info.parent,
+            g.status === 'ok' ? (info.image || 'none') : '', g.status === 'ok' && info.parent ? (info.novel || 'none') : ''].map(sgText_)]);
+      });
     });
   }
   return out;
@@ -986,12 +1038,14 @@ function toolsRouter_(action, d) {
     const batch = todo.slice(0, n);
     const info = batch.length ? ltLookup_(batch.map(x => x.url)) : {};
     const filled = [];
-    batch.forEach(x => {
+    withLock_(() => batch.forEach(x => {   // pages read without the lock: check the novel is still on that row, still without a cover
       const img = info[x.url] && info[x.url].status === 'ok' ? info[x.url].image : '';
       if (!img) return;
-      sh.getRange(x.row, 6).setValue(img);
-      filled.push({ row: x.row, title: x.title, cover: img });
-    });
+      const at = rowFor_(sh, x.row, x.title);
+      if (at.error || cellText_(sh.getRange(at.row, 6).getValue()).trim()) return;
+      sh.getRange(at.row, 6).setValue(img);
+      filled.push({ row: at.row, title: x.title, cover: img });
+    }));
     return json_({ ok: true, filled: filled, tried: batch.length, remaining: todo.length - batch.length });
   }
 
