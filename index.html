@@ -451,11 +451,11 @@ body.editor .suggest-tab{display:inline-block;}
 .nf-item-when{font-size:.77rem;color:var(--dim);}
 .nf-tl{background:none;border:none;padding:0;text-align:left;font-family:inherit;cursor:pointer;}
 .nf-tl:hover{color:var(--mint2);text-decoration:underline;}
-.nf-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.nf-filter .nf-pick{flex:1;min-width:0;width:auto;border:1px solid var(--bd2);border-radius:8px;padding:8px 34px 8px 11px;font-family:inherit;font-size:.9rem;background-color:var(--bg);color:var(--text);min-height:40px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer;}
-:root[data-theme] .nf-filter .nf-pick{background-color:var(--input-bg);border-color:var(--line2);}
-.nf-filter.on .nf-pick{border-color:var(--mint);box-shadow:0 0 0 2px rgba(34,211,238,.15);}
-.nf-filter-l{font-size:.84rem;color:var(--dim);white-space:nowrap;}
+.nf-fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nf-fchip{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--text);font-size:.84rem;cursor:pointer;}
+.nf-fchip.on{border-color:var(--mint);color:var(--mint2);}
+.nf-fchip-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nf-fsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;}
 .nf-filter-sum{flex-basis:100%;font-size:.8rem;color:var(--mint2);}
 .nf-chap{font-size:.82rem;color:var(--raw2);line-height:1.45;overflow-wrap:anywhere;}
 .nf-chap:empty{display:none;}
@@ -467,25 +467,32 @@ body.editor .suggest-tab{display:inline-block;}
 .nfdel-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
 .nfdone-q{font-size:.88rem;color:var(--text);line-height:1.6;margin:10px 0 8px;}
 .nfdel-btns .btn{width:100%;justify-content:center;margin-left:0;}
-.nf-item-url{font-size:.75rem;color:var(--mint2);word-break:break-all;}
 .nf-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
 .nf-done-btn{background:var(--mint);border:1px solid var(--mint);color:#fff;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:600;cursor:pointer;}
 .nf-done-btn:hover{background:var(--mint2);border-color:var(--mint2);}
 .nf-edit{background:none;border:1px solid var(--bd2);color:var(--mint2);border-radius:8px;padding:5px 10px;font-size:.8rem;cursor:pointer;}
 .nf-edit:hover{border-color:var(--mint);}
+.nf-done-btn,.nf-edit{min-height:36px;min-width:72px;}
+.nf-add-btn{display:block;width:100%;min-height:44px;background:var(--grad);color:var(--on-grad);font-weight:600;font-size:.95rem;}
+.nf-open{display:flex;align-items:center;min-height:36px;color:var(--raw2);text-decoration:none;}
+.nf-open .nf-chap{color:inherit;}
+.nf-open-fb{display:none;font-size:.82rem;color:var(--mint2);}
+.nf-open .nf-chap:empty+.nf-open-fb{display:inline;}
+.nf-empty.nf-err{color:var(--overdue);}
+.nf-item.skel{height:64px;flex-direction:column;justify-content:center;pointer-events:none;}
+.nf-item.skel i{display:block;height:10px;width:70%;border-radius:6px;background:linear-gradient(100deg,var(--s3) 30%,var(--s2) 50%,var(--s3) 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;}
+.nf-item.skel i+i{width:40%;}
+.nf-form-del{width:100%;min-height:40px;margin-top:10px;}
+.notify-view .off-banner{margin:0;}
+.off-banner .btn{min-height:36px;}
 .nf-item.overdue{border-color:var(--overdue);box-shadow:0 0 0 1px var(--overdue);}
 .nf-item.overdue .nf-item-when{color:var(--overdue);font-weight:600;}
-.nf-del{background:none;border:1px solid var(--bd2);color:#b85c5c;border-radius:8px;padding:5px 10px;font-size:.8rem;cursor:pointer;flex-shrink:0;}
-.nf-del:hover{border-color:#e0a0a0;}
 .nf-item.editing{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint);}
 .nf-form-actions{display:flex;gap:8px;}
 .nf-form-actions .btn{flex:1;}
-.nf-edit-hint{font-size:.82rem;font-weight:600;color:var(--mint2);}
+.nf-form-actions .btn-primary{flex:2;}
 
 /* view toggle (list / calendar) */
-.nf-viewtoggle{display:flex;gap:6px;margin-bottom:14px;}
-.nf-vt{flex:1;background:none;border:1px solid var(--bd2);border-radius:9px;padding:8px;font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.86rem;color:var(--dim);cursor:pointer;transition:all .12s;}
-.nf-vt.active{background:var(--mdim);border-color:var(--mint);color:var(--mint2);font-weight:600;}
 
 /* calendar */
 .cal-wrap{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;}
@@ -515,13 +522,14 @@ body.editor .suggest-tab{display:inline-block;}
 .cal-hint{text-align:center;font-size:.74rem;color:var(--mute);margin-top:10px;}
 
 /* 📅 สัปดาห์ / เดือน switch: a pill with a sliding thumb */
-.cal-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--seg-bg);border:1px solid var(--line2);border-radius:999px;padding:3px;margin-bottom:12px;}
-.cal-seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--chip-act);box-shadow:var(--grad-glow);transition:transform .28s cubic-bezier(.3,1.3,.5,1);}
-.cal-seg.month::before{transform:translateX(100%);}
-.cal-seg button{position:relative;background:none;border:none;border-radius:999px;min-height:38px;font-family:'Kanit','Sarabun',sans-serif;font-size:.92rem;color:var(--dim);cursor:pointer;transition:color .2s;}
+.cal-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);box-sizing:border-box;min-height:44px;background:var(--seg-bg);border:1px solid var(--line2);border-radius:999px;padding:3px;}
+.cal-seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:999px;background:var(--chip-act);box-shadow:var(--grad-glow);transition:transform .28s cubic-bezier(.3,1.3,.5,1);}
+.cal-seg.week::before{transform:translateX(100%);}
+.cal-seg.month::before{transform:translateX(200%);}
+.cal-seg button{position:relative;background:none;border:none;border-radius:999px;min-height:36px;padding:0 4px;font-family:'Kanit','Sarabun',sans-serif;font-size:.92rem;color:var(--dim);cursor:pointer;transition:color .2s;}
 .cal-seg button[aria-selected="true"]{color:var(--chip-act-fg);font-weight:500;}
 /* 📅 week view: one markup; phone = agenda, ≥1000px = 7 columns */
-.wk-sub{text-align:center;font-size:.8rem;color:var(--mute);margin:-4px 0 10px;}
+.wk-sub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;text-align:center;font-size:.8rem;color:var(--mute);margin:-4px 0 10px;}
 .wk-sub b{color:var(--overdue);font-weight:600;}
 .wk-strip{position:sticky;top:var(--wk-top,0px);z-index:20;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 -12px 12px;padding:6px 8px 7px;background:var(--glass-panel),var(--page-bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line2);}
 .pl{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;border-radius:12px;cursor:pointer;padding:2px 0;min-height:58px;font:inherit;color:var(--dim);}
@@ -609,8 +617,6 @@ body.editor .suggest-tab{display:inline-block;}
 .wk-msg .moon{display:block;font-size:1.8rem;animation:wkFloat 3.5s ease-in-out infinite;}
 @keyframes wkFloat{50%{transform:translateY(-5px);}}
 .wk-msg .sg-link{min-height:36px;}
-.wk-err{border:1px solid var(--overdue);border-radius:14px;padding:16px;text-align:center;color:var(--text);font-size:.88rem;line-height:1.6;}
-.wk-err b{color:var(--overdue);}
 @media(prefers-reduced-motion:reduce){
   .cal-seg::before,.cal-seg button,.pl-orb,.wk-stamp,.wk-stamp span,.wk-card.leaving{transition:none;}
   .pl.today .pl-orb::after,.wk-body.slide-l,.wk-body.slide-r,.wk-flash::after,.wk-msg .moon{animation:none;}
@@ -628,8 +634,7 @@ body.editor .suggest-tab{display:inline-block;}
   .cal-badge{min-width:20px;height:20px;font-size:.75rem;top:4px;right:4px;}
   .cal-hint{font-size:.82rem;}
   .nf-item-title{font-size:1rem;}
-  .nf-vt{font-size:.95rem;padding:10px;}
-  .cal-seg{max-width:320px;margin:0 auto 14px;}
+  .cal-seg{width:100%;max-width:440px;margin:0 auto;}
   .wk-strip{margin:0 -18px 14px;padding:6px 18px 8px;}
   .wk-card{grid-template-columns:40px minmax(0,1fr) 96px;}
   .wk-cov{width:40px;height:58px;}
@@ -777,6 +782,7 @@ body.editor .suggest-tab{display:inline-block;}
 .title{font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-weight:600;font-size:.88rem;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .tags{display:flex;flex-wrap:wrap;gap:3px;}
 .tag{font-size:.7rem;padding:2px 6px;border-radius:3px;border:1px solid var(--bd2);color:var(--dim);}
+.tag-more{display:none;}
 .src-badge{position:absolute;top:5px;left:5px;font-size:.6rem;padding:2px 5px;border-radius:3px;font-weight:600;letter-spacing:.3px;}
 .src-badge.meb{background:rgba(45,158,122,.85);color:#fff;}
 .src-badge.raw{background:rgba(122,94,160,.85);color:#fff;}
@@ -858,6 +864,8 @@ body.editor .m-edit{display:inline-block;}
 /* SCROLL BUTTON */
 .scroll-btn{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right));z-index:150;width:44px;height:44px;background:var(--mint);color:#fff;border:none;border-radius:50%;font-size:1.25rem;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 3px 14px rgba(45,158,122,0.45);transition:transform .2s;}
 .scroll-btn.visible{display:flex;}
+body.pop-lock .scroll-btn{display:none;}
+#main-content{padding-bottom:calc(64px + env(safe-area-inset-bottom));}   /* the last row scrolls clear of ↑ */
 .scroll-btn:hover{transform:translateY(-2px);}
 
 /* HELP / SHORTCUTS */
@@ -903,6 +911,8 @@ body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays stil
 .btn-primary{background:var(--mint);color:#fff;}
 .btn-ghost{background:none;border:1px solid var(--bd2);color:var(--dim);}
 .btn-danger{background:none;border:1px solid #e0a0a0;color:#b85c5c;margin-left:auto;}
+.btn-dz{background:none;border:1px solid var(--overdue);color:var(--overdue);font-weight:600;}
+.lk-q{margin:4px 0 16px;font-size:.92rem;line-height:1.6;color:var(--text);}
 /* SAVING OVERLAY — shown inside the form card while add/edit/delete runs */
 .f-card.saving{pointer-events:none;overflow:hidden;}
 /* top/height are set from JS to the visible part of the (scrollable) card */
@@ -1042,7 +1052,8 @@ button.bm-cov{cursor:pointer;}
 .m-newch .mn-sub{font-size:.78rem;color:var(--dim);}
 .m-newch .mn-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
 .m-newch.end{border-color:var(--line2,var(--bd2));background:none;}
-.sh-rem{margin-top:2px;font-size:.66rem;color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sh-rem,.sh-ch{margin-top:2px;font-size:12px;color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sh-ch{margin-top:0;color:var(--raw2);}
 .sh-rem.due{color:var(--overdue);font-weight:700;}
 .sh-remonly .sh-nc{font-size:1.9rem;}
 .sh-prog{margin-top:2px;font-size:.66rem;color:var(--raw2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1120,6 +1131,18 @@ button.bm-cov{cursor:pointer;}
   :root[data-theme] .nav-tab[data-tab="all"]:not(.active) .nt-lbl{display:none;}
   :root[data-theme] .tag-strip{padding:0 14px 12px;}
 }
+/* Safari (not installed) on a phone: 5 tabs leave no room for a search box → a 🔍 that opens
+   the search over the whole row, with ยกเลิก (closes it and clears the search) */
+.search-open,.search-cancel{display:none;}
+@media(max-width:430px){
+  .nav-tabs{min-width:0;overflow-x:clip;}
+  body:not(.standalone) .search-box{display:none;}
+  body:not(.standalone) .search-open{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin-left:auto;border-radius:50%;border:1px solid var(--line);background:var(--seg-bg);color:var(--text);font-size:.95rem;cursor:pointer;}
+  body:not(.standalone) .nav-tabs.searching .tabs-seg,body:not(.standalone) .nav-tabs.searching .search-open{display:none;}
+  body:not(.standalone) .nav-tabs.searching{padding-left:10px;padding-right:10px;gap:6px;}
+  body:not(.standalone) .nav-tabs.searching .search-box{display:flex;flex:1 1 auto;margin-left:0;}
+  body:not(.standalone) .nav-tabs.searching .search-cancel{display:flex;align-items:center;flex:none;min-height:36px;padding:0 4px;border:none;background:none;color:var(--mint2);font:inherit;font-size:.9rem;cursor:pointer;}
+}
 
 /* filter chips */
 :root[data-theme] .tag-strip{border-bottom:none;padding:0 16px 12px;gap:7px;}
@@ -1152,6 +1175,14 @@ button.bm-cov{cursor:pointer;}
   :root[data-theme] .edit-btn{width:24px;height:24px;bottom:5px;right:5px;font-size:.72rem;}
   :root[data-theme] .st-pill{font-size:.6rem;padding:0 6px;}
   :root[data-theme] .tag{font-size:.6rem;padding:1px 5px;}
+  .card .tags{flex-wrap:nowrap;overflow:hidden;}   /* one line of tags; all of them are in the popup */
+  .card .tag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .card .tag:first-child{flex-shrink:0;max-width:100%;}
+  .card .st-pill,.card .tag,.card .new-badge{line-height:15px;}   /* Thai marks made each line taller: card ≤ 300px */
+  :root[data-theme] .grid .card-body{gap:3px;padding-bottom:9px;}
+  .card .t3{display:none;}
+  .card .tag-more{display:block;flex-shrink:0;color:var(--mute);}
+  .card .tags:not(.fold) .tag-more[data-n="0"],.card .tags.fold .tag:nth-child(2){display:none;}
 }
 @media(min-width:700px){:root[data-theme] .grid{grid-template-columns:repeat(5,1fr);gap:18px;padding:20px 24px 0;}}
 :root[data-theme] .card{border-radius:16px;overflow:hidden;background:var(--card-bg);border:1px solid var(--line);box-shadow:var(--card-shadow);transition:transform .2s,box-shadow .2s,border-color .2s;}
@@ -1187,7 +1218,6 @@ button.bm-cov{cursor:pointer;}
 /* floating buttons */
 :root[data-theme] .scroll-btn{width:48px;height:48px;font-size:0;background:radial-gradient(circle at 35% 30%,#67e8f9,#6366f1 60%,#3b0764);box-shadow:var(--fab-shadow);}
 :root[data-theme] .scroll-btn::before{content:'🚀';font-size:1.3rem;transform:rotate(-45deg);transition:transform .3s;}
-:root[data-theme] .scroll-btn.down::before{transform:rotate(135deg);}
 :root[data-theme] .help-btn{background:var(--help-bg);border-color:var(--line2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
 
 /* novel popup */
@@ -1332,6 +1362,12 @@ body.selmode .toast{bottom:calc(136px + env(safe-area-inset-bottom));}
   .scope-btn,.clear-btn{position:relative;}   /* (.ov-close and .sh-play are already positioned) */
   .ov-close::after,.sh-play::after{content:'';position:absolute;inset:-10px;}
   .scope-btn::after,.clear-btn::after{content:'';position:absolute;inset:-16px -3px;}   /* taller, not wider: the search text sits right beside them */
+  .mq-st{min-height:40px;padding:8px 14px;display:inline-flex;align-items:center;}
+  .bmk-link{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:999px;}
+  :root[data-theme] .edit-btn{width:32px;height:32px;}
+  .edit-btn::after{content:'';position:absolute;inset:-6px;}   /* 32px to look at, 44px to tap */
+  .af-chip,.af-clear{min-height:36px;}
+  .fs-tm{display:inline-flex;align-items:center;min-height:36px;}
   /* 16px boxes: iPhone no longer zooms in when you tap one, so pinch-zoom could be switched back on */
   input,select,textarea{font-size:16px !important;}
 }
@@ -1402,7 +1438,7 @@ body.scrolling .space-stars,body.scrolling .space-shoot{animation-play-state:pau
     background:var(--hdr-bg,var(--s1));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--line);}
   body.standalone .tabs-seg{display:none !important;}
   body.standalone .search-box,:root[data-theme] body.standalone .search-box{flex:1 1 auto;margin-left:0;}
-  body.standalone #main-content{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+  body.standalone #main-content{padding-bottom:calc(134px + env(safe-area-inset-bottom));}
   body.standalone .toast{bottom:calc(72px + env(safe-area-inset-bottom));}
   body.standalone .scroll-btn{bottom:calc(72px + env(safe-area-inset-bottom));}
   body.standalone .sel-bar{bottom:calc(66px + env(safe-area-inset-bottom));}
@@ -1471,7 +1507,7 @@ body.editor .m-icons .m-edit{display:flex;}
 .card.skel .card-body i{display:block;height:10px;border-radius:6px;background:var(--s3);margin:4px 0;}
 .card.skel .card-body i+i{width:55%;}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.card.skel .cover{animation:none;}}
+@media(prefers-reduced-motion:reduce){.card.skel .cover,.nf-item.skel i{animation:none;}}
 .state-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px 24px;max-width:420px;margin:0 auto;gap:6px;}
 .st-ic{font-size:2.6rem;}
 .st-t{font-family:'Kanit','Sarabun','Thonburi','Noto Sans Thai',sans-serif;font-weight:600;font-size:1.15rem;color:var(--text);}
@@ -1612,11 +1648,13 @@ html.wp-sky .space-sky::after{opacity:1;}
       <button class="nav-tab suggest-tab icon-tab" data-tab="suggest" onclick="switchTab('suggest')" aria-label="แนะนำ"><span class="ic-emoji">💡</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="nt-lbl"> แนะนำ</span></button>
       <button class="nav-tab suggest-tab bm-tab icon-tab" data-tab="bookmarks" onclick="switchTab('bookmarks')" aria-label="บุ๊กมาร์ก"><span class="ic-emoji">🔖</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="nt-lbl"> บุ๊กมาร์ก</span></button>
     </div>
+    <button class="search-open" id="search-open" onclick="searchOpen()" aria-label="ค้นหา" title="ค้นหา">🔍</button>
     <div class="search-box">
       <button class="scope-btn" id="scope-btn" onclick="toggleScope()" title="สลับค้นหา ชื่อเรื่อง / เนื้อเรื่อง" aria-label="สลับค้นหา ชื่อเรื่อง / เนื้อเรื่อง">🔍</button>
       <input type="text" id="search-input" placeholder="ค้นหาชื่อ..." oninput="filterBooksSoon(event)" oncompositionend="filterBooksSoon()">
       <button class="clear-btn dim" id="clear-btn" onclick="clearAll()" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง">✕</button>
     </div>
+    <button class="search-cancel" id="search-cancel" onclick="searchClose()">ยกเลิก</button>
     <button class="filter-btn" id="filter-btn" onclick="openFilterSheet()" aria-label="ตัวกรอง"><svg class="ic-f" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg><span class="fl-t">ตัวกรอง</span><i class="fl-n" id="filter-n"></i></button>
   </div>
 
@@ -1701,7 +1739,7 @@ html.wp-sky .space-sky::after{opacity:1;}
       <div class="f-rwtags" id="f-rwtags"></div>
     </div>
     <div class="f-row"><div class="f-lab"><label for="f-summary">เรื่องย่อ</label><span id="fx-summary"></span></div><textarea id="f-summary" oninput="niMarks()"></textarea></div>
-    <div class="f-row"><label for="f-finished">🏁 อ่านจบเมื่อ</label><input type="date" id="f-finished" class="f-date"><div class="f-note">ใส่ให้อัตโนมัติเมื่อตั้งสถานะ Finished — ใช้ใน 📈 สรุปประจำปี</div></div>
+    <div class="f-row"><label for="f-finished">🏁 อ่านจบเมื่อ</label><input type="date" id="f-finished" class="f-date"><div class="f-note">ใส่ให้อัตโนมัติเมื่อตั้งสถานะ อ่านจบ — ใช้ใน 📈 สรุปประจำปี</div></div>
     <div class="f-row"><label for="f-note">📝 โน้ต / รีวิวส่วนตัว</label><textarea id="f-note" placeholder="ทำไมให้กี่ดาว คู่ที่ชอบ ฉากที่ประทับใจ…"></textarea></div>
     <div class="f-row"><div class="f-lab"><label for="f-image">รูปปก</label><span id="fx-cover"></span></div>
       <div class="f-cover-line">
@@ -1783,9 +1821,11 @@ html.wp-sky .space-sky::after{opacity:1;}
     <div class="f-row"><label>รหัสลับ (SECRET)</label><input type="password" id="s-token" placeholder="รหัสที่ตั้งไว้ในสคริปต์"></div>
     <div class="f-actions">
       <button class="btn btn-primary" onclick="saveSettings()">บันทึก & ปลดล็อก</button>
-      <button class="btn btn-ghost" onclick="clearSettings()">ล็อก / ล้าง</button>
     </div>
     <p class="f-note" id="s-status" style="margin-top:10px;"></p>
+    <div class="s-script">
+      <button class="btn btn-ghost" id="s-lock" onclick="askClearSettings()">🔒 ล็อก / ล้าง</button>
+    </div>
     <div class="s-script">
       <label>สคริปต์ Apps Script ฉบับเต็ม (Code.gs)</label>
       <button class="btn btn-ghost" id="s-copy-gs" onclick="copyCodeGs()">📋 คัดลอก Code.gs (ใส่รหัสลับให้แล้ว)</button>
@@ -1820,7 +1860,7 @@ html.wp-sky .space-sky::after{opacity:1;}
 </div>
 
 <!-- SCROLL BUTTON -->
-<button class="scroll-btn" id="scroll-btn" onclick="scrollJump()" title="เลื่อนหน้า" aria-label="เลื่อนหน้า">↓</button>
+<button class="scroll-btn" id="scroll-btn" onclick="scrollJump()" title="กลับขึ้นด้านบน" aria-label="กลับขึ้นด้านบน">↑</button>
 
 <!-- HELP / SHORTCUTS -->
 <button class="help-btn" id="help-btn" onclick="toggleHelp()" title="คีย์ลัด (?)" aria-label="คีย์ลัด">?</button>
@@ -1902,9 +1942,9 @@ let formTags = new Set();   // tags selected in the add/edit form
 
 /* reading-status options (stored in Sheet column H) */
 const STATUS_META = {
-  reading:  { label: 'Reading',  cls: 'st-reading' },
-  finished: { label: 'Finished', cls: 'st-finished' },
-  dropped:  { label: 'Dropped',  cls: 'st-dropped' },
+  reading:  { label: '📖 กำลังอ่าน', short: 'กำลังอ่าน', cls: 'st-reading' },   // labels only: the Sheet keeps reading / finished / dropped
+  finished: { label: '🏁 อ่านจบ',    short: 'อ่านจบ',    cls: 'st-finished' },
+  dropped:  { label: '💤 เลิกอ่าน',  short: 'เลิกอ่าน',  cls: 'st-dropped' },
   wishlist: { label: '🛒 อยากซื้อ', cls: 'st-wish' },
   bought:   { label: '✅ ซื้อแล้ว', cls: 'st-bought' },
   none:     { label: 'ยังไม่ระบุ', cls: 'st-none' }   // filter only (📈 row): no status in the Sheet
@@ -2249,7 +2289,29 @@ function renderGrid() {
     `<div class="grid">${(pos => filtered.map(b => buildCard(b, pos.get(b))).join(''))(new Map(allBooks.map((b, i) => [b, i])))}</div>` + sgSec;
   updateScrollBtns();
   renderSelBar();
+  fitTags();
 }
+
+// Phones: the 2nd card tag stays only if about 4 letters of it fit; otherwise it folds into "+n".
+function fitTags() {
+  const narrow = matchMedia('(max-width:479px)').matches;
+  document.querySelectorAll('.grid .card .tags').forEach(row => {
+    const more = row.querySelector('.tag-more');
+    if (!more) return;
+    const n = +more.dataset.n, t2 = row.children[1];
+    row.classList.remove('fold');
+    let fold = false;
+    if (narrow && row.clientWidth) {
+      const fs = parseFloat(getComputedStyle(t2).fontSize);
+      fold = t2.clientWidth < Math.min(t2.scrollWidth, fs * 3.6 + 10);   // ~4 Thai letters + "…" + padding
+    }
+    row.classList.toggle('fold', fold);
+    more.textContent = '+' + (n + fold);
+  });
+}
+let fitTagsRaf = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(fitTagsRaf); fitTagsRaf = requestAnimationFrame(fitTags); }, { passive: true });
+if (document.fonts) document.fonts.ready.then(fitTags);
 
 function emptyStateHtml(hasSuggest) {
   if (activeSource === 'wattpad' && !allBooks.some(b => b.source === 'wattpad'))
@@ -2341,10 +2403,11 @@ function reminderGroups() {
 function shelfWhen(ms) {
   const d = new Date(Number(ms)), now = new Date();
   const t = d.toLocaleTimeString(TH_LOCALE, { hour: '2-digit', minute: '2-digit' });
-  if (d.getTime() <= now.getTime()) return { text: '⏰ ถึงเวลาอ่านแล้ว', due: true };
+  if (d.getTime() <= now.getTime()) return { text: '⏰ ถึงเวลาแล้ว', due: true };
   const day = n => { const x = new Date(now); x.setDate(x.getDate() + n); return dkey(x.getTime()); };
   const k = dkey(d.getTime());
-  return { text: '🔔 ' + (k === day(0) ? 'วันนี้ ' + t : k === day(1) ? 'พรุ่งนี้ ' + t : d.toLocaleDateString(TH_LOCALE, { day: 'numeric', month: 'short' }) + ' ' + t), due: false };
+  // a date has no 🔔: "28 เม.ย. 23:58" with it is wider than the 96px shelf slot
+  return { text: k === day(0) ? '🔔 วันนี้ ' + t : k === day(1) ? '🔔 พรุ่งนี้ ' + t : d.toLocaleDateString(TH_LOCALE, { day: 'numeric', month: 'short' }) + ' ' + t, due: false };
 }
 function shelfHtml() {
   const items = allBooks.filter(b => b.status === 'reading').map(b => ({ b: b, rem: null, title: b.title }));
@@ -2379,12 +2442,13 @@ function shelfHtml() {
       const w = shelfWhen(it.rem.remind_at);
       const c = linkTitles[it.rem.url];
       const ch = c && c.status === 'ok' ? linkChap(it.rem.url, chapterTitle(c.title, it.rem.title), it.title) : '';
-      remL = `<div class="sh-rem${w.due ? ' due' : ''}" title="${esc(ch || it.rem.title)}">${esc(w.text)}${ch ? ' · ' + esc(ch) : ''}</div>`;
+      const n = ch ? chNum(ch) : 0;   // line 2: the chapter ▶ opens, short ("ตอน 40")
+      remL = `<div class="sh-rem${w.due ? ' due' : ''}" title="${esc(ch || it.rem.title)}">${esc(w.text)}</div>` + (ch ? `<div class="sh-ch">${esc(n ? 'ตอน ' + n : ch)}</div>` : '');
     }
     const nw = b ? cwNew(b) : 0;
     const newB = nw > 0 ? `<span class="new-badge sh-new">🆕 +${nw}</span>` : '';
     const open = b ? `openModal(${idx})` : `shelfOpenReminders()`;
-    return `<div class="sh-card${b ? '' : ' sh-remonly'}" role="button" tabindex="0" aria-label="${esc(it.title)}" onclick="${open}"><div class="sh-cover"><span class="sh-nc">${b ? '📖' : '🔔'}</span>${img}${newB}${play}</div><div class="sh-title">${esc(it.title)}</div>${prog}${remL}</div>`;
+    return `<div class="sh-card${b ? '' : ' sh-remonly'}" role="button" tabindex="0" aria-label="${esc(it.title)}" onclick="${open}"><div class="sh-cover"><span class="sh-nc">${b ? '📖' : '🔔'}</span>${img}${newB}${play}</div><div class="sh-title">${esc(it.title)}</div>${remL || prog}</div>`;
   }).join('');
   return `<section class="shelf"><div class="shelf-h"><span class="shelf-t"><span class="shelf-ic">▶️</span> <span class="shelf-tx">อ่านต่อ</span></span><span class="shelf-n">${items.length} เรื่อง</span></div><div class="shelf-row">${cards}</div></section>`;
 }
@@ -2451,11 +2515,12 @@ function buildCard(b, idx) {
     ? `<img src="${esc(fixCoverUrl(b.cover))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
     : '';
   const ncStyle = b.cover ? 'display:none' : '';
-  const tagHtml = b.tags.slice(0,3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const tagHtml = b.tags.slice(0,3).map((t, i) => `<span class="tag${i > 1 ? ' t3' : ''}">${esc(t)}</span>`).join('') +
+    (b.tags.length > 1 ? `<span class="tag tag-more" data-n="${b.tags.length - 2}">+${b.tags.length - 2}</span>` : '');   // phones: 2 tags + "+n" on one line (fitTags)
   const starHtml = b.star > 0 ? `<span class="star-badge">${b.star}★</span>` : '';
   const stMeta = b.status && STATUS_META[b.status];
   const nw = cwNew(b);
-  const stHtml = (stMeta ? `<span class="st-pill ${stMeta.cls}">${stMeta.label}</span>` : '') +
+  const stHtml = (stMeta ? `<span class="st-pill ${stMeta.cls}">${stMeta.short || stMeta.label}</span>` : '') +
     (nw > 0 ? `<span class="new-badge">🆕 +${nw} ตอน</span>` : '');
   const picked = selMode && selRows.has(b.row);
   return `<div class="card${picked ? ' picked' : ''}" role="button" tabindex="0" aria-label="${esc(b.title)}"${selMode ? ` data-i="${idx}"` : ''} onclick="${selMode ? `selToggle(${idx})` : `openModal(${idx})`}">
@@ -2497,14 +2562,13 @@ function switchTab(tab) {
   const bm = tab === 'bookmarks';
   const hideFilters = notify || stats || suggest || bm;
   document.getElementById('filter-strip').style.display = hideFilters ? 'none' : '';
-  document.querySelector('.search-box').style.display = (notify || stats || bm) ? 'none' : '';   // 💡 searches every suggested novel; 🔖 has its own search
+  document.querySelector('.search-box').style.display = document.getElementById('search-open').style.display = (notify || stats || bm) ? 'none' : '';
+  if (notify || stats || bm) document.querySelector('.nav-tabs').classList.remove('searching');   // 💡 searches every suggested novel; 🔖 has its own search
   if (hideFilters) document.getElementById('active-filters').style.display = 'none';
   view = tab === 'notify' || tab === 'stats' || tab === 'suggest' || tab === 'bookmarks' ? tab : 'all';
   applyScopeUI();
   wpSky();
-  if (!notify) nfDraft = null;   // leaving the tab drops a reminder pre-filled from a novel
   if (notify) {
-    nfEditId = null;
     renderNotify();
     loadReminders().then(() => { if (view === 'notify') renderNotify(true); });
     return;
@@ -3741,8 +3805,17 @@ function toggleScope() {
   refreshSearchView();
 }
 
+function searchOpen() {
+  document.querySelector('.nav-tabs').classList.add('searching');
+  document.getElementById('search-input').focus();
+}
+function searchClose() {
+  document.querySelector('.nav-tabs').classList.remove('searching');
+  if (searchQ || document.getElementById('search-input').value) clearSearch();
+}
 function focusSearch(scope) {
   if (view !== 'all' && view !== 'suggest') switchTab('all');
+  document.querySelector('.nav-tabs').classList.add('searching');
   searchScope = scope;
   applyScopeUI();
   document.getElementById('search-input').focus();
@@ -4452,7 +4525,7 @@ async function pasteUrl() {
   niUrlChanged(true);
 }
 
-/* 📋 in the 🔔 forms (p = 'nf' list form, 'day' calendar popup). If no novel is
+/* 📋 in the 🔔 form (p = 'day'). If no novel is
    chosen yet, a link you already have a reminder for picks that novel;
    otherwise a name shared along with the link becomes the new novel's name. */
 async function pasteRemindUrl(p) {
@@ -4472,7 +4545,6 @@ async function pasteRemindUrl(p) {
     if (i >= 0) { sel.value = String(i); inp.value = known[i].title; nfShowPick(p); }
     else if (name) { sel.value = NF_NEW; inp.value = name; nfShowPick(p); }
   }
-  if (p === 'nf' && nfDraft) { nfDraft.url = u.value; if (inp) nfDraft.title = inp.value; }
   nfFormChanged(p);
 }
 
@@ -4645,8 +4717,15 @@ function saveSettings() {
   closeSettings();
   if (isEditor()) refreshFromGas();
 }
+/* ล็อก / ล้าง asks first: the secret has to be fetched again from Apps Script to edit on this device */
+function askClearSettings() {
+  openTools('<p class="lk-q">ล็อกและล้างรหัสลับออกจากเครื่องนี้? ต้องใส่รหัสลับใหม่เพื่อแก้ไขอีกครั้ง</p>' +
+    '<div class="f-actions"><button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button>' +
+    '<button class="btn btn-dz" onclick="closeTools();clearSettings()">ล็อกและล้าง</button></div>', '🔒 ล็อกและล้าง');
+}
 function clearSettings() {
-  try { localStorage.removeItem('gasUrl'); localStorage.removeItem('gasToken'); } catch(e){}
+  try { localStorage.removeItem('gasUrl'); localStorage.removeItem('gasToken'); localStorage.removeItem('remCache'); } catch(e){}
+  reminders = []; remCacheAt = 0;
   applyEditorUI();
   closeSettings();
 }
@@ -5118,7 +5197,6 @@ async function deleteBook() {
 /* ===== NOTIFICATIONS (reminders + web push) ===== */
 const VAPID_PUBLIC = 'BKupyHHuqMQIRDBqNUK4yAUWRzhmkCEB9zRM1BYt6sPdtl3QqpSDtpCj6PwtvONH3umvNoeD7yKP62URnBV1dHU';
 let reminders = [];
-let nfEditId = null;   // id of the reminder currently being edited (null = add mode)
 let reminderError = '';   // last load error, shown in the list area for diagnosis
 let nfView = (function(){ try { return localStorage.getItem('nfView') || 'list'; } catch(e){ return 'list'; } })();
 let calYear = new Date().getFullYear();
@@ -5198,18 +5276,33 @@ async function pushResync() {
   } catch (e) {}
 }
 
+/* 🔔 the list is saved on this device too (like libCache): offline, or when Google
+   doesn't answer, 🔔 and the อ่านต่อ shelf keep the saved reminders (and their chapters) */
+let remCacheAt = 0;   // when the list on screen was saved (> 0 = it came from the saved copy or a load failed)
+let reminderErrScript = false;   // the script itself answered with an error (→ setup checklist), not the network
+function remCacheRead() {
+  try { const c = JSON.parse(localStorage.getItem('remCache') || 'null'); return c && Array.isArray(c.reminders) ? c : null; } catch (e) { return null; }
+}
 async function loadReminders() {
-  if (!isEditor()) { reminders = []; reminderError = ''; updateNotifyBadge(); return; }
+  if (!isEditor()) { reminders = []; reminderError = ''; remCacheAt = 0; updateNotifyBadge(); return; }
+  if (!remindersLoaded && !reminders.length && !remCacheAt) {   // first load: the saved list at once
+    const c = remCacheRead();
+    if (c) { reminders = c.reminders; remCacheAt = c.at || 1; if (view === 'all' && allBooks.length) renderGrid(); }
+  }
   try {
     const d = await gasPost({ action: 'remind_list' });
     const before = JSON.stringify(reminders.map(r => [r.id, r.title, r.url, r.remind_at]));
     reminders = (d.reminders || []).sort((a, b) => Number(a.remind_at) - Number(b.remind_at));
-    reminderError = '';
+    reminderError = ''; reminderErrScript = false; remCacheAt = 0;
+    try { localStorage.setItem('remCache', JSON.stringify({ at: Date.now(), reminders: reminders })); } catch (e) {}
     remindersLoaded = true;
     // the อ่านต่อ shelf includes reminder novels: redraw it when they changed
     if (before !== JSON.stringify(reminders.map(r => [r.id, r.title, r.url, r.remind_at])) && view === 'all' && allBooks.length) renderGrid();
     fetchLinkTitles(reminders.map(r => r.url));   // 📖 chapter titles, in the background
-  } catch(e) { reminderError = e.message || 'error'; }   // keep the list we already had
+  } catch(e) {   // keep the list we already had (or the saved one)
+    reminderError = e.message || 'error'; reminderErrScript = !!e.fromScript;
+    if (!remCacheAt) { const c = remCacheRead(); remCacheAt = (c && c.at) || (remindersLoaded ? Date.now() : 0); }
+  }
   updateNotifyBadge();
 }
 let remindersLoaded = false;
@@ -5224,42 +5317,7 @@ function updateNotifyBadge() {
   if (tb) tb.textContent = overdue ? String(overdue) : '';
 }
 
-async function saveReminder() {
-  const title = document.getElementById('nf-title').value.trim();
-  const url = document.getElementById('nf-url').value.trim();
-  const when = document.getElementById('nf-when').value;
-  if (!title) { alert('กรุณาเลือกเรื่อง หรือเลือก ＋ เพิ่มเรื่องใหม่'); return; }
-  if (!when) { alert('กรุณาเลือกวันและเวลา'); return; }
-  const ms = new Date(when).getTime();
-  if (isNaN(ms)) { alert('วันเวลาไม่ถูกต้อง'); return; }
-  const editingId = nfEditId;
-  if (!nfConfirmDup(title, ms, editingId)) return;
-  setBusy(true, editingId ? 'กำลังบันทึกการแก้ไข' : 'กำลังบันทึก');
-  try {
-    // add the new/updated reminder first (so nothing is lost on failure)
-    await gasWrite({ action: 'remind_add', title: title, url: url, remind_at: ms }, () => reminderSaved(title, url, ms));
-    // then, if editing, remove the old row
-    if (editingId) await gasPost({ action: 'remind_delete', id: editingId });
-    nfEditId = null;
-    nfDraft = null;
-    await loadReminders();
-    renderNotify();
-    toast('ตั้งการแจ้งเตือนแล้ว 🔔');
-  } catch(e) { alert('บันทึกไม่ได้: ' + e.message); }
-  finally { setBusy(false); }
-}
-
-function editReminder(id) {
-  nfEditId = id;
-  renderNotify();
-  const form = document.querySelector('.nf-form');
-  if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function cancelEdit() {
-  nfEditId = null;
-  renderNotify();
-}
+function editReminder(id) { openRemindForm(id); }   // the list's แก้ไข: the same popup, holding that reminder
 
 /* ลบ: if the novel has other reminders too, ask "just this one, or all of
    this novel?" (e.g. you bought the e-book and don't need any of them). */
@@ -5305,7 +5363,6 @@ async function deleteNovelReminders(id) {
         await gasPost({ action: 'remind_delete', id: ids[i] });
       }
     }
-    if (nfEditId && ids.indexOf(String(nfEditId)) >= 0) nfEditId = null;
     if (dayEditId && ids.indexOf(String(dayEditId)) >= 0) dayEditId = null;
     await loadReminders();
     renderNotify();
@@ -5367,14 +5424,14 @@ async function nfDonePick(next) {
   const t = new Date(Number(r.remind_at) + 86400e3);
   t.setMinutes(0, 0, 0);
   const when = t.getTime() > Date.now() ? msToWhenValue(t.getTime()) : defaultWhenValue();
-  nfDraft = { title: r.title, url: '', when: when };
-  nfEditId = null;
   closeDayPopup();
   nfView = 'list';
   if (view !== 'notify') switchTab('notify'); else renderNotify();
+  nfDraft = { title: r.title, url: '', when: when };
+  openRemindForm();
   setTimeout(() => {
-    const u = document.getElementById('nf-url');
-    if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); u.classList.add('nf-flash'); }
+    const u = document.getElementById('day-url');
+    if (u) u.classList.add('nf-flash');
     toast('วางลิงก์ตอนถัดไป (📋 วาง) แล้วกด ＋ เพิ่มการแจ้งเตือน', 4000);
   }, 80);
 }
@@ -5436,9 +5493,9 @@ function nfDupHint(p) {
   const t = document.getElementById(p + '-title');
   if (!el || !t) return;
   let ms = NaN;
-  if (p === 'nf') { const w = document.getElementById('nf-when'); ms = w && w.value ? new Date(w.value).getTime() : NaN; }
-  else if (dayPopupKey) { const a = dayPopupKey.split('-').map(Number); ms = new Date(a[0], a[1] - 1, a[2], 12).getTime(); }
-  const dups = nfDupsOn(t.value, ms, p === 'nf' ? nfEditId : dayEditId);
+  const dd = document.getElementById(p + '-date');
+  if (dd && dd.value) { const a = dd.value.split('-').map(Number); ms = new Date(a[0], a[1] - 1, a[2], 12).getTime(); }
+  const dups = nfDupsOn(t.value, ms, dayEditId);
   el.textContent = dups.length ? '⚠️ เรื่องนี้มีแจ้งเตือนวันนี้อยู่แล้ว (' + nfDupText(dups) + ')' : '';
 }
 
@@ -5506,7 +5563,7 @@ async function fetchLinkTitles(urls, force) {
     fillChapEls(want);
     if (view === 'all' && shelfItems.some(it => it.rem && want.indexOf(it.rem.url) >= 0)) renderGrid();
     if ((view === 'bookmarks') && bmItems.some(x => x.url && want.indexOf(x.url) >= 0)) renderBmList();
-    nfAutoName('nf'); nfAutoName('day');
+    nfAutoName('day');
   }
 }
 function ltStripSite(t) {
@@ -5615,7 +5672,6 @@ function nfAutoName(p) {
   if (chapEl) chapEl.setAttribute('data-novel', inp.value);
   const hint = document.getElementById(p + '-auto');
   if (hint) hint.textContent = '✨ ใส่ชื่อเรื่องจากลิงก์ให้แล้ว' + (i >= 0 ? ' (มีในปฏิทินอยู่แล้ว)' : ' — ถ้าไม่ถูกแก้ได้');
-  if (p === 'nf' && nfDraft) nfDraft.title = inp.value;
   nfDupHint(p);
   fillChapEls();
 }
@@ -5654,25 +5710,6 @@ function fillHourSelect(sel, hhmm) {
   sel.innerHTML = html;
   sel.value = cur || '09:00';
 }
-/* nf-when (hidden, "YYYY-MM-DDTHH:MM") ⇄ the date box + hour dropdown */
-function nfSplitWhen() {
-  const w = document.getElementById('nf-when');
-  const dt = document.getElementById('nf-date');
-  if (!w || !dt) return;
-  const m = String(w.value || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
-  dt.value = m ? m[1] : '';
-  fillHourSelect(document.getElementById('nf-hour'), m ? m[2] : '');
-}
-function nfWhenChanged() {
-  const w = document.getElementById('nf-when');
-  const dt = document.getElementById('nf-date');
-  const hr = document.getElementById('nf-hour');
-  if (!w || !dt || !hr) return;
-  w.value = dt.value ? dt.value + 'T' + hr.value : '';
-  if (nfDraft) nfDraft.when = w.value;
-  nfDupHint('nf');
-}
-
 /* epoch ms -> "YYYY-MM-DDTHH:MM" in local time, for <input type="datetime-local"> */
 function msToWhenValue(ms) {
   const d = new Date(Number(ms));
@@ -5700,7 +5737,6 @@ function dkey(ms) {
 function setNotifyView(v) {
   nfView = v;
   try { localStorage.setItem('nfView', v); } catch(e) {}
-  nfEditId = null;
   renderNotify();
 }
 
@@ -5742,87 +5778,92 @@ function nfVisible() {
 }
 function setNfFilter(t) {
   nfFilter = String(t || '');
-  nfEditId = null;
   renderNotify();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function setNfFilterFrom(el) { setNfFilter(el.getAttribute('data-t')); }
-function nfFilterBarHtml() {
+/* 📚 a compact chip; tapping it opens the novel select laid over it */
+function nfFilterChipHtml() {
   const groups = reminderGroups().sort((a, b) => a.title.localeCompare(b.title, 'th'));
   if (!groups.length) return '';
+  const cur = nfFilter && groups.find(g => nameMatch(g.title, nfFilter));
   const opts = '<option value="">ทุกเรื่อง (' + reminders.length + ')</option>' + groups.map(g =>
-    '<option value="' + esc(g.title) + '"' + (nfFilter && nameMatch(g.title, nfFilter) ? ' selected' : '') + '>' + esc(g.title) + ' (' + g.rems.length + ')</option>').join('');
-  let sum = '';
-  if (nfFilter) {
-    const vis = nfVisible();
-    const next = vis.find(r => Number(r.remind_at) > Date.now());
-    const due = vis.filter(r => Number(r.remind_at) <= Date.now()).length;
-    sum = '<div class="nf-filter-sum">' + vis.length + ' รายการ' + (due ? ' · ⏰ เลยกำหนด ' + due : '') +
-      (next ? ' · ถัดไป ' + esc(shelfWhen(next.remind_at).text.replace(/^🔔 /, '')) : '') +
-      ' <button class="sg-link" onclick="setNfFilter(\'\')">✕ ดูทุกเรื่อง</button></div>';
-  }
-  return '<div class="nf-filter' + (nfFilter ? ' on' : '') + '"><label class="nf-filter-l">📚 เรื่อง</label>' +
-    '<select class="nf-pick" onchange="setNfFilter(this.value)">' + opts + '</select>' + sum + '</div>';
+    '<option value="' + esc(g.title) + '"' + (g === cur ? ' selected' : '') + '>' + esc(g.title) + ' (' + g.rems.length + ')</option>').join('');
+  return '<label class="nf-fchip' + (nfFilter ? ' on' : '') + '"><span class="nf-fchip-t">📚 ' + esc(cur ? cur.title : nfFilter || 'ทุกเรื่อง') + '</span><span aria-hidden="true">▾</span>' +
+    '<select class="nf-fsel" aria-label="กรองตามเรื่อง" onchange="setNfFilter(this.value)">' + opts + '</select></label>';
+}
+function nfFilterSumHtml() {
+  if (!nfFilter) return '';
+  const vis = nfVisible();
+  const next = vis.find(r => Number(r.remind_at) > Date.now());
+  const due = vis.filter(r => Number(r.remind_at) <= Date.now()).length;
+  return '<div class="nf-filter-sum">' + vis.length + ' รายการ' + (due ? ' · ⏰ เลยกำหนด ' + due : '') +
+    (next ? ' · ถัดไป ' + esc(shelfWhen(next.remind_at).text.replace(/^🔔 /, '')) : '') +
+    ' <button class="sg-link" onclick="setNfFilter(\'\')">✕ ดูทุกเรื่อง</button></div>';
 }
 
+/* the saved-list banner (offline / Google didn't answer), the loading skeleton and the empty/error states */
+function remBannerHtml() {
+  if (!reminderError || !remCacheAt) return '';
+  const when = new Date(remCacheAt).toLocaleString(TH_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return '<div class="off-banner" role="status"><span class="ob-ic">📶</span><div>โหลดการแจ้งเตือนล่าสุดไม่ได้ — กำลังแสดงรายการที่บันทึกไว้เมื่อ ' + esc(when) + ' น.</div>' +
+    '<button class="btn btn-primary btn-sm" onclick="remRetry()">ลองใหม่</button></div>';
+}
+function remRetry() { loadReminders().then(() => { if (view === 'notify') renderNotify(); }); }
+function remEmptyHtml() {
+  if (!remindersLoaded && !reminderError) return '<div class="nf-list" aria-label="กำลังโหลด">' + '<div class="nf-item skel"><i></i><i></i></div>'.repeat(3) + '</div>';
+  if (reminderError && !remCacheAt) return reminderErrScript
+    ? '<div class="nf-empty nf-err">โหลดรายการแจ้งเตือนไม่ได้: ' + esc(reminderError) + '<br><br>ตรวจสอบ: 1) รหัสลับใน 🔑 ตรงกับสคริปต์  2) Deploy › Manage deployments › Who has access = Anyone  3) อัปเดต remind_list ในสคริปต์แล้ว</div>'
+    : '<div class="nf-empty nf-err">ไม่มีอินเทอร์เน็ต หรือ Google ไม่ตอบ — ลองใหม่อีกครั้ง<br><br><button class="btn btn-primary" onclick="remRetry()">ลองใหม่</button></div>';
+  return '<div class="nf-empty">ยังไม่มีการแจ้งเตือน — เพิ่มเรื่องที่กำลังอ่านและตั้งเวลาเตือนได้เลย</div>';
+}
+/* the chapter line opens the chapter (the name comes from link_titles; "🔗 เปิดตอนนี้" until it's known) */
+function nfOpenHtml(r) {
+  if (!r.url || String(r.url).indexOf(SG_REMIND_MARK) >= 0) return '';
+  return '<a class="nf-open" href="' + esc(r.url) + '" target="_blank" rel="noopener" onclick="return nfRead(event,\'' + jsq(r.id) + '\')">' +
+    chapHtml(r.url, r.title) + '<span class="nf-open-fb">🔗 เปิดตอนนี้</span></a>';
+}
+function nfRead(e, id) {
+  const r = reminders.find(x => String(x.id) === String(id));
+  if (!r) return true;
+  e.preventDefault();
+  const bk = remBook(r);
+  if (bk) markRead(bk);
+  openLink(r.url);
+  return false;
+}
 function listBodyHtml() {
   const now = Date.now();
-  const editing = nfEditId ? reminders.find(r => String(r.id) === String(nfEditId)) : null;
   const items = nfVisible().map(r => {
     const overdue = Number(r.remind_at) <= now;
     const notified = !!Number(r.sent);
-    const beingEdited = String(r.id) === String(nfEditId);
-    const cls = (overdue ? ' overdue' : '') + (beingEdited ? ' editing' : '');
     const weekly = String(r.url || '').indexOf(SG_REMIND_MARK) >= 0;
     const label = (overdue ? ('⏰ เลยกำหนด' + (notified ? ' · แจ้งแล้ว' : '')) : '🕒 ตั้งเวลาไว้') + (weekly ? ' · 🔁 ทุกศุกร์' : '');
-    const urlHtml = r.url ? '<a class="nf-item-url" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a>' : '';
     const idAttr = jsq(r.id);
-    return '<div class="nf-item' + cls + '">' +
+    return '<div class="nf-item' + (overdue ? ' overdue' : '') + '">' +
         '<div class="nf-item-main">' +
           (weekly ? '<div class="nf-item-title">' + esc(r.title) + '</div>'
             : '<button class="nf-item-title nf-tl" data-t="' + esc(r.title) + '" onclick="setNfFilterFrom(this)" title="ดูทุกการแจ้งเตือนของเรื่องนี้">' + esc(r.title) + '</button>') +
-          chapHtml(r.url, r.title) +
+          nfOpenHtml(r) +
           '<div class="nf-item-when">' + label + ' · ' + fmtWhen(r.remind_at) + '</div>' +
           snoozeHtml(r) +
-          urlHtml +
         '</div>' +
         '<div class="nf-actions">' +
           '<button class="nf-done-btn" onclick="completeReminder(\'' + idAttr + '\')">✓ เสร็จ</button>' +
           '<button class="nf-edit" onclick="editReminder(\'' + idAttr + '\')">แก้ไข</button>' +
-          '<button class="nf-del" onclick="deleteReminder(\'' + idAttr + '\')">ลบ</button>' +
         '</div>' +
       '</div>';
   }).join('');
-  const primaryLabel = editing ? '💾 บันทึกการแก้ไข' : '＋ เพิ่มการแจ้งเตือน';
-  const cancelBtn = editing ? '<button class="btn btn-ghost" onclick="cancelEdit()">ยกเลิก</button>' : '';
-  const editHint = editing ? '<div class="nf-edit-hint">✏️ กำลังแก้ไข</div>' : '';
-  const empty = reminderError
-    ? '<div class="nf-empty" style="color:#b85c5c;">โหลดรายการแจ้งเตือนไม่ได้: ' + esc(reminderError) + '<br><br>ตรวจสอบ: 1) รหัสลับใน 🔑 ตรงกับสคริปต์  2) Deploy › Manage deployments › Who has access = Anyone  3) อัปเดต remind_list ในสคริปต์แล้ว</div>'
-    : '<div class="nf-empty">ยังไม่มีการแจ้งเตือน — เพิ่มเรื่องที่กำลังอ่านและตั้งเวลาเตือนได้เลย</div>';
-  return '<div class="nf-form">' + editHint +
-      nfTitlePickHtml('nf') +
-      '<div class="f-url-line"><input id="nf-url" type="url" placeholder="ลิงก์นิยาย (https://...)">' +
-        '<button type="button" class="btn btn-ghost btn-sm" onclick="pasteRemindUrl(\'nf\')" title="วางลิงก์ที่คัดลอก">📋 วาง</button></div>' +
-      '<div class="nf-chap nf-chap-form" id="nf-chap"></div>' +
-      '<div class="nf-auto" id="nf-auto"></div>' +
-      '<input id="nf-when" type="hidden">' +
-      '<div class="nf-when-line">' +
-        '<input id="nf-date" type="date" onchange="nfWhenChanged()" oninput="nfWhenChanged()">' +
-        '<select id="nf-hour" class="nf-pick nf-hour" onchange="nfWhenChanged()"></select>' +
-      '</div>' +
-      '<div class="nf-dup" id="nf-dup"></div>' +
-      '<div class="nf-form-actions">' +
-        '<button class="btn btn-primary" onclick="saveReminder()">' + primaryLabel + '</button>' + cancelBtn +
-      '</div>' +
-    '</div>' +
-    nfFilterBarHtml() +
-    '<div class="nf-list">' + (items || empty) + '</div>';
+  const chip = nfFilterChipHtml();
+  return '<button class="btn nf-add-btn" onclick="openRemindForm()">＋ ตั้งเตือนตอนใหม่</button>' +
+    (chip ? '<div class="nf-fbar">' + chip + nfFilterSumHtml() + '</div>' : '') +
+    (items ? '<div class="nf-list">' + items + '</div>' : remEmptyHtml());
 }
 
 /* 📅 สัปดาห์ / เดือน. The calendar opens in the week view (all 7 days, every
    reminder visible with ✓ and อ่านต่อ); the last pick is remembered. */
 let calMode = (function(){ try { return localStorage.getItem('calMode') || 'week'; } catch(e){ return 'week'; } })();
-let calSegShown = calMode;   // the switch is drawn as it was, then its thumb slides
+let calSegShown = nfView === 'calendar' ? calMode : 'list';   // the switch is drawn as it was, then its thumb slides
 const WK_WD = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 const WK_WDL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสฯ', 'ศุกร์', 'เสาร์'];
 const WK_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -5830,15 +5871,32 @@ function wkSunday(ms) { const d = new Date(Number(ms)); d.setHours(0, 0, 0, 0); 
 function wkAdd(ms, n) { const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); }
 const wkHm = ms => { const d = new Date(Number(ms)); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 let wkStart = wkSunday(Date.now());
+/* 🖥️ desktop board: a rolling 7 days from today ("วันนี้ – …"), so no column is spent on days
+   already over and the coming days are on screen without ›. Phones keep the Sun–Sat week. */
+const wkRoll = () => matchMedia('(min-width:1000px)').matches;
+function wkFloor(ms) {   // the first day of the page that holds ms
+  if (!wkRoll()) return wkSunday(ms);
+  const t = new Date(Date.now()).setHours(0, 0, 0, 0), d = new Date(Number(ms)).setHours(0, 0, 0, 0);
+  return wkAdd(t, 7 * Math.floor(Math.round((d - t) / 864e5) / 7));
+}
 
 function calendarHtml() {
-  const seg = '<div class="cal-seg' + (calSegShown === 'month' ? ' month' : '') + '" role="tablist" aria-label="มุมมองปฏิทิน">' +
-    '<button role="tab" aria-selected="' + (calMode === 'week') + '" onclick="setCalMode(\'week\')">สัปดาห์</button>' +
-    '<button role="tab" aria-selected="' + (calMode === 'month') + '" onclick="setCalMode(\'month\')">เดือน</button></div>';
-  const body = reminderError && !reminders.length
-    ? '<div class="wk-err"><b>โหลดการแจ้งเตือนไม่ได้</b><br>เช็กเน็ต แล้วลองอีกครั้งนะ<br><br><button class="btn btn-primary" onclick="loadReminders().then(renderNotify)">ลองใหม่</button></div>'
+  const body = !reminders.length && (!remindersLoaded || reminderError) ? remEmptyHtml()   // loading / failed: never a falsely empty week
     : calMode === 'week' ? weekHtml() : monthHtml();
-  return '<div class="cal-wrap">' + seg + body + '</div>';
+  return '<div class="cal-wrap">' + body + '</div>';
+}
+/* 📋 รายการ · 📅 สัปดาห์ · 🗓️ เดือน: one switch for the 🔔 tab (each part remembered as before) */
+function nfSegKey() { return nfView === 'calendar' ? calMode : 'list'; }
+function nfSegHtml() {
+  const cur = nfSegKey();
+  return '<div class="cal-seg ' + calSegShown + '" role="tablist" aria-label="มุมมองการแจ้งเตือน">' +
+    [['list', '📋 รายการ'], ['week', '📅 สัปดาห์'], ['month', '🗓️ เดือน']].map(m =>
+      '<button role="tab" aria-selected="' + (cur === m[0]) + '" onclick="nfSeg(\'' + m[0] + '\')">' + m[1] + '</button>').join('') + '</div>';
+}
+function nfSeg(m) {
+  if (m === 'list') { setNotifyView('list'); return; }
+  if (nfView !== 'calendar') { nfView = 'calendar'; try { localStorage.setItem('nfView', 'calendar'); } catch (e) {} }
+  if (m !== calMode) setCalMode(m); else renderNotify();
 }
 function setCalMode(m) {
   if (m === calMode) return;
@@ -5847,11 +5905,8 @@ function setCalMode(m) {
   // keep your place: week → its month; month → the week of its 1st (or this week)
   const n = new Date();
   if (m === 'month') { const d = new Date(Math.max(wkStart, n.getTime())); calYear = d.getFullYear(); calMonth = d.getMonth(); }
-  else wkStart = calYear === n.getFullYear() && calMonth === n.getMonth() ? wkSunday(n) : Math.max(wkSunday(new Date(calYear, calMonth, 1)), wkSunday(n));
+  else wkStart = calYear === n.getFullYear() && calMonth === n.getMonth() ? wkFloor(n) : Math.max(wkFloor(new Date(calYear, calMonth, 1)), wkFloor(n));
   renderNotify();
-  const seg = document.querySelector('.cal-seg');
-  calSegShown = m;
-  if (seg) requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.toggle('month', m === 'month')));
 }
 /* "22 – 28 พ.ย. 2026", "29 พ.ย. – 5 ธ.ค. 2026", "27 ธ.ค. 2026 – 2 ม.ค. 2027" */
 function wkTitle(s) {
@@ -5880,17 +5935,17 @@ function wkCardHtml(r, now, back) {
     '<div class="wk-acts">' + read + '<button class="wk-done" data-wk="done" aria-label="อ่านแล้ว: ' + esc(r.title) + '">✓<span class="lbl"> เสร็จ</span></button></div></article>';
 }
 function weekHtml() {
-  const now = Date.now(), thisSun = wkSunday(now);
-  if (wkStart < thisSun) wkStart = thisSun;   // e.g. the app was left open into a new week
+  const now = Date.now(), thisSun = wkFloor(now), roll = wkRoll();
+  wkStart = Math.max(wkFloor(wkStart), thisSun);   // e.g. the app was left open into a new week, or the window was resized
   const s = wkStart, e = wkAdd(s, 7), thisWeek = s === thisSun, tKey = dkey(now), today0 = new Date(now).setHours(0, 0, 0, 0);
   const vis = nfVisible(), byDay = {};
   const inWeek = vis.filter(r => Number(r.remind_at) >= s && Number(r.remind_at) < e);
   const back = thisWeek ? vis.filter(r => Number(r.remind_at) < s) : [];   // overdue from before this week
   inWeek.forEach(r => { const k = dkey(r.remind_at); (byDay[k] = byDay[k] || []).push(r); });
-  const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const ms = wkAdd(s, i), key = dkey(ms); return { i, ms, key, today: key === tKey, past: ms < today0, items: byDay[key] || [] }; });
+  const days = [0, 1, 2, 3, 4, 5, 6].map(n => { const ms = wkAdd(s, n), key = dkey(ms); return { i: new Date(ms).getDay(), ms, key, today: key === tKey, past: ms < today0, items: byDay[key] || [] }; });
   const due = inWeek.filter(r => Number(r.remind_at) <= now).length + back.length;
   const n = Math.round((s - thisSun) / 6048e5);
-  const sub = (thisWeek ? 'สัปดาห์นี้' : n === 1 ? 'สัปดาห์หน้า' : 'อีก ' + n + ' สัปดาห์') + ' · ' + (inWeek.length ? inWeek.length + ' รายการ' : 'ยังว่าง') + (due ? ' · <b>⏰ เลยกำหนด ' + due + '</b>' : '');
+  const sub = (thisWeek ? (roll ? '7 วันข้างหน้า' : 'สัปดาห์นี้') : n === 1 ? 'สัปดาห์หน้า' : 'อีก ' + n + ' สัปดาห์') + ' · ' + (inWeek.length ? inWeek.length + ' รายการ' : 'ยังว่าง') + (due ? ' · <b>⏰ เลยกำหนด ' + due + '</b>' : '');
 
   const strip = '<div class="wk-strip" role="group" aria-label="ภาพรวมสัปดาห์">' + days.map(d => {
     const od = d.items.some(r => Number(r.remind_at) <= now);
@@ -5914,19 +5969,21 @@ function weekHtml() {
       '<button class="wk-dh" data-wk="day" data-k="' + d.key + '" aria-label="' + label + ' · ' + (d.items.length ? d.items.length + ' รายการ · แก้ไข เลื่อน หรือเพิ่ม' : 'ว่าง · แตะเพื่อตั้งเตือน') + '">' +
       '<span class="wk-orb' + (od ? ' od' : '') + '">' + dt.getDate() + '</span><span class="wk-dn">' + WK_WDL[d.i] + '<small class="wk-mon">' + WK_MON[dt.getMonth()] + '</small></span>' +
       '<span class="wk-wd">' + WK_WD[d.i] + '</span><span class="wk-num">' + dt.getDate() + '</span>' + (d.today ? '<span class="wk-pill">วันนี้</span>' : '');
-    if (!d.items.length) return head + '<span class="wk-plus" aria-hidden="true">＋</span><span class="wk-empty-l"><b>＋</b>ว่าง · ตั้งเตือน</span></button></section>';
+    if (!d.items.length) return d.past   // a day that's over: nothing to add there
+      ? head.replace('<button class="wk-dh"', '<button class="wk-dh" disabled').replace('ว่าง · แตะเพื่อตั้งเตือน', 'ผ่านไปแล้ว') + '</button></section>'
+      : head + '<span class="wk-plus" aria-hidden="true">＋</span><span class="wk-empty-l"><b>＋</b>ว่าง · ตั้งเตือน</span></button></section>';
     let cards = '', placed = !d.today;   // ☄️ the now-line sits between "already due" and "later today"
     const line = '<div class="wk-now" role="note" data-day="' + d.key + '">ตอนนี้ ' + wkHm(now) + ' น.</div>';
     d.items.forEach(r => { if (!placed && Number(r.remind_at) > now) { cards += line; placed = true; } cards += wkCardHtml(r, now); });
     return head + '<span class="wk-cnt">' + d.items.length + ' รายการ</span>' + (od ? '<span class="wk-od">⏰ เลย ' + od + '</span>' : '') +
       '<span class="wk-go">แก้ไข/เพิ่ม ›</span></button><div class="wk-cards">' + cards + (placed ? '' : line) + '</div>' +
-      '<button class="wk-add" data-wk="add" data-k="' + d.key + '">＋ เพิ่ม</button></section>';
+      (d.past ? '' : '<button class="wk-add" data-wk="add" data-k="' + d.key + '">＋ เพิ่ม</button>') + '</section>';
   }).join('');
   return '<div class="cal-header">' +
       '<button class="cal-nav" onclick="wkShift(-1)" aria-label="สัปดาห์ก่อน"' + (thisWeek ? ' disabled title="ไม่มีการแจ้งเตือนย้อนหลัง"' : '') + '>‹</button>' +
-      '<div class="cal-mid"><span class="cal-title">' + wkTitle(s) + '</span><button class="cal-today" onclick="wkToday()" title="กลับไปสัปดาห์นี้">วันนี้</button></div>' +
+      '<div class="cal-mid"><span class="cal-title">' + (roll && thisWeek ? 'วันนี้ – ' + wkTitle(s).split(' – ')[1] : wkTitle(s)) + '</span><button class="cal-today" onclick="wkToday()" title="กลับไปสัปดาห์นี้">วันนี้</button></div>' +
       '<button class="cal-nav" onclick="wkShift(1)" aria-label="สัปดาห์หน้า">›</button></div>' +
-    '<div class="wk-sub">' + sub + '</div>' + strip +
+    '<div class="wk-sub"><span>' + sub + '</span>' + nfFilterChipHtml() + '</div>' + strip +
     '<div class="wk-body" id="wk-body">' + backHtml + msg +
       '<div class="wk-list" style="--wk-cols:' + days.map(d => d.past && !d.items.length ? 'minmax(0,.6fr)' : 'minmax(0,1fr)').join(' ') + '">' + list + '</div></div>' +
     '<div class="cal-hint">แตะหัววันเพื่อแก้ไข เลื่อน หรือเพิ่มการแจ้งเตือน</div>';
@@ -5939,11 +5996,11 @@ function wkGo(s) {
   if (b && s !== was) b.classList.add(s > was ? 'slide-l' : 'slide-r');
 }
 function wkShift(n) {
-  const min = wkSunday(Date.now());
+  const min = wkFloor(Date.now());
   if (n < 0 && wkStart <= min) return;
   wkGo(Math.max(wkAdd(wkStart, 7 * n), min));
 }
-function wkToday() { wkGo(wkSunday(Date.now())); wkJumpDay(dkey(Date.now())); }
+function wkToday() { wkGo(wkFloor(Date.now())); wkJumpDay(dkey(Date.now())); }
 /* a planet in the strip (or วันนี้): scroll to that day and make it blink */
 function wkJumpDay(key) {
   const el = document.getElementById('wk-' + key);
@@ -5976,7 +6033,7 @@ document.getElementById('main-content').addEventListener('click', e => {
   if (a === 'day') openDayPopup(k);
   else if (a === 'add') { openDayPopup(k); openDayForm(); }
   else if (a === 'jump') wkJumpDay(k);
-  else if (a === 'next') wkGo(wkSunday(Number(k)));
+  else if (a === 'next') wkGo(wkFloor(Number(k)));
   else if (a === 'done') completeReminder(id);
   else if (!r) return;
   else if (a === 'link') {   // no chapter link yet → the day's edit form, ready for the link
@@ -6023,54 +6080,25 @@ function monthHtml() {
         '<div class="cal-mid"><span class="cal-title">' + monthLabel + '</span>' +
           '<button class="cal-today" onclick="calToday()" title="กลับไปวันนี้">วันนี้</button></div>' +
         '<button class="cal-nav" onclick="calShift(1)" aria-label="เดือนหน้า">›</button>' +
-      '</div>' +
+      '</div>' + (nfFilterChipHtml() ? '<div class="wk-sub">' + nfFilterChipHtml() + '</div>' : '') +
       '<div class="cal-grid cal-wd">' + WK_WD.map(w => '<div class="cal-wdc">' + w + '</div>').join('') + '</div>' +
       '<div class="cal-grid cal-days">' + cells + '</div>' +
       '<div class="cal-hint">แตะวันที่เพื่อดู/เพิ่มการแจ้งเตือน</div>';
 }
 
-function renderNotify(keep) {   // keep: a background reload — what's typed in the list's form stays
-  const typed = keep && ['title', 'url', 'when'].map(k => { const e = document.getElementById('nf-' + k); return e && e.value; });
-  const focusId = keep && document.activeElement && document.activeElement.id;
+function renderNotify() {
   // the filtered novel has no reminders left → back to ทุกเรื่อง
-  if (nfFilter && !reminderGroups().some(g => nameMatch(g.title, nfFilter))) nfFilter = '';
-  const toggle = '<div class="nf-viewtoggle">' +
-    '<button class="nf-vt' + (nfView === 'list' ? ' active' : '') + '" onclick="setNotifyView(\'list\')">📋 รายการ</button>' +
-    '<button class="nf-vt' + (nfView === 'calendar' ? ' active' : '') + '" onclick="setNotifyView(\'calendar\')">📅 ปฏิทิน</button>' +
-  '</div>';
+  if (nfFilter && remindersLoaded && !reminderGroups().some(g => nameMatch(g.title, nfFilter))) nfFilter = '';
   const cal = nfView === 'calendar';
   if (cal) wkTop();   // read the top bar before writing
-  const body = cal ? nfFilterBarHtml() + calendarHtml() : listBodyHtml();
+  const body = cal ? calendarHtml() : listBodyHtml();
   document.getElementById('main-content').innerHTML =
-    '<div class="notify-view' + (cal && calMode === 'week' ? ' wide' : '') + '"><div class="nf-status" id="nf-status">…</div>' + toggle + body + '</div>';
+    '<div class="notify-view' + (cal && calMode === 'week' ? ' wide' : '') + '"><div class="nf-status" id="nf-status">…</div>' + nfSegHtml() + remBannerHtml() + body + '</div>';
   document.getElementById('header-count').textContent = nfFilter
     ? '🔔 ' + nfFilter + ' · ' + nfVisible().length + ' รายการ'
-    : 'การแจ้งเตือน ' + reminders.length + ' รายการ';
-  if (nfView === 'list') {
-    const editing = nfEditId ? reminders.find(r => String(r.id) === String(nfEditId)) : null;
-    const t = document.getElementById('nf-title');
-    const u = document.getElementById('nf-url');
-    const w = document.getElementById('nf-when');
-    if (typed && typed[0] != null && t) { t.value = typed[0]; u.value = typed[1]; w.value = typed[2]; }
-    else if (editing) {
-      if (t) t.value = editing.title || '';
-      if (u) u.value = editing.url || '';
-      if (w) w.value = msToWhenValue(editing.remind_at);
-    } else {
-      if (w) w.value = (nfDraft && nfDraft.when) || defaultWhenValue();
-      if (nfDraft) { if (t) t.value = nfDraft.title; if (u) u.value = nfDraft.url; }
-      else if (nfFilter && t && !t.value) {   // filtered to a novel → the form starts with it
-        const k = nfKnownTitles().find(o => nameMatch(o.title, nfFilter));
-        if (k) t.value = k.title;
-      }
-    }
-    nfSyncPick('nf');
-    nfSplitWhen();
-    nfAutoReset('nf');
-    nfFormChanged('nf');
-    const f = focusId && document.getElementById(focusId);
-    if (f) f.focus({ preventScroll: true });
-  }
+    : !remindersLoaded && !reminders.length ? 'การแจ้งเตือน …' : 'การแจ้งเตือน ' + reminders.length + ' รายการ';
+  const cur = nfSegKey(), seg = document.querySelector('.cal-seg');
+  if (seg && calSegShown !== cur) requestAnimationFrame(() => requestAnimationFrame(() => { seg.className = 'cal-seg ' + cur; calSegShown = cur; }));
   fillChapEls();
   renderNotifyStatus();
 }
@@ -6131,26 +6159,25 @@ function nfPickTitle(p) {
     if (url && o && o.url && (!url.value || (prevPicked && url.value === prevPicked.url))) url.value = o.url;
     nfShowPick(p);
   }
-  if (p === 'nf' && nfDraft) { nfDraft.title = inp.value; if (url) nfDraft.url = url.value; }
   inp.dataset.auto = '';
   const h = document.getElementById(p + '-auto'); if (h) h.textContent = '';
   nfFormChanged(p);
 }
 
-/* 🔔 from the novel popup: open the reminder form pre-filled with that novel.
-   The draft survives the tab re-rendering (e.g. when the list finishes loading). */
+/* 🔔 from the novel popup: open the reminder form pre-filled with that novel. */
 let nfDraft = null;
 function remindFromNovel() {   // from the novel popup
   const b = isEditor() && mLive();
   if (!b) return;
-  nfDraft = { title: b.title, url: b.url || '', when: '' };
   closeModalBtn();
   nfView = 'list';
   switchTab('notify');
+  nfDraft = { title: b.title, url: b.url || '', when: '' };
+  openRemindForm();
   setTimeout(() => {
-    const w = document.getElementById('nf-date');
-    const h = document.getElementById('nf-hour');
-    if (w) { w.scrollIntoView({ behavior: 'smooth', block: 'center' }); w.classList.add('nf-flash'); }
+    const w = document.getElementById('day-date');
+    const h = document.getElementById('day-hour');
+    if (w) w.classList.add('nf-flash');
     if (h) h.classList.add('nf-flash');
     toast('เลือกวันเวลา แล้วกด ＋ เพิ่มการแจ้งเตือน');
   }, 80);
@@ -6167,11 +6194,6 @@ document.addEventListener('input', e => {
     }
     nfFormChanged(fp);
   }
-  if (!nfDraft) return;
-  const id = e.target && e.target.id;
-  if (id === 'nf-title') nfDraft.title = e.target.value;
-  else if (id === 'nf-url') nfDraft.url = e.target.value;
-  else if (id === 'nf-when') nfDraft.when = e.target.value;
 });
 
 /* ===== CALENDAR DAY POPUP ===== */
@@ -6181,8 +6203,8 @@ function openDayPopup(key) {
   dayFormOpen = false;
   popOpen('day-bg', closeDayPopup);
   renderDayPopup();
-  // nothing on that day yet → straight to the add form
-  if (!reminders.some(r => dkey(r.remind_at) === key)) openDayForm();
+  // nothing on that day yet → straight to the add form (not for a day that's over)
+  if (!reminders.some(r => dkey(r.remind_at) === key) && key >= dkey(Date.now())) openDayForm();
 }
 
 function closeDayPopup() {
@@ -6205,20 +6227,17 @@ function renderDayPopup() {
   const itemsHtml = dayItems.length ? dayItems.map(r => {
     const overdue = Number(r.remind_at) <= now;
     const timeStr = new Date(Number(r.remind_at)).toLocaleTimeString(TH_LOCALE, { hour: '2-digit', minute: '2-digit' });
-    const urlHtml = r.url ? '<a class="nf-item-url" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.url) + '</a>' : '';
     const idAttr = jsq(r.id);
     return '<div class="nf-item' + (overdue ? ' overdue' : '') + (String(r.id) === String(dayEditId) ? ' editing' : '') + '">' +
         '<div class="nf-item-main">' +
           '<div class="nf-item-title">' + esc(r.title) + '</div>' +
-          chapHtml(r.url, r.title) +
+          nfOpenHtml(r) +
           '<div class="nf-item-when">' + (overdue ? '⏰ ' : '🕒 ') + timeStr + ' น.</div>' +
           snoozeHtml(r) +
-          urlHtml +
         '</div>' +
         '<div class="nf-actions">' +
-          '<button class="nf-done-btn" onclick="completeReminder(\'' + idAttr + '\')">✓</button>' +
+          '<button class="nf-done-btn" onclick="completeReminder(\'' + idAttr + '\')">✓ เสร็จ</button>' +
           '<button class="nf-edit" onclick="editFromDay(\'' + idAttr + '\')">แก้ไข</button>' +
-          '<button class="nf-del" onclick="deleteReminder(\'' + idAttr + '\')">ลบ</button>' +
         '</div>' +
       '</div>';
   }).join('') : '<div class="nf-empty" style="padding:16px;">ยังไม่มีการแจ้งเตือนในวันนี้</div>';
@@ -6227,68 +6246,93 @@ function renderDayPopup() {
   document.getElementById('day-card').innerHTML =
     popHead(dateLabel, 'closeDayPopup') +
     '<div class="nf-list" style="margin-bottom:14px;">' + itemsHtml + '</div>' +
-    '<button class="btn btn-primary day-add-btn" onclick="openDayForm()">＋ เพิ่มแจ้งเตือนตอนใหม่</button>';
+    (key < dkey(now) ? '' : '<button class="btn btn-primary day-add-btn" onclick="openDayForm()">＋ เพิ่มแจ้งเตือนตอนใหม่</button>');
   fillChapEls();   // 📖 chapter names already known
 }
 
-/* the add / edit form of the open day, in its own popup (drawn when it opens, so a
-   list refresh behind it never wipes what you're typing) */
+/* 🔔 the add / edit form, in its own popup (drawn when it opens, so a list refresh behind it
+   never wipes what you're typing). Opened from a day (that day), from 🔔 ＋ (today, the next
+   free hour), or pre-filled by nfDraft (🔔 in a novel, ✓ เสร็จ → next chapter, 🔖 → 🔔). */
+function nextFreeHour() {
+  const d = new Date(); d.setMinutes(0, 0, 0);
+  for (let i = 0; i < 24; i++) {
+    d.setHours(d.getHours() + 1);
+    if (!reminders.some(r => Math.floor(Number(r.remind_at) / 36e5) === Math.floor(d.getTime() / 36e5))) break;
+  }
+  return d.getTime();
+}
 function renderDayForm() {
-  const key = dayPopupKey;
-  if (!key) return;
-  const parts = key.split('-').map(Number);
-  const y = parts[0], mo = parts[1], d = parts[2];
-  const dateShort = new Date(y, mo - 1, d).toLocaleDateString(TH_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
   const editing = dayEditId ? reminders.find(r => String(r.id) === String(dayEditId)) : null;
-  const addLabel = editing ? '💾 บันทึกการแก้ไข' : '＋ เพิ่มในวันนี้';
+  const draft = !editing && nfDraft;
+  let when = editing ? Number(editing.remind_at) : draft && draft.when ? new Date(draft.when).getTime() : NaN;
+  if (isNaN(when)) {
+    if (dayPopupKey) { const a = dayPopupKey.split('-').map(Number); when = new Date(a[0], a[1] - 1, a[2], 9, 0).getTime(); }
+    else when = nextFreeHour();
+  }
+  let title = editing ? editing.title || '' : draft ? draft.title || '' : '';
+  if (!editing && !draft && nfFilter) { const k = nfKnownTitles().find(o => nameMatch(o.title, nfFilter)); if (k) title = k.title; }   // filtered to a novel → the form starts with it
   document.getElementById('dayf-card').innerHTML =
-    popHead((editing ? '✏️ แก้ไขแจ้งเตือน' : '➕ เพิ่มแจ้งเตือน') + ' · ' + esc(dateShort), 'closeDayForm') +
+    popHead(editing ? '✏️ แก้ไขแจ้งเตือน' : '➕ เพิ่มแจ้งเตือน', 'closeDayForm') +
     '<div class="nf-form day-form">' +
       nfTitlePickHtml('day') +
-      '<div class="f-url-line"><input id="day-url" type="url" placeholder="ลิงก์นิยาย (https://...)">' +
+      '<div class="f-url-line"><input id="day-url" type="url" placeholder="ลิงก์นิยาย (https://...)" aria-label="ลิงก์ตอน">' +
         '<button type="button" class="btn btn-ghost btn-sm" onclick="pasteRemindUrl(\'day\')" title="วางลิงก์ที่คัดลอก">📋 วาง</button></div>' +
       '<div class="nf-chap nf-chap-form" id="day-chap"></div>' +
       '<div class="nf-auto" id="day-auto"></div>' +
       '<input id="day-time" type="hidden">' +
-      '<select id="day-hour" class="nf-pick nf-hour" onchange="document.getElementById(\'day-time\').value=this.value"></select>' +
+      '<div class="nf-when-line">' +
+        '<input id="day-date" type="date" aria-label="วันที่" onchange="nfDupHint(\'day\')">' +
+        '<select id="day-hour" class="nf-pick nf-hour" aria-label="เวลา" onchange="document.getElementById(\'day-time\').value=this.value"></select>' +
+      '</div>' +
       '<div class="nf-dup" id="day-dup"></div>' +
       '<div class="nf-form-actions">' +
-        '<button class="btn btn-primary" onclick="saveFromDay()">' + addLabel + '</button>' +
+        '<button class="btn btn-primary" onclick="saveFromDay()">' + (editing ? '💾 บันทึกการแก้ไข' : '＋ เพิ่มการแจ้งเตือน') + '</button>' +
         '<button class="btn btn-ghost" onclick="closeDayForm()">ยกเลิก</button>' +
       '</div>' +
+      (editing ? '<button class="btn btn-dz nf-form-del" onclick="dayFormDelete()">🗑 ลบการแจ้งเตือนนี้</button>' : '') +
     '</div>';
 
-  const p = n => String(n).padStart(2, '0');
-  const tv = editing ? new Date(Number(editing.remind_at)) : new Date(y, mo - 1, d, 9, 0);
-  document.getElementById('day-title').value = editing ? (editing.title || '') : '';
-  document.getElementById('day-url').value = editing ? (editing.url || '') : '';
-  document.getElementById('day-time').value = p(tv.getHours()) + ':' + p(tv.getMinutes());
-  fillHourSelect(document.getElementById('day-hour'), document.getElementById('day-time').value);
+  const tv = new Date(when);
+  document.getElementById('day-title').value = title;
+  document.getElementById('day-url').value = editing ? (editing.url || '') : draft ? (draft.url || '') : '';
+  document.getElementById('day-date').value = dkey(when);
+  document.getElementById('day-time').value = wkHm(when);
+  fillHourSelect(document.getElementById('day-hour'), wkHm(when));
   nfSyncPick('day');
   nfAutoReset('day');
   nfFormChanged('day');
   fillChapEls();
 }
+function dayFormDelete() {   // ลบ lives in the edit form (the "just this one, or all of the novel?" choice still applies)
+  const id = dayEditId;
+  closeDayForm();
+  if (id != null) deleteReminder(id);
+}
+function openRemindForm(editId) { dayEditId = editId || null; showDayForm(); }
 
 async function saveFromDay() {
   const title = document.getElementById('day-title').value.trim();
   const url = document.getElementById('day-url').value.trim();
   const time = document.getElementById('day-time').value;
+  const date = document.getElementById('day-date').value;
   if (!title) { alert('กรุณาเลือกเรื่อง หรือเลือก ＋ เพิ่มเรื่องใหม่'); return; }
-  if (!time) { alert('กรุณาเลือกเวลา'); return; }
-  const parts = dayPopupKey.split('-').map(Number);
+  if (!date || !time) { alert('กรุณาเลือกวันและเวลา'); return; }
+  const parts = date.split('-').map(Number);
   const tp = time.split(':').map(Number);
   const ms = new Date(parts[0], parts[1] - 1, parts[2], tp[0] || 0, tp[1] || 0).getTime();
+  if (isNaN(ms)) { alert('วันเวลาไม่ถูกต้อง'); return; }
   const editingId = dayEditId;
   if (!nfConfirmDup(title, ms, editingId)) return;
   setBusy(true, editingId ? 'กำลังบันทึกการแก้ไข' : 'กำลังบันทึก');
   try {
+    // add the new/updated reminder first (so nothing is lost on failure), then remove the old row
     await gasWrite({ action: 'remind_add', title: title, url: url, remind_at: ms }, () => reminderSaved(title, url, ms));
     if (editingId) await gasPost({ action: 'remind_delete', id: editingId });
     closeDayForm();
     await loadReminders();
-    renderNotify();
+    if (view === 'notify') renderNotify();
     renderDayPopup();
+    toast('ตั้งการแจ้งเตือนแล้ว 🔔');
   } catch(e) { alert('บันทึกไม่ได้: ' + e.message); }
   finally { setBusy(false); }
 }
@@ -6304,7 +6348,7 @@ function showDayForm() {
 }
 function closeDayForm() {
   const was = dayFormOpen || dayEditId;
-  dayFormOpen = false; dayEditId = null;
+  dayFormOpen = false; dayEditId = null; nfDraft = null;
   popClose('dayf-bg');
   const card = document.getElementById('dayf-card');
   if (card) card.innerHTML = '';   // no hidden copy of the form left behind
@@ -6704,14 +6748,14 @@ function remindNext(title) {
   if (!isEditor()) return;
   const g = reminderGroups().find(g => nameMatch(g.title, title));
   const t = new Date(); t.setDate(t.getDate() + 1); t.setMinutes(0, 0, 0);
-  nfDraft = { title: g ? g.title : title, url: '', when: msToWhenValue(t.getTime()) };
-  nfEditId = null;
   closeBmGroup(); closeBmSheet(); closeModalBtn();
   nfView = 'list';
   switchTab('notify');
+  nfDraft = { title: g ? g.title : title, url: '', when: msToWhenValue(t.getTime()) };
+  openRemindForm();
   setTimeout(() => {
-    const u = document.getElementById('nf-url');
-    if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); u.classList.add('nf-flash'); }
+    const u = document.getElementById('day-url');
+    if (u) u.classList.add('nf-flash');
     toast('วางลิงก์ตอนถัดไป (📋 วาง) · เลือกเวลา · แล้วกด ＋ เพิ่มการแจ้งเตือน', 4500);
   }, 80);
 }
@@ -7131,6 +7175,7 @@ document.addEventListener('keydown', e => {
     const p = popTop();
     if (p) p.close();
     else if (selMode) selExit();
+    else if (document.querySelector('.nav-tabs.searching')) searchClose();
     else if (document.activeElement) document.activeElement.blur();
     return;
   }
@@ -7163,10 +7208,9 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== SCROLL BUTTON ===== */
-let scrollDir = 'down';
 let scrollLock = false;
 
-function scrollJump() { scrollTo_(scrollDir === 'down' ? document.body.scrollHeight : 0); }
+function scrollJump() { scrollTo_(0); }
 function scrollToTop() { scrollTo_(0); }
 function scrollToBottom() { scrollTo_(document.body.scrollHeight); }
 function scrollTo_(top) {
@@ -7178,13 +7222,7 @@ function scrollTo_(top) {
 function releaseScroll() { scrollLock = false; updateScrollBtns(); }
 function updateScrollBtns() {
   const btn = document.getElementById('scroll-btn');
-  const scrollable = document.body.scrollHeight > window.innerHeight + 60;
-  btn.classList.toggle('visible', scrollable);
-  if (!scrollable || scrollLock) return;
-  const mid = (document.body.scrollHeight - window.innerHeight) / 2;
-  scrollDir = window.scrollY < mid ? 'down' : 'up';
-  btn.textContent = scrollDir === 'down' ? '↓' : '↑';
-  btn.classList.toggle('down', scrollDir === 'down');   // space theme turns the 🚀 to match
+  btn.classList.toggle('visible', window.scrollY > window.innerHeight);   // ↑ back to top: only once you're a screen down
 }
 window.addEventListener('scroll', updateScrollBtns, {passive: true});
 /* phones: scrolling down hides the top row (title + buttons) and the chips; any
