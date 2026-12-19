@@ -2,18 +2,23 @@
 
    - Navigations (opening the app): network-first with a 3.5 s timeout, then the
      cached page. Fresh code on every online launch, and still opens offline /
-     on a slow network (no more "A problem repeatedly occurred").
-   - Cover images from this site: shown straight from their own cache (IMG) and
-     refreshed in the background. That cache is kept across deploys.
+     on a slow network (no more "A problem repeatedly occurred"). A slow answer
+     still lands in the cache, so the next launch has the new version.
+   - Cover pictures (this site's and other sites'): shown straight from their own
+     cache (IMG) and refreshed in the background. That cache is kept across
+     deploys and holds at most IMG_MAX pictures (the longest unseen go first).
    - Apps Script replies (they hold your notes) are never cached.
    - Everything else (the Sheet CSV, …): network-first with a cache fallback. */
-const CACHE = 'novel-v55';
+const CACHE = 'novel-v56';
 const IMG = 'novel-img-v1';   // covers: NOT tied to the app version, so a deploy keeps them
-const SHELL = ['./', './index.html', './manifest.json'];
+const IMG_MAX = 400;          // ≈ 10–20 MB: every small cover + the other sites' covers you see
+const SCOPE = self.registration.scope, SM = SCOPE + 'covers-sm/';   // small covers: covers-sm/<original>.webp
+const SHELL = ['./index.html', './manifest.json'];   // './' is served from './index.html'
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))));
+  // no-cache: past the browser's HTTP cache (GitHub Pages lets it keep a file for 10 min)
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'no-cache' }))))));
 });
 
 self.addEventListener('activate', e => {
@@ -31,15 +36,24 @@ self.addEventListener('fetch', e => {
   /* App-shell navigations: network-first with a short timeout, falling back
      to cache. This loads freshly-deployed code on every online launch while
      still opening instantly (from cache) when offline or on a slow network. */
-  if (req.mode === 'navigate') {
+  // only the app's own page ('./', './index.html', './?url=…' from sharing); opening another
+  // file of this site in a tab (an image, Code.gs) must not replace the stored app page
+  if (req.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(req.url).pathname)) {
+    const netP = fetch(req, { cache: 'no-cache' });
+    // a good answer is stored even when it comes after the 3.5 s timeout (the page shown was the cached one)
+    e.waitUntil(netP.then(res => {
+      if (!res.ok) return;
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put('./index.html', copy));
+    }).catch(() => {}));
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
         const net = await Promise.race([
-          fetch(req),
+          netP,
           new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
         ]);
-        if (net && net.ok) { cache.put('./index.html', net.clone()); return net; }
+        if (net && net.ok) return net;
         throw new Error('bad status');
       } catch (_) {
         const cached = (await cache.match('./index.html')) || (await cache.match('./'));
@@ -56,10 +70,21 @@ self.addEventListener('fetch', e => {
   /* Apps Script (your library with notes, reminders, …): straight to the network, never stored. */
   if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
 
-  /* Covers from this site: from the cover cache at once, refreshed in the background. */
-  if (req.destination === 'image' && url.origin === self.location.origin) {
+  /* Pictures (covers from this site, raw.githubusercontent, Drive, ReadAWrite, Wattpad …):
+     from the cover cache at once, refreshed in the background. Another site's picture comes
+     back "opaque" (status 0, unreadable) — it's stored as it is, the <img> can still show it. */
+  if (req.destination === 'image') {
     e.respondWith(caches.open(IMG).then(c => c.match(req).then(hit => {
-      const net = fetch(req).then(res => { if (res && res.ok) c.put(req, res.clone()); return res; });
+      const net = fetch(req).then(res => res.status === 404 && req.url.startsWith(SM)
+        // no small copy of this cover yet (added after the last covers-sm run): the original instead,
+        // so the page needn't ask again (its own fallback covFb is still there when no SW runs)
+        ? fetch(SCOPE + req.url.slice(SM.length).replace(/\.webp$/, '')) : res).then(res => {
+        if (res && (res.ok || res.type === 'opaque')) {
+          const copy = res.clone();
+          e.waitUntil(c.put(req, copy).then(() => imgTrim(c)).catch(() => {}));
+        }
+        return res;
+      });
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     })));
@@ -77,6 +102,21 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(req).then(r => r || Response.error()))
   );
 });
+
+/* Keep IMG at IMG_MAX pictures. A picture is stored again each time it's shown (above), which
+   moves it to the end of the list, so the ones first in line are the longest unseen. */
+let trimming = null, trimAgain = false;
+function imgTrim(c) {
+  if (trimming) { trimAgain = true; return trimming; }   // pictures stored meanwhile: one more round after this one
+  trimming = (async () => {
+    do {
+      trimAgain = false;
+      const keys = await c.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - IMG_MAX)).map(k => c.delete(k)));
+    } while (trimAgain);
+  })().finally(() => { trimming = null; });
+  return trimming;
+}
 
 /* ===== PUSH NOTIFICATIONS (reading reminders) ===== */
 self.addEventListener('push', e => {
