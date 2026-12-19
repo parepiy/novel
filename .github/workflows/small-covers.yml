@@ -1,0 +1,51 @@
+name: small-covers
+
+# OPTIONAL — off until you turn it on.
+# When a new cover picture is pushed (repo root or covers/), make its small copy
+# covers-sm/<cover>.webp with .github/scripts/small-covers.py and commit only covers-sm/.
+# Until a cover has a small copy the app just shows the original, so nothing breaks without this.
+#
+# To turn it on: GitHub → the repo → Settings → Secrets and variables → Actions → Variables
+#   → New repository variable: name SMALL_COVERS, value on
+# Uses only the built-in GITHUB_TOKEN (no secrets). Its own commit can't start it again:
+# covers-sm/ isn't in the paths below, and GITHUB_TOKEN pushes don't start workflows.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.png'
+      - '*.PNG'
+      - '*.jpg'
+      - '*.JPG'
+      - '*.jpeg'
+      - '*.JPEG'
+      - '*.webp'
+      - 'covers/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: small-covers
+  cancel-in-progress: false
+
+jobs:
+  make:
+    if: vars.SMALL_COVERS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python3 .github/scripts/small-covers.py
+      - name: Commit covers-sm/ only
+        run: |
+          git add covers-sm
+          if git diff --cached --quiet; then echo "no new small covers"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "🖼️ small covers"
+          git push

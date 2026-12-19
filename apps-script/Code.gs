@@ -178,7 +178,9 @@ function saveImageGitHub_(b64, type, name) {
   });
   const code = res.getResponseCode();
   if (code < 200 || code >= 300) throw new Error('GitHub upload failed (' + code + '): ' + res.getContentText().slice(0, 200));
-  return JSON.parse(res.getContentText()).content.download_url;
+  // the app's own address for it ("covers/…", served by GitHub Pages about a minute after this
+  // commit): works offline from the app's cover cache, unlike a raw.githubusercontent.com link
+  return path;
 }
 
 // ---------------- the secret ----------------
