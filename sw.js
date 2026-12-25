@@ -9,7 +9,7 @@
      deploys and holds at most IMG_MAX pictures (the longest unseen go first).
    - Apps Script replies (they hold your notes) are never cached.
    - Everything else (the Sheet CSV, …): network-first with a cache fallback. */
-const CACHE = 'novel-v56';
+const CACHE = 'novel-v57';
 const IMG = 'novel-img-v1';   // covers: NOT tied to the app version, so a deploy keeps them
 const IMG_MAX = 400;          // ≈ 10–20 MB: every small cover + the other sites' covers you see
 const SCOPE = self.registration.scope, SM = SCOPE + 'covers-sm/';   // small covers: covers-sm/<original>.webp

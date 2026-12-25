@@ -70,7 +70,7 @@
   --glass-panel:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.72));
   --num-gold:linear-gradient(90deg,#f59e0b,#b45309);
   --track-bg:rgba(99,102,241,.1);--bar-dim:#c7cbe6;--dim-bg:rgba(99,102,241,.07);
-  --overdue-bg:rgba(194,65,12,.07);--wk-now:#be185d;--wk-now-glow:rgba(219,39,119,.22);
+  --overdue-bg:rgba(194,65,12,.07);--wk-now:#be185d;--wk-now-glow:rgba(219,39,119,.22);--pig:#f8b0cc;
   /* 🧡 Wattpad: coral-red, kept apart from --overdue / --wish amber */
   --wp:#dc4a1a;--wp2:#ad2c0d;--wpdim:rgba(220,74,26,.1);--wpbd:rgba(220,74,26,.42);
   --chip-wp-bd:rgba(220,74,26,.38);--chip-wp-act:linear-gradient(90deg,#c2340f,#be123c);--chip-wp-act-fg:#ffffff;
@@ -130,7 +130,7 @@
   --glass-panel:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
   --num-gold:linear-gradient(90deg,#fde68a,#fbbf24);
   --track-bg:rgba(255,255,255,.06);--bar-dim:#4b5277;--dim-bg:rgba(255,255,255,.06);
-  --overdue-bg:rgba(240,169,77,.1);--wk-now:#f9a8d4;--wk-now-glow:rgba(249,168,212,.3);
+  --overdue-bg:rgba(240,169,77,.1);--wk-now:#f9a8d4;--wk-now-glow:rgba(249,168,212,.3);--pig:#fbcfe8;
   --wp:#ff8a5c;--wp2:#ffb199;--wpdim:rgba(255,138,92,.15);--wpbd:rgba(255,138,92,.45);
   --chip-wp-bd:rgba(255,138,92,.42);--chip-wp-act:linear-gradient(90deg,#ffb199,#fda4af);--chip-wp-act-fg:#2a0e02;
   --wpb-bg:rgba(58,20,8,.72);--wpb-fg:#ffb199;--wpb-bd:rgba(255,138,92,.55);--wpb-glow:0 0 10px rgba(255,110,60,.38);
@@ -681,14 +681,8 @@ body.editor .suggest-tab{display:inline-block;}
 .nf-form input[type="date"],.nf-form input[type="datetime-local"],.nf-form input[type="time"]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;max-width:100%;min-height:40px;text-align:left;color:var(--text);}
 
 /* GLOBAL BUSY OVERLAY (reminder add/delete/enable) */
-.busy-overlay{position:fixed;inset:0;z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:loaderIn .2s ease;}
+.busy-overlay{position:fixed;inset:0;z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:loaderIn .2s ease;}
 .busy-overlay.show{display:flex;}
-.busy-ring{position:relative;width:52px;height:52px;}
-.busy-ring::before,.busy-ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;}
-.busy-ring::before{border-color:var(--mdim);}
-.busy-ring::after{border-top-color:var(--mint);border-right-color:var(--mint);animation:spin .8s cubic-bezier(.5,.15,.5,.85) infinite;}
-.busy-text{font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.92rem;font-weight:600;color:var(--mint2);}
-.busy-text::after{content:'';animation:loaderDots 1.4s steps(1,end) infinite;}
 
 /* SEARCH BOX (in tab row, far right) */
 .search-box{flex:0 1 160px;min-width:0;margin-left:auto;align-self:center;display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bd2);border-radius:18px;padding:4px 9px;transition:border-color .15s;}
@@ -764,8 +758,8 @@ body.editor .suggest-tab{display:inline-block;}
 .af-clear:hover{color:var(--mint2);}
 
 /* LOADING */
-.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px;color:var(--mute);}
-.spinner{width:36px;height:36px;border:3px solid var(--bd);border-top-color:var(--mint);border-radius:50%;animation:spin .7s linear infinite;}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:8px;color:var(--mute);font-size:.9rem;}
+.loading>span{font-weight:500;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .error-msg{padding:40px 20px;text-align:center;color:#b85c5c;font-size:.9rem;}
 
@@ -916,21 +910,56 @@ body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays stil
 /* SAVING OVERLAY — shown inside the form card while add/edit/delete runs */
 .f-card.saving{pointer-events:none;overflow:hidden;}
 /* top/height are set from JS to the visible part of the (scrollable) card */
-.f-loader{position:absolute;left:0;right:0;top:0;height:100%;border-radius:14px;z-index:5;
-  display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+.f-loader{position:absolute;left:0;right:0;top:0;height:100%;border-radius:inherit;z-index:5;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;
   background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   pointer-events:auto;animation:loaderIn .2s ease;}
 .f-card.saving .f-loader{display:flex;}
-.f-loader-ring{position:relative;width:52px;height:52px;}
-.f-loader-ring::before,.f-loader-ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;}
-.f-loader-ring::before{border-color:var(--mdim);}
-.f-loader-ring::after{border-top-color:var(--mint);border-right-color:var(--mint);animation:spin .8s cubic-bezier(.5,.15,.5,.85) infinite;}
-.f-loader-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;animation:loaderPulse 1.3s ease-in-out infinite;}
-.f-loader-text{font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.92rem;font-weight:600;color:var(--mint2);letter-spacing:.2px;}
-.f-loader-text::after{content:'';animation:loaderDots 1.4s steps(1,end) infinite;}
+.f-loader-text,.busy-text{font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:.92rem;font-weight:600;color:var(--mint2);letter-spacing:.2px;max-width:min(320px,100%);text-align:center;line-height:1.5;overflow-wrap:anywhere;}
+.f-loader-text::after,.busy-text::after{content:'';animation:loaderDots 1.4s steps(1,end) infinite;}
 @keyframes loaderIn{from{opacity:0}to{opacity:1}}
-@keyframes loaderPulse{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.08);opacity:1}}
 @keyframes loaderDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+/* 🐷 shared wait mascot (หมูจ๊ะเอ๋): .ld = 88px in overlays, .ld-sm = 55px inline; emoji → data-act flavour */
+.ld{--ld-t:1.2s;--ld-halo:var(--mdim);position:relative;flex:none;width:5.5em;height:5.5em;font-size:16px;display:grid;place-items:center;}
+.ld-sm{font-size:10px;}
+.ld::before{content:'';position:absolute;inset:.25em;border-radius:50%;background:var(--ld-halo);animation:ldHalo 2.4s ease-in-out infinite;}
+.ld-shadow{position:absolute;left:50%;bottom:.25em;width:3em;height:.375em;margin-left:-1.5em;border-radius:50%;background:var(--line2);animation:ldShadow var(--ld-t) ease-in-out infinite;}
+.ld-badge{position:absolute;right:0;top:0;font-size:1.375em;line-height:1;font-style:normal;}
+.ld-badge:empty,.ld-sm .ld-badge{display:none;}
+.ld[data-act=save] .ld-badge{animation:ldBob 1.2s ease-in-out infinite;}
+.ld[data-act=up]{--ld-t:.9s;--ld-halo:var(--rdim);}
+.ld[data-act=up] .ld-badge{animation:ldRise 1.4s ease-out infinite;}
+.ld[data-act=upd]{--ld-halo:var(--wish-bg);}
+.ld[data-act=upd] .ld-badge{animation:ldTwinkle 1.6s ease-in-out infinite;}
+.ld[data-act=del]{--ld-t:1.6s;--ld-halo:var(--overdue-bg);}
+.ld[data-act=del] .ld-badge{animation:ldWobble .9s ease-in-out infinite;transform-origin:50% 90%;}
+.ld-tip{min-height:1.5em;max-width:min(280px,calc(100vw - 48px));font-size:13px;line-height:1.5;font-weight:500;color:var(--mute);text-align:center;opacity:0;animation:ldTip 2.8s linear 3s infinite both;}
+@keyframes ldHalo{0%,100%{transform:scale(.86);opacity:.55}50%{transform:scale(1);opacity:1}}
+@keyframes ldGlow{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes ldShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.65);opacity:.5}}
+@keyframes ldBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes ldBob{50%{transform:translateY(-3px)}}
+@keyframes ldRise{0%{transform:translateY(6px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@keyframes ldTwinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.6}50%{transform:scale(1.15) rotate(18deg);opacity:1}}
+@keyframes ldWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes ldTip{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}
+.pig{display:block;overflow:visible;}
+.pig .fur{fill:var(--pig);stroke:var(--wk-now);stroke-opacity:.55;stroke-width:1.5;stroke-linejoin:round;}
+.pig .sh{fill:var(--chip-star-act-fg);opacity:.1;}
+.pig .ink{fill:var(--chip-star-act-fg);}
+.pig .nos{fill:var(--chip-star-act-fg);opacity:.7;}
+.pig .ck{fill:var(--wk-now);opacity:.5;}
+.pig .ey{transform-box:fill-box;transform-origin:50% 50%;animation:ldBlink 3.6s infinite;}
+.pk{position:relative;width:4.5em;height:3.5em;margin-top:.5em;overflow:hidden;}
+.pk .pig{width:4em;height:3.5em;margin:0 auto;animation:ldPeek calc(var(--ld-t) * 2) cubic-bezier(.45,0,.55,1) infinite;}
+.pk .sn{transform-box:fill-box;transform-origin:50% 50%;animation:ldBoop calc(var(--ld-t) * 2) ease-in-out infinite;}
+.pk-edge{position:absolute;left:0;right:0;bottom:0;height:.875em;border-radius:.375em;background:linear-gradient(var(--s1),var(--s1)) 0 .1875em/100% .1875em no-repeat,var(--grad);}
+.pk-puff{position:absolute;left:0;top:.375em;padding:.125em .375em;border-radius:999px;background:var(--s1);box-shadow:0 0 0 1px var(--line2);font-size:.6875em;font-weight:700;line-height:1.3;color:var(--wk-now);font-style:normal;opacity:0;animation:ldPuff calc(var(--ld-t) * 2) ease-out infinite;}
+.ld-sm .pk-puff{display:none;}
+@keyframes ldPeek{0%,100%{transform:translateY(1.25em)}28%,78%{transform:translateY(0)}}
+@keyframes ldBoop{0%,44%,60%,100%{transform:scale(1)}50%{transform:scale(1.2,1.12)}}
+@keyframes ldPuff{0%,46%{transform:translate(0,0) scale(.7);opacity:0}54%{opacity:1}74%{transform:translate(-.25em,-.375em) scale(1);opacity:1}80%,100%{transform:translate(-.25em,-.375em);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ld *{animation:none!important;}.ld::before{animation:ldGlow 2s ease-in-out infinite;}}
 
 /* 🔑 settings: full script copy */
 .s-script{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;}
@@ -1274,7 +1303,7 @@ button.bm-cov{cursor:pointer;}
 .toast-btn+.toast-btn{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor;}
 body .toast.top{bottom:auto !important;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-16px);}
 body .toast.top.show{transform:translate(-50%,0);}
-.busy-cancel{display:none;margin-top:4px;background:var(--glass);color:var(--text);}
+.busy-cancel{margin-top:6px;min-height:44px;min-width:112px;border-radius:999px;background:var(--glass);border:1px solid var(--line2);color:var(--text);font-weight:600;}
 /* 🚫 excluded tag chip */
 .tag-fb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 .fb.excl,:root[data-theme] .fb.excl{color:#e11d48;border-color:rgba(225,29,72,.55);background:rgba(225,29,72,.1);text-decoration:line-through;text-decoration-thickness:1px;}
@@ -1758,18 +1787,20 @@ html.wp-sky .space-sky::after{opacity:1;}
       <button class="btn btn-ghost" onclick="closeForm()">ยกเลิก</button>
       <button class="btn btn-primary" id="f-save" onclick="saveForm()">💾 บันทึก</button>
     </div>
-    <div class="f-loader" id="f-loader" aria-hidden="true">
-      <div class="f-loader-ring"><span class="f-loader-emoji" id="f-loader-emoji">💾</span></div>
-      <div class="f-loader-text" id="f-loader-text">กำลังบันทึก</div>
+    <div class="f-loader" id="f-loader">
+      <div class="ld" id="f-ld" data-act="save" aria-hidden="true"><span class="ld-badge" id="f-loader-emoji">💾</span></div>
+      <div class="f-loader-text" id="f-loader-text" role="status" aria-live="polite">กำลังบันทึก</div>
+      <div class="ld-tip" aria-hidden="true"></div>
     </div>
   </div>
 </div>
 
 <!-- BUSY OVERLAY (reminders) -->
-<div class="busy-overlay" id="busy-overlay" aria-hidden="true">
-  <div class="busy-ring"></div>
-  <div class="busy-text" id="busy-text">กำลังทำงาน</div>
-  <button class="btn btn-ghost busy-cancel" id="busy-cancel" onclick="busyCancelNow()">หยุด</button>
+<div class="busy-overlay" id="busy-overlay">
+  <div class="ld" data-act="busy" aria-hidden="true"><span class="ld-badge"></span></div>
+  <div class="busy-text" id="busy-text" role="status" aria-live="polite">กำลังทำงาน</div>
+  <div class="ld-tip" aria-hidden="true"></div>
+  <button class="btn btn-ghost busy-cancel" id="busy-cancel" onclick="busyCancelNow()" style="display:none">หยุด</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1893,6 +1924,18 @@ html.wp-sky .space-sky::after{opacity:1;}
 </div>
 
 <script>
+// 🐷 wait mascot (หมูจ๊ะเอ๋). Tips: .ld-tip's CSS animation (3 s delay, 2.8 s loop) swaps the line — no timers to clear.
+const LDM = '<i class="ld-shadow"></i><div class="pk"><svg class="pig" viewBox="0 0 64 56"><path class="fur" d="M16 22 12 6 27 14Z"/><path class="fur" d="M48 22 52 6 37 14Z"/><ellipse class="fur" cx="32" cy="33" rx="20" ry="17"/><g class="ey"><ellipse class="ink" cx="24" cy="28" rx="1.9" ry="2.4"/><ellipse class="ink" cx="40" cy="28" rx="1.9" ry="2.4"/></g><ellipse class="ck" cx="18" cy="36" rx="3.2" ry="1.9"/><ellipse class="ck" cx="46" cy="36" rx="3.2" ry="1.9"/><g class="sn"><ellipse class="fur" cx="32" cy="37" rx="8" ry="5.5"/><ellipse class="sh" cx="32" cy="37" rx="8" ry="5.5"/><ellipse class="nos" cx="29" cy="37" rx="1.2" ry="1.9"/><ellipse class="nos" cx="35" cy="37" rx="1.2" ry="1.9"/></g></svg><i class="pk-edge"></i></div><i class="pk-puff">อู๊ด!</i>';
+const LD_SM = '<div class="ld ld-sm" aria-hidden="true">' + LDM + '</div>';
+const LD_TIP = '<div class="ld-tip" aria-hidden="true"></div>';
+const LD_ACT = { '💾': 'save', '📤': 'up', '✨': 'upd', '🗑️': 'del' };
+const LD_TIPS = ['ใกล้เสร็จแล้วนะ อู๊ด ๆ 🐷', 'ขอเวลาแป๊บนึงน้า', 'หมูน้อยกำลังรีบสุด ๆ เลย', 'อีกนิดเดียว อดใจรอหน่อยนะ ✨', 'หยอดกระปุกรอไปพลาง ๆ ก่อนนะ 🪙', 'ยังทำอยู่นะ ไม่ได้แอบงีบ 😴', 'ขอบคุณที่ใจเย็นรอกันนะ 💗'];
+let ldN = Math.random() * LD_TIPS.length | 0;
+const ldTip = e => { if (e.animationName === 'ldTip') e.target.textContent = LD_TIPS[ldN++ % LD_TIPS.length]; };
+document.addEventListener('animationstart', ldTip);
+document.addEventListener('animationiteration', ldTip);
+document.querySelectorAll('#f-loader .ld, #busy-overlay .ld').forEach(e => e.insertAdjacentHTML('afterbegin', LDM));
+
 // The published tab: only the "public" tab (columns A–I, no 📖 progress / 📝 notes — Code.gs › makePublicTab).
 // gid = that tab's number.
 const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZ7ehvseyk0sGxEcJ9uxC3F5Oo8Vm-98mZmEfJ-kr7Ph-n4mgr-qzx-1--nD0TVh9eWafrEpfJWU0k/pub?gid=1742731565&single=true&output=csv';
@@ -3155,7 +3198,7 @@ function renderSuggest() {
     return;
   }
   if (!sgLoaded) {
-    main.innerHTML = '<div class="loading"><div class="spinner"></div><span>กำลังโหลดนิยายแนะนำ...</span></div>';
+    main.innerHTML = '<div class="loading">' + LD_SM + '<span>กำลังโหลดนิยายแนะนำ...</span>' + LD_TIP + '</div>';
     return;
   }
   const q = searchQ.trim();
@@ -4091,7 +4134,7 @@ function bmMatch(g, x, q) { return g.title.toLowerCase().includes(q) || (fmtCh(x
 function renderBmList() {
   const el = document.getElementById('bmk-list');
   if (!el) return;
-  if (!bmLoaded) { el.innerHTML = '<div class="loading"><div class="spinner"></div><span>กำลังโหลดบุ๊กมาร์ก...</span></div>'; return; }
+  if (!bmLoaded) { el.innerHTML = '<div class="loading">' + LD_SM + '<span>กำลังโหลดบุ๊กมาร์ก...</span>' + LD_TIP + '</div>'; return; }
   if (bmError && !bmItems.length) {
     el.innerHTML = stateBox('📶', 'โหลดบุ๊กมาร์กไม่ได้', 'เช็กอินเทอร์เน็ตแล้วลองใหม่ · บุ๊กมาร์กที่บันทึกไว้ไม่หาย',
       '<button class="btn btn-primary st-btn" data-act="bmReload">ลองใหม่</button><div class="st-tech">' + esc(bmError) + '</div>');
@@ -5113,7 +5156,10 @@ function setSaving(on, msg, emoji) {
   document.getElementById('f-save').textContent = on ? 'กำลังบันทึก...' : '💾 บันทึก';
   if (on) {
     if (msg)   document.getElementById('f-loader-text').textContent = msg;
-    if (emoji) document.getElementById('f-loader-emoji').textContent = emoji;
+    if (emoji) {
+      document.getElementById('f-loader-emoji').textContent = emoji;
+      document.getElementById('f-ld').dataset.act = LD_ACT[emoji] || 'save';
+    }
   }
 }
 
