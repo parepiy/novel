@@ -65,7 +65,7 @@ function stampAdded_(sh, row) {
 // 📖 progress (chapter read up to), last-read date and 📝 note live in their OWN
 // columns, found by their header name. The first time, they are added after your
 // last used column — the script never writes into a column you already use.
-const META_HEADERS = { progress: 'nv_progress', progress_at: 'nv_progress_at', note: 'nv_note', finished_at: 'nv_finished_at' };
+const META_HEADERS = { progress: 'nv_progress', progress_at: 'nv_progress_at', note: 'nv_note', finished_at: 'nv_finished_at', fav: 'nv_fav' };
 function metaCols_(sh, create) {
   const lastCol = Math.max(sh.getLastColumn(), 1);
   const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h == null ? '' : h).trim());
@@ -134,7 +134,8 @@ function readAll_() {
         progress: meta(r, 'progress'),
         progress_at: meta(r, 'progress_at'),
         note: meta(r, 'note'),
-        finished_at: meta(r, 'finished_at')
+        finished_at: meta(r, 'finished_at'),
+        fav: meta(r, 'fav')
       });
     });
   }
@@ -215,7 +216,8 @@ const NO_LOCK = { list: 1, remind_list: 1, push_pull: 1, sg_state: 1, cw_state: 
 const BUSY = 'busy: มีการบันทึกอื่นกำลังทำงานอยู่ — ลองใหม่อีกครั้ง';
 // What this script can do, so a newer app knows (an older script doesn't send it):
 // patch = edit writes only the fields sent · rid = a resent request (same rid) isn't run twice · claim = remind_claim
-const CAPS = { patch: 1, rid: 1, claim: 1 };
+// fav = add / edit save ❤️ เรื่องโปรด (column nv_fav)
+const CAPS = { patch: 1, rid: 1, claim: 1, fav: 1 };
 function doPost(e) {
   let action = '', rid = '';
   try { const p = JSON.parse(e.postData.contents); action = String(p.action || ''); rid = String(p.rid || ''); } catch (x) {}

@@ -13,6 +13,325 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ห้องสมุดนิยาย">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Parry UI Kit: rating, chips, tabs, like. Adapted from UI Moments by Guanmo.
+MIT License
+
+Copyright (c) 2026 guanmo-ai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+/* Parry UI Kit: design tokens. Change --pk-accent / --pk-on-accent to re-theme. */
+:root {
+  --pk-accent: #0f766e;
+  --pk-on-accent: #ffffff;
+  --pk-danger: #b42318;
+  --pk-on-danger: #ffffff;
+  --pk-surface: #f1f3f2;
+  --pk-raised: #ffffff;
+  --pk-ink: #17201e;
+  --pk-muted: #5d6966;
+  --pk-rail: #d9dfdd;
+  --pk-line: #d3dad8;
+  --pk-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 4px 12px rgb(0 0 0 / .07);
+  --pk-spring: cubic-bezier(.3, 1.45, .5, 1);
+  --pk-ease: cubic-bezier(.16, 1, .3, 1);
+}
+/* Dark is opt-in: put data-theme="dark" on <html>. The accent is a lighter version of the light one. */
+:root[data-theme="dark"] {
+  --pk-accent: #2b857e;
+  --pk-on-accent: #ffffff;
+  --pk-danger: #f97066;
+  --pk-on-danger: #1d0a08;
+  --pk-surface: #1a201f;
+  --pk-raised: #29312f;
+  --pk-ink: #f0f4f3;
+  --pk-muted: #a0aca9;
+  --pk-rail: #3c4644;
+  --pk-line: #3a4442;
+  --pk-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 6px 18px rgb(0 0 0 / .3);
+}
+[data-pk], [data-pk] * { box-sizing: border-box; }
+[data-pk] { font-family: inherit; color: var(--pk-ink); -webkit-tap-highlight-color: transparent; }
+[data-pk] button, button[data-pk] { font-family: inherit; cursor: pointer; margin: 0; }
+[data-pk]:focus-visible, [data-pk] :focus-visible { outline: 2px solid var(--pk-accent); outline-offset: 3px; }
+.pk-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  [data-pk], [data-pk] *, [data-pk]::before, [data-pk]::after, [data-pk] *::before, [data-pk] *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+}
+.pk-rating { display: inline-grid; justify-items: center; gap: 4px; }
+.pk-rating-row { display: flex; }
+.pk-rating label { position: relative; display: grid; place-items: center; width: 42px; height: 44px; cursor: pointer; }
+.pk-rating input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pk-rating i { width: 31px; height: 27px; border-radius: 52% 48% 46% 54% / 60% 55% 45% 40%; background: var(--pk-rail); pointer-events: none; transition: background .2s, translate .3s var(--pk-spring); }
+.pk-rating label:nth-child(2) i { border-radius: 45% 55% 58% 42% / 50% 62% 38% 50%; }
+.pk-rating label:nth-child(3) i { border-radius: 58% 42% 50% 50% / 46% 52% 48% 54%; }
+.pk-rating label:nth-child(4) i { border-radius: 48% 52% 42% 58% / 58% 44% 56% 42%; }
+.pk-rating label:nth-child(5) i { border-radius: 55% 45% 52% 48% / 42% 58% 42% 58%; }
+.pk-rating label[data-on] i { background: var(--pk-accent); }
+.pk-rating label[data-peek] i { background: color-mix(in srgb, var(--pk-accent) 60%, var(--pk-rail)); translate: 0 -2px; }
+.pk-rating input:focus-visible + i { outline: 2px solid var(--pk-accent); outline-offset: 3px; }
+.pk-rating-word { min-height: 1.6em; font-size: 13px; line-height: 1.6; color: var(--pk-muted); }
+.pk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; max-width: 420px; min-height: 48px; padding: 7px; border: 1px solid var(--pk-line); border-radius: 13px; background: var(--pk-raised); cursor: text; transition: border-color .25s, box-shadow .25s; }
+.pk-chips:focus-within { border-color: var(--pk-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pk-accent) 22%, transparent); }
+.pk-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; min-height: 32px; padding-left: 11px; border-radius: 9px; background: color-mix(in srgb, var(--pk-accent) 15%, var(--pk-raised)); font-size: 14px; line-height: 1.5; font-weight: 550; animation: pk-chip .35s var(--pk-spring); }
+.pk-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-chip button { flex: none; width: 30px; height: 32px; padding: 0; border: 0; border-radius: 9px; background: none; color: inherit; font-size: 17px; line-height: 1; opacity: .75; }
+.pk-chip button:hover { opacity: 1; background: color-mix(in srgb, var(--pk-accent) 18%, transparent); }
+.pk-chip[data-dupe] { outline: 2px solid var(--pk-danger); }
+.pk-chips input { flex: 1; min-width: 90px; height: 32px; padding: 0 5px; border: 0; outline: 0 !important; background: none; color: inherit; font: inherit; font-size: 16px; } /* 16px stops iOS zooming in */
+.pk-chips input::placeholder { color: var(--pk-muted); opacity: 1; }
+@keyframes pk-chip { from { scale: .6; opacity: 0; } }
+.pk-tabs { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 100%; padding: 3px; border-radius: 13px; background: var(--pk-rail); perspective: 300px; }
+.pk-tabs-leaf { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 10px; background: var(--pk-raised); box-shadow: var(--pk-shadow); transform: translateX(calc(var(--i, 0) * 100%)); }
+.pk-tabs > button { position: relative; min-width: 54px; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--pk-ink); font-size: 14px; font-weight: 550; white-space: nowrap; opacity: .78; transition: opacity .25s; }
+.pk-tabs > button[aria-selected="true"] { opacity: 1; font-weight: 650; }
+.pk-tabs > button:focus-visible { outline-offset: -3px; }
+.pk-like { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 17px 0 13px; border: 1px solid var(--pk-line); border-radius: 24px; background: var(--pk-raised); font-size: 15px; font-weight: 650; }
+.pk-like-heart { position: relative; display: grid; place-items: center; width: 24px; height: 24px; color: var(--pk-muted); transition: color .25s; }
+.pk-like svg { width: 24px; height: 24px; fill: transparent; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; transition: fill .25s; }
+.pk-like[aria-pressed="true"] .pk-like-heart { color: var(--pk-accent); }
+.pk-like[aria-pressed="true"] svg { fill: currentColor; }
+.pk-like b, .pk-like i { position: absolute; top: 50%; left: 50%; border-radius: 50%; opacity: 0; pointer-events: none; }
+.pk-like b { width: 48px; height: 48px; margin: -24px; border: 2px solid var(--pk-accent); }
+.pk-like i { width: 6px; height: 6px; margin: -3px; background: var(--pk-accent); }
+.pk-like-count { display: grid; min-width: 1ch; line-height: 1.6; overflow: hidden; font-variant-numeric: tabular-nums; text-align: left; }
+.pk-like-count span { grid-area: 1 / 1; }
+.pk-like:not([data-count]) { width: 48px; padding: 0; justify-content: center; }
+</style>
+
+
+
+<script>
+/* Parry UI Kit: shared core. Safe to include more than once. */
+window.PK = window.PK || (() => {
+  const defs = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const PK = {
+    motion: () => !reduce.matches,
+    clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)),
+    emit: (el, name, detail) => el.dispatchEvent(new CustomEvent('pk:' + name, {bubbles: true, cancelable: true, detail})),
+    anim: (el, frames, opts) => PK.motion() ? el.animate(frames, opts) : null,
+    shake: el => PK.anim(el, [0, -5, 5, -3, 0].map(x => ({transform: `translateX(${x}px)`})), {duration: 260}),
+    el(tag, cls, html) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (html) node.innerHTML = html; // kit-authored markup only, never user data
+      return node;
+    },
+    status() { const s = PK.el('span', 'pk-sr'); s.setAttribute('role', 'status'); return s; },
+    // Damped spring that can be interrupted at any point.
+    spring(value, paint) {
+      let raf = 0;
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+      const set = v => { stop(); value = v; paint(v); };
+      const to = (end, speed = 0) => {
+        stop();
+        if (!PK.motion()) return set(end);
+        const gap = value - end, t0 = performance.now(), v0 = PK.clamp(speed, -1100, 1100);
+        const tick = now => {
+          const t = Math.max(0, now - t0) / 1000;
+          if (t >= .48) return set(end);
+          value = end + Math.exp(-15 * t) * (gap * Math.cos(13 * t) + (v0 + 15 * gap) / 13 * Math.sin(13 * t));
+          paint(value);
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      return {get value() { return value; }, set, to, stop};
+    },
+    define(name, setup) { defs.push([name, setup]); PK.init(); },
+    // Call PK.init(container) after inserting kit markup dynamically.
+    init(root = document) {
+      for (const [name, setup] of defs) {
+        const sel = '.pk-' + name;
+        const found = [...root.querySelectorAll(sel)];
+        if (root.matches?.(sel)) found.unshift(root);
+        for (const el of found) if (!el.pk) { el.dataset.pk = name; el.pk = {}; Object.defineProperties(el.pk, Object.getOwnPropertyDescriptors(setup(el) || {})); }
+      }
+    },
+  };
+  return PK;
+})();
+PK.define('rating', el => {
+  PK.uid = (PK.uid || 0) + 1;
+  const name = el.dataset.name || 'pk-rating-' + PK.uid;
+  const words = (el.dataset.words || '').split(',').map(w => w.trim());
+  const row = PK.el('div', 'pk-rating-row'), word = PK.el('span', 'pk-rating-word');
+  el.setAttribute('role', 'radiogroup');
+  const items = [1, 2, 3, 4, 5].map(n => {
+    const label = PK.el('label'), input = PK.el('input');
+    input.type = 'radio'; input.name = name; input.value = n;
+    input.setAttribute('aria-label', `${n} / 5${words[n - 1] ? ', ' + words[n - 1] : ''}`);
+    label.append(input, PK.el('i')); row.append(label);
+    return {label, input};
+  });
+  word.setAttribute('aria-hidden', 'true');
+  el.append(row, word);
+  let value = 0;
+  function paint(peek = 0) {
+    items.forEach(({label, input}, i) => {
+      label.toggleAttribute('data-on', !peek && i < value);
+      label.toggleAttribute('data-peek', i < peek);
+      input.checked = i + 1 === value;
+    });
+    const shown = peek || value;
+    word.textContent = shown ? `${shown} / 5${words[shown - 1] ? ' · ' + words[shown - 1] : ''}` : '';
+  }
+  function set(n) { value = PK.clamp(Math.round(Number(n)) || 0, 0, 5); paint(); }
+  row.addEventListener('change', e => {
+    set(e.target.value);
+    items.slice(0, value).forEach(({label}, i) => PK.anim(label.lastChild, [{transform: 'none'}, {transform: 'translateY(-7px) scale(1.12,.9)'}, {transform: 'none'}], {duration: 380, delay: i * 45}));
+    PK.emit(el, 'change', {value});
+  });
+  row.addEventListener('pointerover', e => { const i = items.findIndex(x => x.label.contains(e.target)); if (e.pointerType === 'mouse' && i >= 0) paint(i + 1); });
+  row.addEventListener('pointerleave', () => paint());
+  set(el.dataset.value);
+  return {get value() { return value; }, set value(n) { set(n); }};
+});
+PK.define('chips', el => {
+  const input = PK.el('input'), say = PK.status(), max = Number(el.dataset.max) || Infinity;
+  input.type = 'text'; input.placeholder = el.dataset.placeholder || 'กด Enter เพื่อเพิ่ม'; input.enterKeyHint = 'done'; input.autocomplete = 'off';
+  input.setAttribute('aria-label', input.placeholder);
+  el.setAttribute('role', 'group'); el.append(input, say);
+  let values = [];
+  const nodes = () => [...el.querySelectorAll('.pk-chip')];
+  const changed = () => PK.emit(el, 'change', {value: [...values]});
+  function refuse(message, node) {
+    PK.shake(el); say.textContent = message;
+    if (node) { node.dataset.dupe = ''; setTimeout(() => delete node.dataset.dupe, 700); }
+    return false;
+  }
+  function add(raw, quiet) {
+    const value = raw.trim();
+    if (!value) return false;
+    const at = values.findIndex(v => v.toLowerCase() === value.toLowerCase());
+    if (at >= 0) return quiet ? false : refuse(`มี ${value} แล้ว`, nodes()[at]);
+    if (values.length >= max) return quiet ? false : refuse(`เพิ่มได้สูงสุด ${max}`);
+    const chip = PK.el('span', 'pk-chip'), text = PK.el('span'), close = PK.el('button');
+    text.textContent = value; close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', `ลบ ${value}`);
+    close.addEventListener('click', () => { remove(value); input.focus(); });
+    chip.append(text, close); el.insertBefore(chip, input);
+    values.push(value);
+    return true;
+  }
+  function remove(value) {
+    const at = values.indexOf(value);
+    if (at < 0) return;
+    nodes()[at].remove(); values.splice(at, 1);
+    say.textContent = `ลบ ${value} แล้ว`; changed();
+  }
+  // Text that is refused stays in the box, so nothing typed is lost.
+  function commit() {
+    let any = false;
+    const left = input.value.split(/[,，\n]/).map(part => part.trim()).filter(part => part && !(add(part) && (any = true)));
+    input.value = left.join(', ');
+    if (any) changed();
+  }
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); }
+    else if (e.key === 'Backspace' && !input.value && values.length) remove(values.at(-1));
+  });
+  input.addEventListener('blur', () => { if (input.value.trim()) commit(); });
+  el.addEventListener('pointerdown', e => { if (e.target === el) { e.preventDefault(); input.focus(); } });
+  function set(list) { nodes().forEach(n => n.remove()); values = []; list.forEach(v => add(String(v), true)); }
+  set((el.dataset.values || '').split(','));
+  return {get value() { return [...values]; }, set value(list) { set(list); }};
+});
+PK.define('tabs', el => {
+  const tabs = [...el.children], leaf = PK.el('span', 'pk-tabs-leaf');
+  const panels = el.dataset.panels ? [...(document.querySelector(el.dataset.panels)?.children || [])] : [];
+  leaf.setAttribute('aria-hidden', 'true');
+  el.prepend(leaf); el.setAttribute('role', 'tablist'); el.style.setProperty('--n', tabs.length);
+  PK.uid = (PK.uid || 0) + 1;
+  const uid = PK.uid;
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('role', 'tab');
+    if (!panels[i]) return;
+    tab.id ||= `pk-tab-${uid}-${i}`; panels[i].id ||= `pk-panel-${uid}-${i}`;
+    tab.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('role', 'tabpanel'); panels[i].setAttribute('aria-labelledby', tab.id);
+  });
+  let index = Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')), flip;
+  function show() {
+    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', i === index); tab.tabIndex = i === index ? 0 : -1; });
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    el.style.setProperty('--i', index);
+  }
+  function set(next) {
+    next = PK.clamp(next, 0, tabs.length - 1);
+    if (next === index) return false;
+    const from = index * 100, to = next * 100, turn = next > index ? -180 : 180;
+    index = next; show(); flip?.cancel();
+    flip = PK.anim(leaf, [
+      {transform: `translateX(${from}%) rotateY(0deg)`},
+      {transform: `translateX(${(from + to) / 2}%) translateZ(14px) rotateY(${turn / 2}deg) scaleY(1.06)`, offset: .5},
+      {transform: `translateX(${to}%) rotateY(${turn}deg)`},
+    ], {duration: 420, easing: 'cubic-bezier(.45,.05,.25,1)'});
+    return true;
+  }
+  const pick = i => { if (set(i)) PK.emit(el, 'change', {value: index}); };
+  el.addEventListener('click', e => { const i = tabs.indexOf(e.target.closest('button')); if (i >= 0) pick(i); });
+  el.addEventListener('keydown', e => {
+    const to = {ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1}[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); pick((to + tabs.length) % tabs.length); tabs[index].focus();
+  });
+  show();
+  return {get value() { return index; }, set value(i) { set(Number(i)); }};
+});
+PK.define('like', el => {
+  const heart = PK.el('span', 'pk-like-heart', '<b></b>' + '<i></i>'.repeat(8) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10.2-7.5 10.2Z"/></svg>');
+  const count = el.hasAttribute('data-count') ? PK.el('span', 'pk-like-count') : null;
+  let total = Number(el.dataset.count) || 0;
+  el.replaceChildren(heart);
+  if (count) { el.append(count); roll(false, false); }
+  if (!el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'false');
+  const get = () => el.getAttribute('aria-pressed') === 'true';
+  function roll(up, animate = true) {
+    if (!count) return;
+    const old = count.lastElementChild, fresh = PK.el('span');
+    fresh.textContent = total.toLocaleString('en-US');
+    count.replaceChildren(fresh);
+    if (!animate || !old || !PK.motion()) return;
+    const move = {duration: 360, easing: 'cubic-bezier(.2,.9,.3,1.1)'}, d = up ? 100 : -100;
+    count.prepend(old);
+    fresh.animate([{transform: `translateY(${d}%)`}, {transform: 'none'}], move);
+    old.animate([{transform: 'none'}, {transform: `translateY(${-d}%)`}], {...move, fill: 'forwards'}).onfinish = () => old.remove();
+  }
+  el.addEventListener('click', () => {
+    const on = !get();
+    el.setAttribute('aria-pressed', on); total += on ? 1 : -1; roll(on);
+    PK.anim(heart.lastElementChild, (on ? [1, .7, 1.28, .95, 1] : [1, .82, 1]).map(s => ({scale: String(s)})), {duration: on ? 520 : 240});
+    if (on) {
+      PK.anim(heart.firstElementChild, [{scale: '.4', opacity: .9}, {scale: '1.5', opacity: 0}], {duration: 520, easing: 'ease-out'});
+      heart.querySelectorAll('i').forEach((spark, i) => {
+        const a = i / 8 * Math.PI * 2 + .2, r = i % 2 ? 30 : 38;
+        PK.anim(spark, [{transform: 'none', opacity: 1}, {transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.2)`, opacity: 0}], {duration: 560, easing: 'cubic-bezier(.15,.75,.3,1)'});
+      });
+    }
+    PK.emit(el, 'change', {value: on, count: total});
+  });
+  return {get value() { return get(); }, set value(on) { el.setAttribute('aria-pressed', Boolean(on)); }, get count() { return total; }, set count(n) { total = Number(n) || 0; roll(false, false); }};
+});
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 /* Two looks of the same 🌌 space design: "dark" = night sky (default), "light" = daylight sky.
@@ -822,10 +1141,6 @@ body.editor .edit-btn{display:flex;}
 body.editor #m-quick{display:flex;}
 .mq-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .mq-lbl{font-size:.78rem;color:var(--mute);width:44px;flex-shrink:0;}
-.mq-stars{display:flex;gap:2px;}
-.mq-star{background:none;border:none;cursor:pointer;font-size:1.35rem;line-height:1;color:var(--bd2);padding:0 1px;font-family:inherit;transition:color .12s,transform .1s;}
-.mq-star:hover{transform:scale(1.15);}
-.mq-star.on{color:var(--star-hover);}
 .mq-status{display:flex;gap:6px;flex-wrap:wrap;}
 .mq-st{background:var(--s2);border:1px solid var(--bd2);color:var(--dim);border-radius:999px;padding:4px 12px;font-family:inherit;font-size:.8rem;cursor:pointer;transition:all .12s;}
 .mq-st.active.st-reading{background:var(--mdim);border-color:var(--mint);color:var(--mint2);font-weight:600;}
@@ -896,8 +1211,6 @@ body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays stil
 .f-row input:focus,.f-row textarea:focus,.f-row select:focus{border-color:var(--mint);}
 .f-row textarea{min-height:90px;resize:vertical;line-height:1.7;}
 .f-row input:disabled,.f-row textarea:disabled{opacity:.55;cursor:wait;}
-.f-two{display:flex;gap:10px;}
-.f-two>.f-row{flex:1;}
 .f-cover-line{display:flex;gap:10px;align-items:center;}
 .f-cover-prev{width:70px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--s3);flex-shrink:0;}
 .f-note{font-size:.75rem;color:var(--mute);line-height:1.6;margin-top:2px;}
@@ -1262,7 +1575,6 @@ button.bm-cov{cursor:pointer;}
 :root[data-theme] .m-link,:root[data-theme] .m-link.raw-link{border:none;border-radius:12px;color:var(--on-grad);font-family:'Kanit','Sarabun','Thonburi','Noto Sans Thai',sans-serif;font-weight:500;background:var(--grad);box-shadow:var(--grad-glow);}
 :root[data-theme] .m-edit{border-radius:12px;background:var(--glass);border-color:var(--line2);}
 :root[data-theme] #m-quick{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--quick-bg);}
-:root[data-theme] .mq-star.on{color:var(--gold);text-shadow:var(--gold-glow);}
 
 /* forms, help, settings, day popup */
 :root[data-theme] .f-card,:root[data-theme] .help-card{border-radius:20px;background:var(--panel-bg);border:1px solid var(--panel-bd);box-shadow:var(--panel-shadow);}
@@ -1385,7 +1697,6 @@ body.selmode .toast{bottom:calc(136px + env(safe-area-inset-bottom));}
   :root[data-theme] .hdr-btn::after{content:'';position:absolute;inset:-4px;}
   .nav-tab,:root[data-theme] .nav-tab{min-height:40px;padding:8px 12px;}
   .fb,.sfb,.sort-sel,:root[data-theme] .fb,:root[data-theme] .sfb{min-height:36px;padding:7px 14px;}
-  .mq-star{min-width:44px;min-height:44px;}
   .nf-snooze button{min-height:36px;padding:6px 12px;}
   .tm-act{width:40px;height:40px;}
   .scope-btn,.clear-btn{position:relative;}   /* (.ov-close and .sh-play are already positioned) */
@@ -1404,7 +1715,6 @@ body.selmode .toast{bottom:calc(136px + env(safe-area-inset-bottom));}
 @media (hover:none){
   :root[data-theme] .card:hover{transform:none;border-color:var(--line);box-shadow:var(--card-shadow);}
   :root[data-theme] .hdr-btn:hover{color:var(--dim);border-color:var(--line);box-shadow:none;}
-  .mq-star:hover{transform:none;}
   .help-btn{display:none !important;}   /* keyboard shortcuts: 🔑 › ⌨️ คีย์ลัด & ท่าทาง */
 }
 :root[data-theme] .card:active{transform:scale(.97);transition:transform .08s;}
@@ -1634,6 +1944,51 @@ html.wp-sky .space-sky::after{opacity:1;}
 .tk-err .acts{grid-column:1/-1;margin-top:6px;}
 .tk-err .btn{min-height:40px;}
 @media(prefers-reduced-motion:reduce){.space-sky::after{transition:none;}.src-seg .thunk,.ni-flash,.tk-cover,.got,.flipbook i,.nf-chap.chap-in{animation:none;}}
+
+/* ==================== 🧩 Parry UI Kit: the app's colours (both themes) and sizes ==================== */
+:root,:root[data-theme]{--pk-accent:var(--mint);--pk-on-accent:var(--on-grad);--pk-danger:var(--overdue);--pk-on-danger:var(--on-grad);
+  --pk-surface:var(--s1);--pk-raised:var(--s2);--pk-ink:var(--text);--pk-muted:var(--mute);--pk-line:var(--bd);--pk-rail:var(--bd2);--pk-shadow:var(--sh-shadow);}
+.pk-rating{--pk-accent:var(--gold);}
+.pk-like{--pk-accent:var(--wk-now);}   /* ❤️ pink, like the card heart */
+/* tabs. Wider than 560px: the kit's sliding leaf is the app's gradient pill (5 equal columns).
+   Its two faces keep the gradient the right way round while it flips; the new label turns light as the pill lands. */
+:root[data-theme] .tabs-seg.pk-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;flex-shrink:0;}   /* never squeezed: the search box gives way */
+body:not(.editor) .tabs-seg.pk-tabs{--n:2 !important;}   /* 🔔 💡 🔖 are hidden until unlocked */
+.tabs-seg .pk-tabs-leaf{border-radius:999px;box-shadow:var(--grad-glow);transform-style:preserve-3d;}
+.tabs-seg .pk-tabs-leaf::before,.tabs-seg .pk-tabs-leaf::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--grad);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+.tabs-seg .pk-tabs-leaf::after{transform:rotateY(180deg);}
+:root[data-theme] .tabs-seg .nav-tab.active{background:none;box-shadow:none;transition:color .16s .26s,opacity .25s;}
+.tabs-seg .nf-badge{position:absolute;top:1px;right:3px;}   /* on the corner, so 🔔 isn't wider than the others */
+@media(min-width:561px) and (max-width:749px){   /* 5 labelled columns fit from ~740px */
+  :root[data-theme] .tabs-seg .nav-tab .nt-lbl{display:none;}
+  :root[data-theme] .tabs-seg .nav-tab .ic-svg{margin-right:0;}
+}
+/* phones: as before the kit — tabs as wide as their content, the active one shows its name on the gradient pill */
+@media(max-width:560px){
+  :root[data-theme] .tabs-seg.pk-tabs{grid-auto-columns:auto;}
+  .tabs-seg .pk-tabs-leaf{display:none;}
+  :root[data-theme] .tabs-seg .nav-tab{min-width:36px;}
+  :root[data-theme] .tabs-seg .nav-tab.active{background:var(--grad);box-shadow:var(--grad-glow);transition:none;}
+  .tabs-seg .nf-badge{position:static;}
+}
+/* ดาว + ล้าง + ❤️ (popup and form) */
+.mq-sr{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 8px;min-width:0;}   /* ล้าง + ❤️ line up with the pebbles, not the word under them */
+.mq-sr .pk-rating label{width:38px;}
+.mq-top{align-items:flex-start;}
+.mq-top .mq-lbl{line-height:44px;}
+.mq-clear{min-height:44px;min-width:48px;}
+.mq-sr .pk-like{flex:none;margin-top:-2px;}
+/* tags: chips box + the tags you already use below it */
+.f-row .pk-chips,:root[data-theme] .f-row .pk-chips{max-width:none;background:var(--input-bg);border-color:var(--line2);}
+.f-row .pk-chips input,:root[data-theme] .f-row .pk-chips input{width:auto;height:36px;padding:0 5px;border:0;border-radius:0;background:none;}
+.pk-chip{min-height:36px;}
+.pk-chip button{width:36px;height:36px;}
+#form-card .tagpick{min-height:36px;min-width:36px;}
+#f-tagvar:empty{display:none;}
+.f-row .pk-chips + .f-tag-picker{margin-top:4px;}
+/* ❤️ on a card: read-only, on the cover under the ★ badge (no layout shift, clear of the fixed ? and ↑ buttons) */
+.card-fav{position:absolute;right:8px;top:30px;z-index:2;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--edit-bg);border:1px solid var(--line2);font-size:.7rem;line-height:1;pointer-events:none;}
 </style>
 <script>
 /* Theme: "dark" = 🌌 space (the default look), "light" = original mint.
@@ -1671,12 +2026,12 @@ html.wp-sky .space-sky::after{opacity:1;}
   </header>
 
   <div class="nav-tabs">
-    <div class="tabs-seg">
-      <button class="nav-tab active" data-tab="all" onclick="switchTab('all')" aria-label="นิยาย"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg><span class="nt-lbl">นิยาย</span></button>
-      <button class="nav-tab stats-tab icon-tab" data-tab="stats" onclick="switchTab('stats')" aria-label="สถิติ"><span class="ic-emoji">📈</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nt-lbl"> สถิติ</span></button>
-      <button class="nav-tab notify-tab icon-tab" data-tab="notify" onclick="switchTab('notify')" aria-label="แจ้งเตือน"><span class="ic-emoji">🔔</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="nt-lbl"> แจ้งเตือน</span></button>
-      <button class="nav-tab suggest-tab icon-tab" data-tab="suggest" onclick="switchTab('suggest')" aria-label="แนะนำ"><span class="ic-emoji">💡</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="nt-lbl"> แนะนำ</span></button>
-      <button class="nav-tab suggest-tab bm-tab icon-tab" data-tab="bookmarks" onclick="switchTab('bookmarks')" aria-label="บุ๊กมาร์ก"><span class="ic-emoji">🔖</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="nt-lbl"> บุ๊กมาร์ก</span></button>
+    <div class="tabs-seg pk-tabs" aria-label="มุมมอง">
+      <button class="nav-tab active" data-tab="all" type="button" aria-label="นิยาย"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg><span class="nt-lbl">นิยาย</span></button>
+      <button class="nav-tab stats-tab icon-tab" data-tab="stats" type="button" aria-label="สถิติ"><span class="ic-emoji">📈</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nt-lbl"> สถิติ</span></button>
+      <button class="nav-tab notify-tab icon-tab" data-tab="notify" type="button" aria-label="แจ้งเตือน"><span class="ic-emoji">🔔</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg><span class="nt-lbl"> แจ้งเตือน</span></button>
+      <button class="nav-tab suggest-tab icon-tab" data-tab="suggest" type="button" aria-label="แนะนำ"><span class="ic-emoji">💡</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="nt-lbl"> แนะนำ</span></button>
+      <button class="nav-tab suggest-tab bm-tab icon-tab" data-tab="bookmarks" type="button" aria-label="บุ๊กมาร์ก"><span class="ic-emoji">🔖</span><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="nt-lbl"> บุ๊กมาร์ก</span></button>
     </div>
     <button class="search-open" id="search-open" onclick="searchOpen()" aria-label="ค้นหา" title="ค้นหา">🔍</button>
     <div class="search-box">
@@ -1750,22 +2105,18 @@ html.wp-sky .space-sky::after{opacity:1;}
     </div><div class="f-right">
     <div class="f-row"><div class="f-lab"><label for="f-title">ชื่อเรื่อง *</label><span id="fx-title"></span></div><input type="text" id="f-title" oninput="formDupHint();niMarks()">
       <div class="f-dup" id="f-dup"></div></div>
-    <div class="f-two">
-      <div class="f-row"><label for="f-star">ดาว</label>
-        <select id="f-star"><option value="0">— ไม่มี —</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select>
-      </div>
-      <div class="f-row"><div class="f-lab"><label for="f-progress">📖 อ่านถึง</label><span id="fx-prog"></span></div><input type="text" id="f-progress" placeholder="เช่น ตอนที่ 25" title="เติมให้อัตโนมัติเมื่อกด ✓ เสร็จ ในแจ้งเตือน" oninput="niMarks()"></div>
+    <div class="f-row"><label>ดาว · เรื่องโปรด</label>
+      <div class="mq-sr"><div class="pk-rating" id="f-star" data-name="f-star" aria-label="ดาว" data-words="แย่,พอใช้,โอเค,ดี,ชอบมาก"></div><button type="button" class="btn btn-ghost btn-sm mq-clear" onclick="document.getElementById('f-star').pk.value=0" aria-label="ล้างดาว">ล้าง</button><button type="button" class="pk-like" id="f-fav" aria-pressed="false" aria-label="เรื่องโปรด"></button></div>
     </div>
+    <div class="f-row"><div class="f-lab"><label for="f-progress">📖 อ่านถึง</label><span id="fx-prog"></span></div><input type="text" id="f-progress" placeholder="เช่น ตอนที่ 25" title="เติมให้อัตโนมัติเมื่อกด ✓ เสร็จ ในแจ้งเตือน" oninput="niMarks()"></div>
     <div class="f-row"><label>สถานะการอ่าน</label>
       <div class="f-status-pick" id="f-status-pick"></div>
       <input type="hidden" id="f-status" value="">
     </div>
-    <div class="f-row"><div class="f-lab"><label>แท็ก (แตะเพื่อเลือก)</label><span id="fx-tags"></span></div>
-      <div class="f-tag-picker" id="f-tag-picker"></div>
-      <div class="f-tag-add">
-        <input type="text" id="f-newtag" placeholder="เพิ่มแท็กใหม่..." aria-label="เพิ่มแท็กใหม่" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewTag();}">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="addNewTag()">＋ เพิ่ม</button>
-      </div>
+    <div class="f-row"><div class="f-lab"><label>แท็ก (พิมพ์ หรือแตะด้านล่างเพื่อเลือก)</label><span id="fx-tags"></span></div>
+      <div class="pk-chips" id="f-chips" aria-label="แท็ก" data-placeholder="เพิ่มแท็ก"></div>
+      <div class="f-note" id="f-tagvar" aria-live="polite"></div>
+      <div class="f-tag-picker" id="f-tag-picker" role="group" aria-label="แท็กที่มี แตะเพื่อเพิ่มหรือเอาออก"></div>
       <div class="f-rwtags" id="f-rwtags"></div>
     </div>
     <div class="f-row"><div class="f-lab"><label for="f-summary">เรื่องย่อ</label><span id="fx-summary"></span></div><textarea id="f-summary" oninput="niMarks()"></textarea></div>
@@ -1924,6 +2275,15 @@ html.wp-sky .space-sky::after{opacity:1;}
 </div>
 
 <script>
+/* 🧩 Parry UI Kit (pasted in <head>): the markup above is here now */
+PK.init();
+const navTabNames = () => [...document.querySelectorAll('.tabs-seg .nav-tab')].map(t => t.dataset.tab);
+document.querySelector('.tabs-seg').addEventListener('pk:change', e => {
+  const seg = e.currentTarget, t = seg.querySelectorAll('.nav-tab')[e.detail.value];
+  if (!t.offsetWidth) { seg.pk.value = Math.max(0, navTabNames().indexOf(view)); return; }   // arrow keys onto a hidden tab (not unlocked): stay
+  switchTab(t.dataset.tab);
+});
+document.getElementById('f-chips').addEventListener('pk:change', e => chipsChanged(e.detail.value));
 // 🐷 wait mascot (หมูจ๊ะเอ๋). Tips: .ld-tip's CSS animation (3 s delay, 2.8 s loop) swaps the line — no timers to clear.
 const LDM = '<i class="ld-shadow"></i><div class="pk"><svg class="pig" viewBox="0 0 64 56"><path class="fur" d="M16 22 12 6 27 14Z"/><path class="fur" d="M48 22 52 6 37 14Z"/><ellipse class="fur" cx="32" cy="33" rx="20" ry="17"/><g class="ey"><ellipse class="ink" cx="24" cy="28" rx="1.9" ry="2.4"/><ellipse class="ink" cx="40" cy="28" rx="1.9" ry="2.4"/></g><ellipse class="ck" cx="18" cy="36" rx="3.2" ry="1.9"/><ellipse class="ck" cx="46" cy="36" rx="3.2" ry="1.9"/><g class="sn"><ellipse class="fur" cx="32" cy="37" rx="8" ry="5.5"/><ellipse class="sh" cx="32" cy="37" rx="8" ry="5.5"/><ellipse class="nos" cx="29" cy="37" rx="1.2" ry="1.9"/><ellipse class="nos" cx="35" cy="37" rx="1.2" ry="1.9"/></g></svg><i class="pk-edge"></i></div><i class="pk-puff">อู๊ด!</i>';
 const LD_SM = '<div class="ld ld-sm" aria-hidden="true">' + LDM + '</div>';
@@ -2084,6 +2444,7 @@ window.addEventListener('pageshow', onResume);
 function parseCSV(text) {
   const records = parseCSVRecords(text);
   const rows = [];
+  const favAt = (records[0] || []).map(h => h.trim()).indexOf('nv_fav');   // ❤️ only if that column is published
   // columns A–I only: 📖 progress and 📝 notes are private and come from the script (fromGas)
   for (let r = 1; r < records.length; r++) {   // r = 0 is the header row
     const cols = records[r];
@@ -2100,6 +2461,7 @@ function parseCSV(text) {
       star:    parseInt((cols[6] || '').trim(), 10) || 0,
       status:  normStatus(cols[7]),
       added:   normAdded(cols[8]),
+      fav:     favAt >= 0 ? favOf(cols[favAt]) : '',
       row:     r + 1,          // record index → 1-based sheet row
     });
   }
@@ -2130,6 +2492,8 @@ function parseCSVRecords(text) {
   return records;
 }
 
+/* ❤️ เรื่องโปรด: '1' or '' (a Sheets checkbox reads TRUE) */
+const favOf = v => /^(1|true)$/i.test(String(v == null ? '' : v).trim()) ? '1' : '';
 /* Map an Apps Script book object to the app's book shape */
 function fromGas(b) {
   return {
@@ -2146,6 +2510,7 @@ function fromGas(b) {
     progressAt: normAdded(b.progress_at),
     note:       String(b.note || '').trim(),
     finishedAt: normAdded(b.finished_at),
+    fav:     favOf(b.fav),
     row:     b.row,
   };
 }
@@ -2636,8 +3001,8 @@ function buildCard(b, idx) {
   const stHtml = (stMeta ? `<span class="st-pill ${stMeta.cls}">${stMeta.short || stMeta.label}</span>` : '') +
     (nw > 0 ? `<span class="new-badge">🆕 +${nw} ตอน</span>` : '');
   const picked = selMode && selRows.has(b.row);
-  return `<div class="card${picked ? ' picked' : ''}" role="button" tabindex="0" aria-label="${esc(b.title)}"${selMode ? ` data-i="${idx}"` : ''} onclick="${selMode ? `selToggle(${idx})` : `openModal(${idx})`}">
-    <div class="cover">${selMode ? '<span class="sel-ck">' + (picked ? '✓' : '') + '</span>' : ''}${coverHtml}<div class="nc" style="${ncStyle}">📖</div><button class="edit-btn" onclick="openEdit(${idx});event.stopPropagation();" title="แก้ไข">✎</button></div>
+  return `<div class="card${picked ? ' picked' : ''}" role="button" tabindex="0" aria-label="${esc(b.title)}${b.fav ? ' (เรื่องโปรด)' : ''}"${selMode ? ` data-i="${idx}"` : ''} onclick="${selMode ? `selToggle(${idx})` : `openModal(${idx})`}">
+    <div class="cover">${selMode ? '<span class="sel-ck">' + (picked ? '✓' : '') + '</span>' : ''}${coverHtml}<div class="nc" style="${ncStyle}">📖</div>${b.fav ? '<span class="card-fav" aria-hidden="true">❤️</span>' : ''}<button class="edit-btn" onclick="openEdit(${idx});event.stopPropagation();" title="แก้ไข">✎</button></div>
     <span class="src-badge ${esc(b.source)}">${srcHtml(b.source)}</span>${starHtml}
     <div class="card-body">
       <div class="title">${esc(b.title)}</div>
@@ -2683,6 +3048,8 @@ function switchTab(tab) {
   if (tab !== 'all' && selMode) selExit(true);
   if (tab !== 'all') svBackOn = false;
   document.querySelectorAll('.nav-tab, .tb').forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('active', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  const ti = navTabNames().indexOf(tab), seg = document.querySelector('.tabs-seg');
+  if (ti >= 0 && seg.pk) seg.pk.value = ti;   // setting it doesn't fire pk:change
   try { localStorage.setItem('lastTab', tab); } catch (e) {}
   document.getElementById('filter-btn').style.display = (tab === 'all') ? '' : 'none';
   setHeaderCompact(false);
@@ -3870,17 +4237,35 @@ function renderTagPicker() {
   const html = sorted.map(t =>
     `<button type="button" class="tagpick${formTags.has(t) ? ' active' : ''}" onclick="toggleFormTag('${jsq(t)}')">${esc(t)}</button>`
   ).join('');
-  document.getElementById('f-tag-picker').innerHTML = html || '<span class="f-note">ยังไม่มีแท็ก — เพิ่มด้านล่าง</span>';
+  document.getElementById('f-tag-picker').innerHTML = html || '<span class="f-note">ยังไม่มีแท็ก — พิมพ์ในช่องด้านบน</span>';
+  syncChips();
   if (typeof niRenderTags === 'function') niRenderTags();
 }
-function toggleFormTag(t) {
-  if (formTags.has(t)) formTags.delete(t); else formTags.add(t);
+/* the kit's chips show formTags; only chips that are new pop in. formTags stays the truth:
+   the chips can't hold "bl" next to "BL", so such a spelling is kept (and saved) and a note says so */
+let chipsShown = [];   // what the chips held after the last sync
+function syncChips() {
+  const el = document.getElementById('f-chips');
+  if (!el || !el.pk) return;
+  const want = [...formTags], had = new Set(el.pk.value.map(t => t.toLowerCase()));
+  if (JSON.stringify(want) !== JSON.stringify(el.pk.value)) {
+    el.pk.value = want;
+    el.querySelectorAll('.pk-chip').forEach(n => { if (had.has(n.firstChild.textContent.toLowerCase())) n.getAnimations().forEach(a => a.finish()); });
+  }
+  chipsShown = el.pk.value;
+  const kept = want.filter(t => chipsShown.indexOf(t) < 0);
+  document.getElementById('f-tagvar').textContent = kept.length ? 'มีแท็ก ' + kept.join(', ') + ' (ตัวพิมพ์ต่างกัน) เก็บไว้ให้แล้ว' : '';
+}
+/* chips changed by typing or ✕: apply only that change to formTags */
+function chipsChanged(now) {
+  const gone = new Set(chipsShown.filter(t => now.indexOf(t) < 0));
+  formTags = new Set([...formTags].filter(t => !gone.has(t)).concat(chipTags(now.filter(t => chipsShown.indexOf(t) < 0))));
   renderTagPicker();
 }
-function addNewTag() {
-  const inp = document.getElementById('f-newtag');
-  inp.value.split(/[,|]/).map(s => s.trim()).filter(Boolean).forEach(t => formTags.add(t));
-  inp.value = '';
+/* tags typed in the chips box: '|' separates tags in the Sheet, so it splits them here too */
+function chipTags(list) { return list.flatMap(t => String(t).split('|')).map(t => t.trim()).filter(Boolean); }
+function toggleFormTag(t) {
+  if (formTags.has(t)) formTags.delete(t); else formTags.add(t);
   renderTagPicker();
 }
 
@@ -4590,48 +4975,73 @@ function mebSearchUrl(b) {
 function renderModalQuick(b) {
   const wrap = document.getElementById('m-quick');
   if (!wrap) return;
-  const stars = [1, 2, 3, 4, 5].map(n =>
-    '<button class="mq-star' + (n <= (b.star || 0) ? ' on' : '') + '" onclick="quickStar(' + n + ')">★</button>'
-  ).join('');
-  const status = STATUS_ORDER.map(k =>
+  if (!wrap.querySelector('.pk-rating')) {
+    wrap.innerHTML =
+      '<div class="mq-row mq-top"><span class="mq-lbl">ดาว</span><div class="mq-sr"><div class="pk-rating" aria-label="ดาว" data-words="แย่,พอใช้,โอเค,ดี,ชอบมาก"></div>' +
+      '<button type="button" class="btn btn-ghost btn-sm mq-clear" onclick="quickStar(0)" aria-label="ล้างดาว">ล้าง</button>' +
+      '<button type="button" class="pk-like" aria-pressed="false" aria-label="เรื่องโปรด"></button></div></div>' +
+      '<div class="mq-row"><span class="mq-lbl">สถานะ</span><div class="mq-status"></div></div>';
+    PK.init(wrap);
+    wrap.querySelector('.pk-rating').addEventListener('pk:change', e => quickStar(e.detail.value));
+    wrap.querySelector('.pk-like').addEventListener('pk:change', e => { const x = mLive(); if (x) quickSave(x, 'fav', e.detail.value ? '1' : ''); });
+  }
+  wrap.querySelector('.pk-rating').pk.value = b.star || 0;
+  wrap.querySelector('.pk-like').pk.value = !!b.fav;
+  wrap.querySelector('.mq-status').innerHTML = STATUS_ORDER.map(k =>
     '<button class="mq-st ' + STATUS_META[k].cls + (b.status === k ? ' active' : '') + '" onclick="quickStatus(\'' + k + '\')">' + STATUS_META[k].label + '</button>'
   ).join('');
-  wrap.innerHTML =
-    '<div class="mq-row"><span class="mq-lbl">ดาว</span><div class="mq-stars">' + stars + '</div></div>' +
-    '<div class="mq-row"><span class="mq-lbl">สถานะ</span><div class="mq-status">' + status + '</div></div>';
 }
 function quickStar(n) {
-  const b = mLive(); if (b) quickSave(b, 'star', b.star === n ? 0 : n);
+  const b = mLive(); if (b) quickSave(b, 'star', n);
 }
 function quickStatus(k) {
   const b = mLive(); if (b) quickSave(b, 'status', b.status === k ? '' : k);
 }
+/* the popup + the list behind it, as b is now */
+function quickShow(b) {
+  if (mBook === b) {
+    renderModalQuick(b);
+    document.getElementById('m-stars').textContent = b.star > 0 ? '★'.repeat(b.star) + '☆'.repeat(5 - b.star) : '';
+  }
+  renderAll();
+}
+/* Taps that overlap (❤️ twice fast): the newest tap's answer decides; if it failed, the
+   newest value the script accepted is shown (or the one from before the taps). */
+const quickRuns = new Map();
 async function quickSave(b, field, value) {
   if (!isEditor()) return;
   const prev = b[field];
   if (prev === value) return;
-  const prevFin = b.finishedAt;
+  const key = field + '|' + b.row + '|' + b.title;
+  const q = quickRuns.get(key) || { n: 0, sent: 0, okAt: 0, ok: prev, okFin: b.finishedAt, err: null };
+  quickRuns.set(key, q);
+  const my = ++q.sent;
+  q.n++;
   b[field] = value;                     // optimistic
   if (field === 'status' && value === 'finished' && prev !== 'finished') b.finishedAt = todayYMD();   // 🏁 the server stamps it too
-  renderModalQuick(b);
-  document.getElementById('m-stars').textContent = b.star > 0 ? '★'.repeat(b.star) + '☆'.repeat(5 - b.star) : '';
+  quickShow(b);
   const msg = document.getElementById('m-quick-msg');
   msg.style.opacity = '1'; msg.textContent = 'กำลังบันทึก…';
   try {
-    await gasEdit(b, field === 'star' ? { star: value || 0 } : { status: value || '' }, { finishedAt: b.finishedAt });
-    saveLibCache();
-    renderAll();                        // reflect the change in the tab behind (only that tab)
-    msg.textContent = 'บันทึกแล้ว ✓';
-    setTimeout(() => { msg.style.opacity = '0'; }, 1500);
-    if (field === 'status') { const mb = document.getElementById('m-meb'); if (mb) { mb.style.display = (value === 'wishlist' || value === 'bought') && b.source !== 'wattpad' ? 'inline-block' : 'none'; mb.href = mebSearchUrl(b); } }
-    if (field === 'status' && value === 'bought') offerClearReminders(b.title);
-  } catch (err) {
-    [b, liveBook(b)].forEach(x => { if (x) { x[field] = prev; x.finishedAt = prevFin; } });   // rollback (also the copy a reload put on screen)
-    renderModalQuick(b);
-    document.getElementById('m-stars').textContent = b.star > 0 ? '★'.repeat(b.star) + '☆'.repeat(5 - b.star) : '';
+    if (field === 'fav' && !(await gasFavOK())) throw new Error(FAV_OLD);
+    await gasEdit(b, field === 'star' ? { star: value || 0 } : field === 'fav' ? { fav: value ? '1' : '' } : { status: value || '' }, { finishedAt: b.finishedAt });
+    if (my > q.okAt) { q.okAt = my; q.ok = value; q.okFin = b.finishedAt; }
+  } catch (err) { if (my === q.sent) q.err = err; }
+  if (--q.n) return;                    // a newer tap is still saving: its answer decides
+  quickRuns.delete(key);
+  if (b[field] !== q.ok) {              // rollback (also the copy a reload put on screen)
+    [b, liveBook(b)].forEach(x => { if (x) { x[field] = q.ok; x.finishedAt = q.okFin; } });
+    quickShow(b);
     msg.textContent = '';
-    alert(saveErr('บันทึกไม่ได้: ', err));
+    alert(saveErr('บันทึกไม่ได้: ', q.err || new Error('ลองใหม่อีกครั้ง')));
+    return;
   }
+  saveLibCache();
+  msg.textContent = 'บันทึกแล้ว ✓';
+  setTimeout(() => { msg.style.opacity = '0'; }, 1500);
+  const v = b[field];                   // = the newest tap's value
+  if (field === 'status') { const mb = document.getElementById('m-meb'); if (mb) { mb.style.display = (v === 'wishlist' || v === 'bought') && b.source !== 'wattpad' ? 'inline-block' : 'none'; mb.href = mebSearchUrl(b); } }
+  if (field === 'status' && v === 'bought') offerClearReminders(b.title);
 }
 
 /* Paste a copied link (e.g. from readawrite) into the URL field */
@@ -4891,12 +5301,12 @@ function openAdd() {
   document.getElementById('form-title').textContent = 'เพิ่มนิยาย';
   document.getElementById('f-title').value = '';
   formSrcUser = false; setFormSrc(activeSource || 'meb');
-  document.getElementById('f-star').value = '0';
+  document.getElementById('f-star').pk.value = 0;
+  document.getElementById('f-fav').pk.value = false;
   document.getElementById('f-status').value = activeStatus || '';
   renderStatusPick();
   formTags = new Set();
   renderTagPicker();
-  document.getElementById('f-newtag').value = '';
   document.getElementById('f-url').value = '';
   document.getElementById('f-summary').value = '';
   formMetaFill({ note: '', progress: '', finishedAt: '' });
@@ -4921,12 +5331,12 @@ function openEdit(idx) {   // idx = a card's list position; none = the popup's n
   document.getElementById('form-title').textContent = 'แก้ไขนิยาย';
   document.getElementById('f-title').value = b.title;
   formSrcUser = true; setFormSrc(srcOf(b.source));   // editing: a link only offers its own source
-  document.getElementById('f-star').value = String(b.star || 0);
+  document.getElementById('f-star').pk.value = b.star || 0;
+  document.getElementById('f-fav').pk.value = !!b.fav;
   document.getElementById('f-status').value = b.status || '';
   renderStatusPick();
   formTags = new Set(b.tags || []);
   renderTagPicker();
-  document.getElementById('f-newtag').value = '';
   document.getElementById('f-url').value = b.url || '';
   document.getElementById('f-summary').value = b.summary || '';
   formMetaFill(b);
@@ -5059,6 +5469,12 @@ async function gasPostWith(c, payload, once) {   // once: no automatic retries
    those, so an old copy on this device can't undo edits made elsewhere. An older Code.gs
    writes the whole row A–H, so it gets the whole row: the newest one from the script + the changes. */
 let gasCaps = {};   // what the deployed Code.gs can do; {} until its first 'list' answer (= treat as older)
+/* ❤️ An older Code.gs answers ok to an edit with fav and drops it, so only its caps can tell */
+const FAV_OLD = 'Code.gs ที่ใช้อยู่ยังบันทึก “เรื่องโปรด” ไม่ได้ — ให้อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)';
+async function gasFavOK() {
+  if (!gasCaps.fav) await gasGetBooks(true);   // caps may not have arrived yet (offline: that error is shown)
+  return !!gasCaps.fav;
+}
 const localEdits = [];   // saves from this device, so a list that left before one finished doesn't undo it on screen
 async function gasEdit(b, changes, setExtra) {
   let cur = b;
@@ -5070,7 +5486,7 @@ async function gasEdit(b, changes, setExtra) {
     const v = changes[k];
     if (k === 'tags') set.tags = String(v).split('|').map(t => t.trim()).filter(Boolean);
     else if (k === 'finished_at') set.finishedAt = v;
-    else if (/^(title|summary|url|source|star|status|cover|progress|note)$/.test(k)) set[k] = v;
+    else if (/^(title|summary|url|source|star|status|cover|progress|note|fav)$/.test(k)) set[k] = v;
   });
   const rec = { from: b.title, to: set.title || b.title, row: b.row, set: set, at: Date.now(), done: 0 };
   localEdits.push(rec);
@@ -5163,15 +5579,17 @@ function setSaving(on, msg, emoji) {
   }
 }
 
+const fStar = () => document.getElementById('f-star').pk.value;
+const fFav = () => document.getElementById('f-fav').pk.value ? '1' : '';
 function formFields() {
   return { title: fval('f-title').trim(), summary: fval('f-summary'), url: fval('f-url').trim(), tags: [...formTags].join('|'),
-    source: fval('f-source'), star: parseInt(fval('f-star'), 10) || 0, status: fval('f-status') };
+    source: fval('f-source'), star: fStar(), status: fval('f-status'), fav: fFav() };
 }
 async function saveForm() {
   const title = fval('f-title').trim();
   if (!title) { alert('กรุณาใส่ชื่อเรื่อง'); return; }
-  const nt = document.getElementById('f-newtag');
-  if (nt && nt.value.trim()) { nt.value.split(/[,|]/).map(s => s.trim()).filter(Boolean).forEach(t => formTags.add(t)); nt.value = ''; }
+  const nt = document.querySelector('#f-chips input');   // typed but not added yet (iPhone: tapping บันทึก doesn't leave the box)
+  if (nt && nt.value.trim()) { chipTags(nt.value.split(/[,，\n]/)).forEach(t => formTags.add(t)); nt.value = ''; renderTagPicker(); }
   const payload = {
     action: formMode,
     title: title,
@@ -5179,8 +5597,9 @@ async function saveForm() {
     url: fval('f-url').trim(),
     tags: [...formTags].join('|'),
     source: fval('f-source'),
-    star: parseInt(fval('f-star'), 10) || 0,
+    star: fStar(),
     status: fval('f-status'),
+    fav: fFav(),
     cover: formCover,
     progress: fval('f-progress').trim(),
     note: fval('f-note').trim()
@@ -5205,6 +5624,8 @@ async function saveForm() {
 
   setSaving(true, 'กำลังบันทึก', '💾');
   try {
+    let favLost = false;   // ❤️ changed, but this Code.gs can't save it: the rest is saved, then it says so
+    if ((formMode === 'edit' ? payload.fav !== undefined : payload.fav) && !(await gasFavOK())) { favLost = true; delete payload.fav; }
     const fileEl = document.getElementById('f-image');
     if (fileEl.files && fileEl.files[0]) {
       setSaving(true, 'กำลังอัปโหลดรูป', '📤');
@@ -5219,6 +5640,7 @@ async function saveForm() {
     if (payload.action === 'add' && activeSource && activeSource !== payload.source) activeSource = null;   // never hide the novel you just added
     const metaChanged = (payload.progress || payload.note) && (!before || before.progress !== payload.progress || before.note !== payload.note);
     if (metaChanged && res && typeof res === 'object' && !res.meta && !res.verified) alert('บันทึกนิยายแล้ว แต่ “อ่านถึง / โน้ต” ยังไม่ถูกบันทึก\nให้อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)');
+    if (favLost) alert('บันทึกนิยายแล้ว แต่ “เรื่องโปรด” ยังไม่ถูกบันทึก\nให้อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)');
     setSaving(true, 'กำลังอัปเดต', '✨');
     await refreshFromGas();
     closeForm();
