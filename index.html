@@ -4397,12 +4397,13 @@ function twinSnap(b, meta) {
 const twinsOf = (list, b) => list.filter(x => x.title === b.title && samePin(x, b));
 /* sent only for a title that's in the library twice or more: a unique title's request is the same as before.
    Twins also send pin_snap (this copy) + pin_set (every copy, as this app sees them); was = this copy
-   from before a change already shown on screen. The script writes only if the Sheet still has exactly those. */
+   from before a change already shown on screen: a copy of the novel, made into a snapshot only here, when the
+   script's caps are known (❤️ is in it or not, the same for every copy). The script writes only if the Sheet still has exactly those. */
 function pinFor(b, was) {
   if (allBooks.filter(x => x.title === b.title).length < 2) return {};
   const p = pinOf(b), tw = twinsOf(allBooks, b);
   if (tw.length < 2) return p;
-  const meta = b.progress !== undefined, snap = was || twinSnap(b, meta);
+  const meta = b.progress !== undefined, snap = twinSnap(was || b, meta);
   let i = tw.indexOf(b);
   if (i < 0) i = tw.findIndex(x => x.row === b.row);
   return Object.assign(p, { pin_snap: snap, pin_set: tw.map((x, j) => j === i ? snap : twinSnap(x, meta)) });
@@ -4882,7 +4883,7 @@ async function bmProgress(item) {
   const nu = chNum(item.chapter), cur = chNum(b.progress);
   if (nu && cur && nu < cur) return;
   const progress = fmtCh(item.chapter), at = todayYMD();
-  const prev = { progress: b.progress, progressAt: b.progressAt }, was = twinSnap(b);
+  const prev = { progress: b.progress, progressAt: b.progressAt }, was = Object.assign({}, b);
   b.progress = progress; b.progressAt = at;
   try {
     const res = await libPost(b, { action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at }, null, null, was);
@@ -5090,7 +5091,7 @@ async function quickSave(b, field, value) {
   if (!isEditor()) return;
   const prev = b[field];
   if (prev === value) return;
-  const was = twinSnap(b);              // this copy before the change (twins: the script checks it's still that)
+  const was = Object.assign({}, b);     // this copy before the change (twins: the script checks it's still that)
   const key = field + '|' + b.row + '|' + b.title;
   const q = quickRuns.get(key) || { n: 0, sent: 0, okAt: 0, ok: prev, okFin: b.finishedAt, err: null, reloaded: false };
   quickRuns.set(key, q);
@@ -5555,7 +5556,7 @@ async function gasFavOK() {
   return !!gasCaps.fav;
 }
 const localEdits = [];   // saves from this device, so a list that left before one finished doesn't undo it on screen
-async function gasEdit(b, changes, setExtra, was) {   // was: b before a change already on screen (twinSnap)
+async function gasEdit(b, changes, setExtra, was) {   // was: a copy of b from before a change already on screen
   let cur = b;
   if (!gasCaps.patch) { try { cur = sameIn((await gasGetBooks(true)).map(fromGas), b) || b; } catch (e) {} }
   const full = gasCaps.patch ? {} : { title: cur.title, summary: cur.summary, url: cur.url, tags: (cur.tags || []).join('|'),
@@ -5704,7 +5705,10 @@ async function saveForm() {
   const title = fval('f-title').trim();
   if (!title) { alert('กรุณาใส่ชื่อเรื่อง'); return; }
   const nt = document.querySelector('#f-chips input');   // typed but not added yet (iPhone: tapping บันทึก doesn't leave the box)
-  if (nt && nt.value.trim()) { chipTags(nt.value.split(/[,，\n]/)).forEach(t => formTags.add(t)); nt.value = ''; renderTagPicker(); }
+  if (nt && nt.value.trim()) {   // …except a spelling the chips refused ("bl" while "BL" is there)
+    const held = new Set([...formTags].map(t => t.toLowerCase()));
+    chipTags(nt.value.split(/[,，\n]/)).forEach(t => { if (!held.has(t.toLowerCase())) formTags.add(t); }); nt.value = ''; renderTagPicker();
+  }
   const payload = {
     action: formMode,
     title: title,
@@ -5836,7 +5840,7 @@ async function recordProgress(r) {
   const chap = c && c.status === 'ok' ? linkChap(r.url, c.title, r.title) : '';
   const progress = chap || b.progress || '';
   const at = todayYMD();
-  const prev = { progress: b.progress, progressAt: b.progressAt }, was = twinSnap(b);
+  const prev = { progress: b.progress, progressAt: b.progressAt }, was = Object.assign({}, b);
   b.progress = progress; b.progressAt = at;   // optimistic
   try {
     const res = await libPost(b, { action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at }, null, null, was);
