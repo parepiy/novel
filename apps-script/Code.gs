@@ -215,7 +215,7 @@ const NO_LOCK = { list: 1, remind_list: 1, push_pull: 1, sg_state: 1, cw_state: 
 const BUSY = 'busy: มีการบันทึกอื่นกำลังทำงานอยู่ — ลองใหม่อีกครั้ง';
 // What this script can do, so a newer app knows (an older script doesn't send it):
 // patch = edit writes only the fields sent · rid = a resent request (same rid) isn't run twice · claim = remind_claim
-const CAPS = { patch: 1, rid: 1, claim: 1 };
+const CAPS = { patch: 1, rid: 1, claim: 1, pin: 1 };   // pin: writes take pin_url / pin_source (keyRow_)
 function doPost(e) {
   let action = '', rid = '';
   try { const p = JSON.parse(e.postData.contents); action = String(p.action || ''); rid = String(p.rid || ''); } catch (x) {}
@@ -235,20 +235,95 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
-// the row of a novel for edit / delete: the row the app sent, if that novel is still there.
-// Rows shift when a novel is added or deleted on another device; then the novel is found
-// by its title (only when exactly one row has it), never a different novel.
-function rowFor_(sh, row, expect) {
+// Which row is this novel? Rows shift when a novel is deleted on another device, and one title
+// can be in the library twice (e.g. a MEB and a RAW copy) — then the title alone can't say which.
+// The app sends the row it knows + the title, and (this app version on) the novel's link + source
+// (pin_url / pin_source), which tell two copies apart. Exactly ONE row must be that novel, else
+// nothing is written (row_moved): never the first row with that title, never both copies.
+// keys = columns A..E of the library tab (row 1 = header), read once per request (readKeys_).
+const ROW_GONE = 'row_moved: ไม่พบเรื่องนี้ในชีตแล้ว (อาจถูกลบจากอีกเครื่อง) — โหลดใหม่แล้วลองอีกครั้ง';
+const ROW_CHANGED = 'row_moved: ลิงก์หรือแหล่งของเรื่องนี้ถูกแก้จากอีกเครื่อง — โหลดใหม่แล้วลองอีกครั้ง';
+const ROW_MANY = 'row_moved: มีหลายเรื่องชื่อนี้ — แยกไม่ออกว่าเป็นเรื่องไหน จึงยังไม่ได้บันทึก (โหลดแอปใหม่ให้เป็นเวอร์ชันล่าสุด แล้วลองอีกครั้ง)';
+const ROW_TWINS = 'row_moved: มีเรื่องนี้ซ้ำกันหลายแถว (ชื่อ ลิงก์ และแหล่งเดียวกัน) — แยกไม่ออกว่าเป็นแถวไหน จึงยังไม่ได้บันทึก โหลดใหม่แล้วลองอีกครั้ง';
+const ROW_HIDDEN = 'row_moved: มีเรื่องนี้ซ้ำกันหลายแถว แต่ต่างกันในช่องที่แอปไม่ได้แสดง — แยกไม่ออกว่าเป็นแถวไหน จึงยังไม่ได้บันทึก (แก้ในชีตโดยตรง)';
+const ROW_SNAP = 'row_moved: เรื่องนี้มีหลายแถวที่ซ้ำกัน และมีแถวหนึ่งถูกแก้หรือลบจากอีกเครื่อง — โหลดใหม่แล้ว ลองอีกครั้ง';
+function readKeys_(sh) { return sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 5).getValues(); }
+function keyRow_(keys, row, title, url, source, tw, sh) {
+  const want = String(title == null ? '' : title).trim();
+  const src = v => String(v == null ? '' : v).trim().toLowerCase() || 'meb';
+  row = parseInt(row, 10) || 0;
+  let hits = [];
+  if (want) for (let i = 1; i < keys.length; i++) if (String(keys[i][0]).trim() === want) hits.push(i + 1);
+  const titled = hits.length;
+  if (url !== undefined && url !== null) {   // link + source must match too
+    const u = String(url).trim(), s = src(source);
+    hits = hits.filter(r => String(keys[r - 1][2]).trim() === u && src(keys[r - 1][4]) === s);
+  } else if (hits.length > 1) return { error: ROW_MANY };   // an older app: can't tell the copies apart
+  if (tw && tw.snap && hits.length) return twinRow_(sh, hits, row, tw);   // the app sees 2+ exact copies (twins)
+  if (hits.length === 1) return hits[0] === row ? { row: row } : { row: hits[0], moved: true };
+  return { error: hits.length ? ROW_TWINS : titled ? ROW_CHANGED : ROW_GONE };
+}
+// the row of a novel for edit / delete (a unique title that moved is still found by its title)
+function rowFor_(sh, row, expect, url, source, tw) {
   row = parseInt(row, 10);
   if (!row || row < 2) return { error: 'bad row' };
-  if (expect === undefined || expect === null) return { row: row };   // an older app: as before
-  const want = String(expect).trim();
-  if (row <= sh.getLastRow() && String(sh.getRange(row, 1).getValue()).trim() === want) return { row: row };
-  const titles = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues();
-  const hits = [];
-  for (let i = 1; i < titles.length; i++) if (String(titles[i][0]).trim() === want) hits.push(i + 1);
-  if (hits.length === 1) return { row: hits[0], moved: true };
-  return { error: hits.length ? 'row_moved: มีหลายเรื่องชื่อนี้ — โหลดใหม่แล้วลองอีกครั้ง' : 'row_moved: ไม่พบเรื่องนี้ในชีตแล้ว (อาจถูกลบจากอีกเครื่อง) — โหลดใหม่แล้วลองอีกครั้ง' };
+  if (expect === undefined || expect === null) return { row: row };   // a very old app: as before
+  return keyRow_(readKeys_(sh), row, expect, url, source, tw, sh);
+}
+
+// Exact twins: 2+ rows with the same title + link + source (e.g. a novel added twice). The app then also
+// sends pin_snap = that copy as it sees it (every field it shows, incl. the date added in column I, which
+// is the third key) and pin_set = every such copy as it sees them (snapOf_ / twinSnap in the app: same
+// normalising on both sides). Written only when the copies in the Sheet are exactly the ones the app saw;
+// then the row equal to pin_snap. Copies equal in EVERY column are interchangeable: exactly one of them
+// (the row sent if it's one of them, else the first) — never both. A resend after the first write no
+// longer finds the set the app saw (one copy changed / is gone): refused, so it can't land on the other copy.
+const twin_ = o => o && o.pin_snap ? { snap: o.pin_snap, set: o.pin_set } : null;
+const STATUS_ALIAS_ = { reading: 'reading', finished: 'finished', dropped: 'dropped', read: 'finished', done: 'finished',
+  complete: 'finished', completed: 'finished', drop: 'dropped', abandoned: 'dropped', 'กำลังอ่าน': 'reading', 'อ่านจบ': 'finished',
+  'จบ': 'finished', 'เลิกอ่าน': 'dropped', 'ดรอป': 'dropped', wishlist: 'wishlist', wish: 'wishlist', want: 'wishlist',
+  'want to buy': 'wishlist', 'อยากซื้อ': 'wishlist', bought: 'bought', owned: 'bought', purchased: 'bought', 'ซื้อแล้ว': 'bought' };
+function normDay_(v) {   // = normAdded in the app
+  const s = String(v == null ? '' : v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), y, mo, dd;
+  if (m) { y = +m[1]; mo = +m[2]; dd = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) { dd = +m[1]; mo = +m[2]; y = +m[3]; }
+  else return '';
+  if (y > 2400) y -= 543;
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return '';
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+}
+function snapOf_(v, mc, ks) {   // a row as the app sees it (readAll_ + fromGas), only the fields in ks, in that order
+  const meta = k => mc[k] ? cellText_(v[mc[k] - 1]) : '';
+  const st = String(v[7] || '').trim();
+  const all = { summary: String(v[1] || '').replace(/\r\n?/g, '\n').trim(), tags: splitTags_(v[3]).join('|'), cover: String(v[5] || '').trim(),
+    star: parseInt(v[6], 10) || 0, status: st ? STATUS_ALIAS_[st.toLowerCase()] || STATUS_ALIAS_[st] || '' : '', added: normDay_(addedText_(v[8])),
+    progress: meta('progress').trim(), progress_at: normDay_(meta('progress_at')), note: meta('note').trim(), finished_at: normDay_(meta('finished_at')) };
+  const o = {};
+  ks.forEach(k => { o[k] = k in all ? all[k] : null; });
+  return JSON.stringify(o);
+}
+function rawKey_(v) {   // a whole row, every column, for "equal in every column" (a date by its day, as shown; a picture by its link, else never equal)
+  return v.map(c => {
+    if (c instanceof Date) return 's' + addedText_(c);
+    if (c && typeof c === 'object') { let id = ''; ['getUrl', 'getContentUrl'].forEach(f => { try { id = id || (c[f] && c[f]()) || ''; } catch (e) {} }); return 'o' + (id || Math.random()); }
+    return 's' + String(c == null ? '' : c);
+  }).join('\u0001');
+}
+function twinRow_(sh, hits, row, tw) {   // tw.taken: rows already chosen in this request (☑️ both copies)
+  let want, set;
+  try { want = JSON.parse(tw.snap); set = (Array.isArray(tw.set) ? tw.set : []).map(x => JSON.stringify(JSON.parse(x))); } catch (e) { return { error: ROW_SNAP }; }
+  const ks = Object.keys(want), snap = JSON.stringify(want), mc = metaCols_(sh, false), w = Math.max(9, sh.getLastColumn());
+  const vals = hits.map(r => sh.getRange(r, 1, 1, w).getValues()[0]);
+  const snaps = vals.map(v => snapOf_(v, mc, ks));
+  if (snaps.slice().sort().join('\n') !== set.sort().join('\n')) return { error: ROW_SNAP };   // a copy changed / added / deleted since
+  const m = [];
+  snaps.forEach((x, i) => { if (x === snap) m.push(i); });
+  if (m.length > 1 && m.some(i => rawKey_(vals[i]) !== rawKey_(vals[m[0]]))) return { error: ROW_HIDDEN };
+  const free = m.map(i => hits[i]).filter(r => !tw.taken || tw.taken.indexOf(r) < 0);
+  if (!free.length) return { error: ROW_SNAP };
+  const pick = free.indexOf(row) >= 0 ? row : free[0];
+  return { row: pick, moved: pick !== row, twin: true };
 }
 
 function doPost_(e) {
@@ -310,7 +385,7 @@ function doPost_(e) {
     }
 
     if (action === 'edit') {
-      const at = rowFor_(sh, d.row, d.expect_title);
+      const at = rowFor_(sh, d.row, d.expect_title, d.pin_url, d.pin_source, twin_(d));
       if (at.error) return json_({ ok: false, error: at.error });
       const row = at.row;
       // only the fields the app sent are written (a ★ tap sends just the star), so an
@@ -331,24 +406,16 @@ function doPost_(e) {
       return json_({ ok: true, row: row, moved: !!at.moved, cover: cover, meta: true, patch: true });
     }
 
-    // 📖 "read up to": set after ✓ เสร็จ on a reminder. The title must still be on
-    // that row (rows shift when a novel is deleted), otherwise it is found by title.
+    // 📖 "read up to": set after ✓ เสร็จ on a reminder or a new 🔖 — on that novel's row (keyRow_)
     if (action === 'progress') {
-      let row = parseInt(d.row, 10);
-      const want = String(d.title || '').trim();
-      const at = row >= 2 ? String(sh.getRange(row, 1).getValue()).trim() : '';
-      if (!want || at !== want) {
-        const titles = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
-        row = 0;
-        for (let i = 1; i < titles.length; i++) if (String(titles[i][0]).trim() === want) { row = i + 1; break; }
-      }
-      if (!row) return json_({ ok: false, error: 'not found' });
-      metaSet_(sh, row, { progress: d.progress, progress_at: d.progress_at });
-      return json_({ ok: true, row: row });
+      const at = keyRow_(readKeys_(sh), d.row, d.title, d.pin_url, d.pin_source, twin_(d), sh);
+      if (at.error) return json_({ ok: false, error: at.error });
+      metaSet_(sh, at.row, { progress: d.progress, progress_at: d.progress_at });
+      return json_({ ok: true, row: at.row, moved: !!at.moved });
     }
 
     if (action === 'delete') {
-      const at = rowFor_(sh, d.row, d.expect_title);
+      const at = rowFor_(sh, d.row, d.expect_title, d.pin_url, d.pin_source, twin_(d));
       if (at.error) return json_({ ok: false, error: at.error });
       sh.deleteRow(at.row);
       return json_({ ok: true, row: at.row, moved: !!at.moved });
@@ -875,15 +942,6 @@ function bkCell_(v) {
   return v;
 }
 
-// the library row of a novel: the given row if the title is still there, otherwise found by title
-function libRow_(titles, row, title) {
-  const want = String(title || '').trim();
-  if (!want) return 0;
-  row = parseInt(row, 10) || 0;
-  if (row >= 2 && row <= titles.length && String(titles[row - 1][0]).trim() === want) return row;
-  for (let i = 1; i < titles.length; i++) if (String(titles[i][0]).trim() === want) return i + 1;
-  return 0;
-}
 function splitTags_(s) { return String(s == null ? '' : s).split('|').map(t => t.trim()).filter(Boolean); }
 
 function toolsRouter_(action, d) {
@@ -935,9 +993,11 @@ function toolsRouter_(action, d) {
       if (keep[c]) {
         // each picture goes with its novel (found by title), so pictures don't end up beside the wrong novel
         try {
-          const pic = {};
-          cur.forEach((r, i) => { const t = String(r[0] || '').trim(), v = r[c - 1]; if (i && t && v && typeof v === 'object' && !(v instanceof Date) && !pic[t]) pic[t] = v; });
-          const col = rows.slice(1).map(r => [pic[String(r[0] || '').replace(/^'/, '').trim()] || '']);
+          // (a title in the library twice: by title + link, so each copy keeps its own picture)
+          const pic = {}, n = {}, tk = r => String(r[0] || '').replace(/^'/, '').trim(), uk = r => tk(r) + '\n' + String(r[2] || '').replace(/^'/, '').trim();
+          cur.forEach((r, i) => { const t = tk(r); if (i && t) n[t] = (n[t] || 0) + 1; });
+          cur.forEach((r, i) => { const t = tk(r), v = r[c - 1]; if (i && t && v && typeof v === 'object' && !(v instanceof Date)) { if (!pic[uk(r)]) pic[uk(r)] = v; if (n[t] === 1) pic[t] = v; } });
+          const col = rows.slice(1).map(r => [pic[uk(r)] || pic[tk(r)] || '']);
           if (col.length) sh.getRange(2, c, col.length, 1).setValues(col);
           if (lastRow > rows.length) sh.getRange(rows.length + 1, c, lastRow - rows.length, 1).clearContent();
           moved++;
@@ -976,17 +1036,26 @@ function toolsRouter_(action, d) {
     return json_({ ok: true, changed: changed });
   }
 
-  // ☑️ many novels at once: items = [{row, title}]; status and/or add_tags / remove_tags
+  // ☑️ many novels at once: items = [{row, title, pin_url, pin_source}]; status and/or add_tags / remove_tags.
+  // Each novel's row as in keyRow_; one that can't be told for sure is left out and listed in refused.
   if (action === 'bulk_edit') {
     const sh = getSheet_();
-    const titles = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues();
+    const keys = readKeys_(sh);
     const add = (Array.isArray(d.add_tags) ? d.add_tags : []).map(t => String(t || '').trim()).filter(Boolean);
     const rem = (Array.isArray(d.remove_tags) ? d.remove_tags : []).map(t => String(t || '').trim()).filter(Boolean);
     const setStatus = typeof d.status === 'string';
-    let changed = 0, missing = 0;
-    (Array.isArray(d.items) ? d.items : []).forEach(it => {
-      const row = libRow_(titles, it.row, it.title);
-      if (!row) { missing++; return; }
+    let changed = 0;
+    const refused = [];
+    const taken = [];   // every novel's row first (twins: compared as they are before this request), then the writes
+    (Array.isArray(d.items) ? d.items : []).map(it => {
+      const tw = twin_(it);
+      if (tw) tw.taken = taken;
+      const at = keyRow_(keys, it.row, it.title, it.pin_url, it.pin_source, tw, sh);
+      if (at.error) { refused.push({ row: it.row, title: String(it.title || ''), error: at.error }); return 0; }
+      taken.push(at.row);
+      return at.row;
+    }).forEach(row => {
+      if (!row) return;
       if (add.length || rem.length) {
         const tags = splitTags_(sh.getRange(row, 4).getValue()).filter(t => rem.indexOf(t) < 0);
         add.forEach(t => { if (tags.indexOf(t) < 0) tags.push(t); });
@@ -999,17 +1068,21 @@ function toolsRouter_(action, d) {
       }
       changed++;
     });
-    return json_({ ok: true, changed: changed, missing: missing });
+    return json_({ ok: true, changed: changed, missing: refused.length, refused: refused });
   }
 
-  // ☑️ delete many novels. Only rows that still hold that title are deleted (bottom first, so rows don't shift).
+  // ☑️ delete many novels. Only a novel still on the row the app sent, and surely that novel
+  // (keyRow_: never the other copy of the same title), is deleted (bottom first, so rows don't shift).
   if (action === 'bulk_delete') {
     const sh = getSheet_();
-    const titles = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues();
+    const keys = readKeys_(sh);
     const rows = [];
     (Array.isArray(d.items) ? d.items : []).forEach(it => {
-      const row = parseInt(it.row, 10) || 0;
-      if (row >= 2 && row <= titles.length && String(titles[row - 1][0]).trim() === String(it.title || '').trim() && rows.indexOf(row) < 0) rows.push(row);
+      const row = parseInt(it.row, 10) || 0, tw = twin_(it);
+      if (tw) tw.taken = rows;   // ☑️ both copies of a twin: two different rows
+      const at = keyRow_(keys, row, it.title, it.pin_url, it.pin_source, tw, sh);
+      // a twin is found by what's in it (twinRow_), so it may have moved; anything else: still on the row sent
+      if (row >= 2 && at.row && (at.twin || (at.row === row && !at.moved)) && rows.indexOf(at.row) < 0) rows.push(at.row);
     });
     rows.sort((a, b) => b - a).forEach(r => sh.deleteRow(r));
     return json_({ ok: true, deleted: rows.length });
@@ -1034,20 +1107,20 @@ function toolsRouter_(action, d) {
     const todo = [];
     vals.forEach((r, i) => {
       const title = String(r[0] || '').trim(), url = String(r[2] || '').trim(), cover = cellText_(r[5]).trim();
-      if (title && !cover && /^https?:\/\//i.test(url) && !hopeless(url)) todo.push({ row: i + 2, title: title, url: url });
+      if (title && !cover && /^https?:\/\//i.test(url) && !hopeless(url)) todo.push({ row: i + 2, title: title, url: url, source: r[4] });
     });
     const n = Math.min(Math.max(parseInt(d.limit, 10) || 8, 1), 15);
     const batch = todo.slice(0, n);
     const info = batch.length ? ltLookup_(batch.map(x => x.url)) : {};
     const filled = [];
-    withLock_(() => batch.forEach(x => {   // pages read without the lock: check the novel is still on that row, still without a cover
+    withLock_(() => { const keys = readKeys_(sh); batch.forEach(x => {   // pages read without the lock: find that novel again (keyRow_), still without a cover
       const img = info[x.url] && info[x.url].status === 'ok' ? info[x.url].image : '';
       if (!img) return;
-      const at = rowFor_(sh, x.row, x.title);
+      const at = keyRow_(keys, x.row, x.title, x.url, x.source);
       if (at.error || cellText_(sh.getRange(at.row, 6).getValue()).trim()) return;
       sh.getRange(at.row, 6).setValue(img);
       filled.push({ row: at.row, title: x.title, cover: img });
-    }));
+    }); });
     return json_({ ok: true, filled: filled, tried: batch.length, remaining: todo.length - batch.length });
   }
 
