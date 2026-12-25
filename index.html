@@ -2581,6 +2581,8 @@ async function refreshFromGas() {
     const before = JSON.stringify(prev);
     allBooks = books.map(fromGas);
     keepLocalEdits(askedAt);
+    // ☑️ picks rows: rows shift when a novel is deleted elsewhere, so keep picking the same novels
+    if (selRows.size) selRows = new Set([...selRows].map(r => prev.find(b => b.row === r)).map(b => b && sameIn(allBooks, b)).filter(Boolean).map(b => b.row));
     if (formMode === 'edit' && !formMeta.loaded && document.getElementById('form-bg').classList.contains('open')) formMetaFill(liveBook(formBook));
     // same as what was already on screen → don't redraw (covers would flicker)
     const cached = libCacheAt > 0, nBefore = prev.length;
@@ -2588,6 +2590,7 @@ async function refreshFromGas() {
     else saveLibCache();
     loadChapterWatch();
     loadBookmarks();
+    return true;
   } catch(e) {   // keep what's on screen; say so if it's the saved copy
     if (libCacheAt) { loadError = loadError || { msg: String(e.message || e) }; if (view === 'all') renderGrid(); }
   }
@@ -3327,6 +3330,35 @@ function sgFindInLibrary(x) {
   }) || null;
 }
 
+/* The library novel to write 📖 to from a reminder or a bookmark — never a guess (sgFindInLibrary
+   above is only for showing): the ReadAWrite id of the link; else the same name, and with two or more
+   novels of that name the one from the same place (the source, or the link's site); else a longer /
+   shorter name, only when exactly one novel fits. Still two or more → { many: true }, nothing is written. */
+const linkSrc = u => /wattpad\.com/i.test(u) ? 'wattpad' : /readawrite\.com/i.test(u) ? 'raw' : /mebmarket\.com|meb\.co/i.test(u) ? 'meb' : '';
+function libFind(name, hint) {
+  hint = hint || {};
+  const guid = String(hint.guid || '').toLowerCase();
+  if (guid.length >= 5) {
+    const g = allBooks.filter(b => /readawrite/i.test(b.url || '') && String(b.url).toLowerCase().indexOf('/a/' + guid) >= 0);
+    if (g.length === 1) return { book: g[0] };
+  }
+  const n = sgNormName(name);
+  if (!n) return { book: null };
+  let c = allBooks.filter(b => sgNormName(b.title) === n);
+  if (!c.length) {   // a longer / shorter name: only one novel, and never one that differs by a number ("… ภาค 2", "เล่ม 3")
+    c = allBooks.filter(b => { const bn = sgNormName(b.title), lo = bn.length > n.length ? bn : n, sh = lo === bn ? n : bn;
+      return bn && sh.length >= 6 && lo.indexOf(sh) >= 0 && !/\p{N}/u.test(lo.replace(sh, '')); });
+    return c.length === 1 ? { book: c[0] } : { book: null, many: c.length > 1 };
+  }
+  const src = hint.source || linkSrc(String(hint.url || ''));
+  if (c.length > 1 && src) { const s = c.filter(b => srcOf(b.source) === src); if (s.length) c = s; }
+  if (c.length > 1 && c.every(b => samePin(b, c[0]) && twinSnap(b) === twinSnap(c[0]))) c = [c[0]];   // twins alike in everything: either one (the script writes one)
+  return c.length === 1 ? { book: c[0] } : { book: null, many: c.length > 1 };
+}
+const LIB_TWINS = t => 'มี “' + t + '” ซ้ำกันหลายแถวในชีต (อาจเพิ่มจากอีกเครื่อง) — ยังไม่ได้บันทึก โหลดใหม่แล้วลองอีกครั้ง';
+const TWIN_CHANGED = 'เรื่องนี้มีหลายแถวที่ซ้ำกัน และมีแถวหนึ่งถูกแก้หรือลบจากอีกเครื่อง — โหลดใหม่แล้ว ลองอีกครั้ง';
+const LIB_MANY = t => 'มี “' + t + '” ในคลังมากกว่า 1 เรื่อง — แยกไม่ออกว่าเป็นเรื่องไหน จึงยังไม่ได้บันทึก “อ่านถึง”';
+
 function sgThaiDate(iso) {
   const d = new Date(iso);
   return isNaN(d) ? '' : d.getDate() + ' ' + TH_MON[d.getMonth()] + ' ' + d.getFullYear();
@@ -3968,7 +4000,7 @@ async function sgUnmark(x) {
     const b = allBooks.find(b => String(b.url || '') === lib.add.url && sgNormName(b.title) === sgNormName(lib.add.title));
     if (b) {
       setBusy(true, 'กำลังเอาออกจากคลัง');
-      try { await libDelete(b.row, b.title); await refreshFromGas(); msg += ' · เอาออกจากคลังแล้ว'; }
+      try { await libDelete(b); await refreshFromGas(); msg += ' · เอาออกจากคลังแล้ว'; }
       catch (e) { alert('เอาออกจากคลังไม่ได้: ' + e.message); }
       finally { setBusy(false); }
     }
@@ -4346,9 +4378,50 @@ function liveBook(b) {
   if (!b || allBooks.indexOf(b) >= 0) return b || null;
   return sameIn(allBooks, b);
 }
-function sameIn(list, b) {   // the same novel in another copy of the list
+/* One title can be in the library twice (e.g. a MEB and a RAW copy): its link + source tell the copies
+   apart. A write to such a novel carries them (pinFor), so the script never writes to the other copy. */
+const pinSrc = s => String(s || '').trim().toLowerCase() || 'meb';
+const samePin = (a, b) => String(a.url || '').trim() === String(b.url || '').trim() && pinSrc(a.source) === pinSrc(b.source);
+const pinOf = b => ({ pin_url: String(b.url || '').trim(), pin_source: String(b.source || '').trim() });
+/* Exact twins (same title + link + source, e.g. a novel added twice) are told apart by what's in them: every
+   field the app shows, incl. the date added (column I). Same normalising as snapOf_ in Code.gs. */
+function twinSnap(b, meta) {
+  if (meta === undefined) meta = b.progress !== undefined;   // progress / notes known (from the script)
+  const o = { summary: String(b.summary || '').replace(/\r\n?/g, '\n').trim(),
+    tags: (Array.isArray(b.tags) ? b.tags : String(b.tags || '').split('|')).map(t => String(t).trim()).filter(Boolean).join('|'),
+    cover: String(b.cover || '').trim(), star: parseInt(b.star, 10) || 0, status: normStatus(b.status), added: normAdded(b.added) };
+  if (meta) Object.assign(o, { progress: String(b.progress || '').trim(), progress_at: normAdded(b.progressAt), note: String(b.note || '').trim(), finished_at: normAdded(b.finishedAt) });
+  if (meta && gasCaps.fav) o.fav = favOf(b.fav);   // ❤️ (nv_fav) too, once the script reads it (an older one would never match)
+  return JSON.stringify(o);
+}
+const twinsOf = (list, b) => list.filter(x => x.title === b.title && samePin(x, b));
+/* sent only for a title that's in the library twice or more: a unique title's request is the same as before.
+   Twins also send pin_snap (this copy) + pin_set (every copy, as this app sees them); was = this copy
+   from before a change already shown on screen. The script writes only if the Sheet still has exactly those. */
+function pinFor(b, was) {
+  if (allBooks.filter(x => x.title === b.title).length < 2) return {};
+  const p = pinOf(b), tw = twinsOf(allBooks, b);
+  if (tw.length < 2) return p;
+  const meta = b.progress !== undefined, snap = was || twinSnap(b, meta);
+  let i = tw.indexOf(b);
+  if (i < 0) i = tw.findIndex(x => x.row === b.row);
+  return Object.assign(p, { pin_snap: snap, pin_set: tw.map((x, j) => j === i ? snap : twinSnap(x, meta)) });
+}
+function twinPick(list, b, pin) {   // an older Code.gs: the twin to send, from a fresh list (the rule of twinRow_ in Code.gs)
+  const tw = twinsOf(list, b), meta = b.progress !== undefined, snaps = tw.map(x => twinSnap(x, meta));
+  if (snaps.slice().sort().join('\n') !== pin.pin_set.slice().sort().join('\n')) return null;
+  const m = tw.filter((x, i) => snaps[i] === pin.pin_snap);
+  return m.find(x => x.row === b.row) || m[0] || null;
+}
+function pinMatch(list, b) {   // the rows of list that are novel b: its title, and with 2+ copies of that title, its link + source too
   const same = list.filter(x => x.title === b.title);
-  return same.find(x => x.row === b.row) || (same.length > 1 ? same.find(x => x.url === b.url) : same[0]) || null;
+  return same.length < 2 ? same : same.filter(x => samePin(x, b));
+}
+function sameIn(list, b) {   // the same novel in another copy of the list (copies alike in all of that: the one on the same row)
+  const m = pinMatch(list, b);
+  if (m.length === 1) return m[0];
+  const s = m.length && twinSnap(b);   // twins: the one on the same row, else one with the same content
+  return m.find(x => x.row === b.row) || m.find(x => twinSnap(x) === s) || null;
 }
 let mBook = null;   // the novel in the popup
 function mLive() {   // …as it is now, for an action from the popup
@@ -4803,18 +4876,23 @@ async function bmQuickSave(key) {
 }
 /* a new bookmark also moves 📖 อ่านถึง forward (never backwards) */
 async function bmProgress(item) {
-  const b = bmBook(item.title);
+  const f = libFind(item.title, { source: item.source, url: item.url }), b = f.book;
+  if (f.many) { toast(LIB_MANY(item.title), 5000); return; }
   if (!b) return;
   const nu = chNum(item.chapter), cur = chNum(b.progress);
   if (nu && cur && nu < cur) return;
   const progress = fmtCh(item.chapter), at = todayYMD();
-  const prev = { progress: b.progress, progressAt: b.progressAt };
+  const prev = { progress: b.progress, progressAt: b.progressAt }, was = twinSnap(b);
   b.progress = progress; b.progressAt = at;
   try {
-    const res = await gasPost({ action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at });
-    if (res && res.row && res.row !== b.row) b.row = res.row;
+    const res = await libPost(b, { action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at }, null, null, was);
+    if (res.now) Object.assign(res.now, { progress: progress, progressAt: at });
+    else if (res.row && res.row !== b.row) b.row = res.row;
     if (view === 'all') renderGrid();
-  } catch (e) { Object.assign(b, prev); }
+  } catch (e) {
+    Object.assign(b, prev);
+    if (/^row_moved:/.test(e.code || '')) toast(/ยังไม่ได้บันทึก/.test(e.message) ? e.message : 'ยังไม่ได้บันทึก “อ่านถึง”: ' + e.message, 5000);
+  }
 }
 /* 🗑 at once with ↩ เลิกทำ; the Sheet hears about it once the toast is gone */
 function deleteBookmark(id) {
@@ -5012,8 +5090,9 @@ async function quickSave(b, field, value) {
   if (!isEditor()) return;
   const prev = b[field];
   if (prev === value) return;
+  const was = twinSnap(b);              // this copy before the change (twins: the script checks it's still that)
   const key = field + '|' + b.row + '|' + b.title;
-  const q = quickRuns.get(key) || { n: 0, sent: 0, okAt: 0, ok: prev, okFin: b.finishedAt, err: null };
+  const q = quickRuns.get(key) || { n: 0, sent: 0, okAt: 0, ok: prev, okFin: b.finishedAt, err: null, reloaded: false };
   quickRuns.set(key, q);
   const my = ++q.sent;
   q.n++;
@@ -5024,13 +5103,13 @@ async function quickSave(b, field, value) {
   msg.style.opacity = '1'; msg.textContent = 'กำลังบันทึก…';
   try {
     if (field === 'fav' && !(await gasFavOK())) throw new Error(FAV_OLD);
-    await gasEdit(b, field === 'star' ? { star: value || 0 } : field === 'fav' ? { fav: value ? '1' : '' } : { status: value || '' }, { finishedAt: b.finishedAt });
+    await gasEdit(b, field === 'star' ? { star: value || 0 } : field === 'fav' ? { fav: value ? '1' : '' } : { status: value || '' }, { finishedAt: b.finishedAt }, was);
     if (my > q.okAt) { q.okAt = my; q.ok = value; q.okFin = b.finishedAt; }
-  } catch (err) { if (my === q.sent) q.err = err; }
+  } catch (err) { if (my === q.sent) q.err = err; if (err && err.reloaded) q.reloaded = true; }
   if (--q.n) return;                    // a newer tap is still saving: its answer decides
   quickRuns.delete(key);
-  if (b[field] !== q.ok) {              // rollback (also the copy a reload put on screen)
-    [b, liveBook(b)].forEach(x => { if (x) { x[field] = q.ok; x.finishedAt = q.okFin; } });
+  if (b[field] !== q.ok) {              // rollback (also the copy a reload put on screen, unless that's the Sheet as it is now)
+    [b, q.reloaded ? null : liveBook(b)].forEach(x => { if (x) { x[field] = q.ok; x.finishedAt = q.okFin; } });
     quickShow(b);
     msg.textContent = '';
     alert(saveErr('บันทึกไม่ได้: ', q.err || new Error('ลองใหม่อีกครั้ง')));
@@ -5476,7 +5555,7 @@ async function gasFavOK() {
   return !!gasCaps.fav;
 }
 const localEdits = [];   // saves from this device, so a list that left before one finished doesn't undo it on screen
-async function gasEdit(b, changes, setExtra) {
+async function gasEdit(b, changes, setExtra, was) {   // was: b before a change already on screen (twinSnap)
   let cur = b;
   if (!gasCaps.patch) { try { cur = sameIn((await gasGetBooks(true)).map(fromGas), b) || b; } catch (e) {} }
   const full = gasCaps.patch ? {} : { title: cur.title, summary: cur.summary, url: cur.url, tags: (cur.tags || []).join('|'),
@@ -5488,13 +5567,51 @@ async function gasEdit(b, changes, setExtra) {
     else if (k === 'finished_at') set.finishedAt = v;
     else if (/^(title|summary|url|source|star|status|cover|progress|note|fav)$/.test(k)) set[k] = v;
   });
-  const rec = { from: b.title, to: set.title || b.title, row: b.row, set: set, at: Date.now(), done: 0 };
+  const rec = { from: b.title, to: set.title || b.title, row: b.row, set: set, at: Date.now(), done: 0,
+    pin: { url: cur.url, source: cur.source }, pin2: { url: set.url !== undefined ? set.url : cur.url, source: set.source !== undefined ? set.source : cur.source } };
+  const drop = () => { const i = localEdits.indexOf(rec); if (i >= 0) localEdits.splice(i, 1); };
   localEdits.push(rec);
   try {
-    const res = await gasPost(Object.assign({ action: 'edit', row: cur.row, expect_title: cur.title }, full, changes));
+    const res = await libPost(cur, Object.assign({ action: 'edit', row: cur.row, expect_title: cur.title }, full, changes), (p, now) => {
+      if (now !== cur) { rec.row = now.row; rec.at = Date.now(); localEdits.push(rec); }   // sent again after a reload
+      return gasPost(p);
+    }, drop, cur === b ? was : undefined);
+    if (res.now) Object.assign(res.now, set);   // …then the reloaded copy on screen shows it too
     rec.done = Date.now();
     return res;
-  } catch (e) { localEdits.splice(localEdits.indexOf(rec), 1); throw e; }
+  } catch (e) { drop(); throw e; }
+}
+/* A write to one library novel (edit, delete, 📖), with its link + source when its title is there twice (pinFor). When the script
+   can't be sure which row is that novel (row_moved: rows shifted, a copy changed or deleted on
+   another device), the list is loaded again and — only if the novel is still exactly one row — it's
+   sent once more with that row. Otherwise nothing is written and the error says why.
+   send(payload, novel) makes the request; onMoved() runs before the reload. */
+async function libPost(b, payload, send, onMoved, was) {
+  send = send || (p => gasPost(p));
+  const pin = pinFor(b, was);
+  if (pin.pin_snap) payload.rid = payload.rid || newRid();   // twins: this request, if resent, runs once
+  if (!gasCaps.pin && allBooks.filter(x => x.title === b.title).length > 1) {
+    // an older Code.gs can't tell two copies of a title apart: send the row that copy has right now
+    const now = (await gasGetBooks(true)).map(fromGas);
+    const m = pin.pin_snap ? [twinPick(now, b, pin)].filter(Boolean) : pinMatch(now, b);
+    if (m.length !== 1) {
+      const e = new Error(m.length ? LIB_TWINS(b.title) : pin.pin_snap ? TWIN_CHANGED : 'ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น)');
+      if (pin.pin_snap) { if (onMoved) onMoved(); e.reloaded = await refreshFromGas(); }   // twins: show the Sheet as it is now
+      throw e;
+    }
+    payload.row = m[0].row;
+  }
+  try { return await send(Object.assign(payload, pin), b); }
+  catch (e) {
+    if (!/^row_moved:/.test(e.code || '')) throw e;
+    if (onMoved) onMoved();
+    if (pin.pin_snap) { e.reloaded = await refreshFromGas(); throw e; }   // twins: not sent again — after a reload "this copy" isn't sure any more
+    const m = (await refreshFromGas()) ? pinMatch(allBooks, b) : [];
+    if (m.length !== 1) throw Object.assign(new Error(m.length ? LIB_TWINS(b.title) : e.message), { code: e.code });
+    payload.row = m[0].row; delete payload.pin_url; delete payload.pin_source;
+    const res = await send(Object.assign(payload, pinFor(m[0])), m[0]);
+    return Object.assign(res || {}, { now: m[0] });
+  }
 }
 /* a list from the script that was asked for before a save here finished: put that save's fields back */
 function keepLocalEdits(askedAt) {
@@ -5502,7 +5619,8 @@ function keepLocalEdits(askedAt) {
     const r = localEdits[i];
     if ((r.done && r.done < askedAt) || Date.now() - r.at > 600000) { localEdits.splice(i, 1); continue; }
     const same = allBooks.filter(x => x.title === r.from || x.title === r.to);
-    const b = same.find(x => x.row === r.row) || same[0];
+    const m = same.length < 2 ? same : same.filter(x => samePin(x, r.pin) || samePin(x, r.pin2));   // a title there twice: that copy only
+    const b = m.length === 1 ? m[0] : m.find(x => x.row === r.row);
     if (b) Object.assign(b, r.set);
   }
 }
@@ -5553,10 +5671,7 @@ function newRid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now()
 /* the script's short error codes → what to do */
 function friendlyGasError(err) {
   err = String(err || 'error');
-  if (/^row_moved:/.test(err)) {
-    setTimeout(() => refreshFromGas(), 0);   // reload the list so the next try uses the right row
-    return err.replace(/^row_moved:\s*/, '');
-  }
+  if (/^row_moved:/.test(err)) return err.replace(/^row_moved:\s*/, '');   // libPost reloads the list (and tries once more if it can)
   return err;
 }
 
@@ -5715,27 +5830,32 @@ async function recordProgress(r) {
   if (!r || String(r.url || '').indexOf(SG_REMIND_MARK) >= 0) return;
   const c = linkTitles[r.url];
   const parent = c && c.parent ? (String(c.parent).match(/\/a\/([0-9a-z]+)/i) || [])[1] : '';
-  const b = sgFindInLibrary({ name: r.title, guid: parent || '', uid: '' });
+  const f = libFind(r.title, { guid: parent, url: r.url }), b = f.book;
+  if (f.many) { toast(LIB_MANY(r.title), 5000); return; }
   if (!b) return;
   const chap = c && c.status === 'ok' ? linkChap(r.url, c.title, r.title) : '';
   const progress = chap || b.progress || '';
   const at = todayYMD();
-  const prev = { progress: b.progress, progressAt: b.progressAt };
+  const prev = { progress: b.progress, progressAt: b.progressAt }, was = twinSnap(b);
   b.progress = progress; b.progressAt = at;   // optimistic
   try {
-    const res = await gasPost({ action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at });
-    if (res && res.row && res.row !== b.row) b.row = res.row;
+    const res = await libPost(b, { action: 'progress', row: b.row, title: b.title, progress: progress, progress_at: at }, null, null, was);
+    if (res.now) Object.assign(res.now, { progress: progress, progressAt: at });
+    else if (res.row && res.row !== b.row) b.row = res.row;
   } catch (e) {
     Object.assign(b, prev);
     if (/unknown action/i.test(e.message || '')) toast('อัปเดต Code.gs เพื่อบันทึก “อ่านถึง” อัตโนมัติ', 4000);
+    else if (/^row_moved:/.test(e.code || '')) toast(/ยังไม่ได้บันทึก/.test(e.message) ? e.message : 'ยังไม่ได้บันทึก “อ่านถึง”: ' + e.message, 5000);
   }
 }
 
 /* deleting shifts the rows below, so never re-send blindly: count that title first */
-async function libDelete(row, title) {
-  const had = allBooks.filter(b => b.title.trim() === title.trim()).length;
-  await gasWrite({ action: 'delete', row: row, expect_title: title }, async () =>
-    (await gasGetBooks()).filter(x => String(x.title || '').trim() === title.trim()).length < had);
+async function libDelete(b) {
+  const title = b.title.trim();
+  await libPost(b, { action: 'delete', row: b.row, expect_title: b.title }, p => {
+    const had = allBooks.filter(x => x.title.trim() === title).length;
+    return gasWrite(p, async () => (await gasGetBooks()).filter(x => String(x.title || '').trim() === title).length < had);
+  });
 }
 async function deleteBook() {
   if (formMode !== 'edit' || !formBook) return;
@@ -5744,7 +5864,7 @@ async function deleteBook() {
   if (!confirm('ลบนิยายเรื่องนี้ออกจากชีตถาวร?')) return;
   setSaving(true, 'กำลังลบ', '🗑️');
   try {
-    await libDelete(cur.row, cur.title);
+    await libDelete(cur);
     setSaving(true, 'กำลังอัปเดต', '✨');
     await refreshFromGas();
     closeForm();
@@ -7196,13 +7316,35 @@ function selTagGo() {
   closeTools();
   bulkEdit(selTagAdd ? { add_tags: tags } : { remove_tags: tags });
 }
+/* ☑️ with an older Code.gs (no caps.pin) and a title that's in the library twice: read the list
+   again and send each such novel's row as it is now; the ones that aren't surely one row are left out
+   (returned). A newer Code.gs finds the rows itself (pin_url / pin_source): nothing to do. */
+async function libRowsNow(books) {
+  if (gasCaps.pin || !books.some(b => allBooks.filter(x => x.title === b.title).length > 1)) return [];
+  const now = (await gasGetBooks(true)).map(fromGas), out = [];
+  books.forEach(b => { if (now.filter(x => x.title === b.title).length < 2) return; const m = pinMatch(now, b); if (m.length === 1) b.row = m[0].row; else out.push(b); });
+  return out;
+}
 async function bulkEdit(change) {
   const books = selBooks();
   if (!books.length) return;
   setBusy(true, 'กำลังแก้ ' + books.length + ' เรื่อง');
   try {
-    const res = await gasPost(Object.assign({ action: 'bulk_edit', items: books.map(b => ({ row: b.row, title: b.title })) }, change));
-    books.forEach(b => {   // show it straight away; the Sheet is re-read below
+    const items = bs => bs.map(b => Object.assign({ row: b.row, title: b.title }, pinFor(b)));
+    let refused = await libRowsNow(books);
+    const its = items(books.filter(b => refused.indexOf(b) < 0));
+    const res = await gasPost(Object.assign({ action: 'bulk_edit', items: its }, change, its.some(x => x.pin_snap) ? { rid: newRid() } : {}));
+    refused = refused.concat((res.refused || []).map(x => books.find(b => b.row === x.row && b.title === x.title)).filter(Boolean));
+    if (refused.length && await refreshFromGas()) {   // rows moved / a copy changed elsewhere: once more for the novels that are still surely one row
+      const again = refused.map(b => pinMatch(allBooks, b)).filter(m => m.length === 1).map(m => m[0]);
+      const r2 = again.length ? await gasPost(Object.assign({ action: 'bulk_edit', items: items(again) }, change)) : { changed: 0 };
+      res.changed += r2.changed || 0;
+      const left = new Set((r2.refused || []).map(x => x.row + '\n' + x.title));
+      refused = refused.filter(b => { const m = pinMatch(allBooks, b); return m.length !== 1 || left.has(m[0].row + '\n' + m[0].title); });
+      books.splice(0, books.length, ...books.filter(b => refused.indexOf(b) < 0).map(b => sameIn(allBooks, b) || b));
+      res.missing = refused.length;
+    }
+    books.filter(b => refused.indexOf(b) < 0).forEach(b => {   // show it straight away; the Sheet is re-read below
       if (typeof change.status === 'string') {
         if (change.status === 'finished' && b.status !== 'finished') b.finishedAt = todayYMD();
         b.status = change.status;
@@ -7213,7 +7355,9 @@ async function bulkEdit(change) {
     renderFilterStrip(); renderGrid();
     const what = typeof change.status === 'string' ? 'สถานะ → ' + (STATUS_META[change.status] ? STATUS_META[change.status].label : 'ไม่ระบุ')
       : change.add_tags ? '＋ แท็ก ' + change.add_tags.join(', ') : '－ แท็ก ' + change.remove_tags.join(', ');
-    toast('☑️ ' + what + ' · ' + (res.changed != null ? res.changed : books.length) + ' เรื่อง' + (res.missing ? ' (หาไม่เจอ ' + res.missing + ')' : ''), 3500);
+    if (refused.length) alert('☑️ ' + what + ' · แก้แล้ว ' + res.changed + ' เรื่อง\n\nยังไม่ได้แก้ ' + refused.length + ' เรื่อง — แยกไม่ออกว่าเป็นเรื่องไหน หรือถูกแก้/ลบจากอีกเครื่อง:\n' +
+      refused.slice(0, 6).map(b => '• ' + b.title + (SRC_NAME[srcOf(b.source)] ? ' (' + SRC_NAME[srcOf(b.source)] + ')' : '')).join('\n') + (refused.length > 6 ? '\n… และอีก ' + (refused.length - 6) + ' เรื่อง' : ''));
+    else toast('☑️ ' + what + ' · ' + (res.changed != null ? res.changed : books.length) + ' เรื่อง' + (res.missing ? ' (หาไม่เจอ ' + res.missing + ')' : ''), 3500);
     refreshFromGas();
   } catch (e) {
     alert('แก้ไม่ได้: ' + (/unknown action/i.test(e.message || '') ? 'อัปเดต Code.gs ก่อน (🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่)' : e.message));
@@ -7227,7 +7371,9 @@ async function selDelete() {
   if (books.length > 10 && !confirm('ยืนยันอีกครั้ง: ลบ ' + books.length + ' เรื่อง?')) return;
   setBusy(true, 'กำลังลบ ' + books.length + ' เรื่อง');
   try {
-    const res = await gasPost({ action: 'bulk_delete', items: books.map(b => ({ row: b.row, title: b.title })) });
+    const skip = await libRowsNow(books);
+    const its = books.filter(b => skip.indexOf(b) < 0).map(b => Object.assign({ row: b.row, title: b.title }, pinFor(b)));
+    const res = await gasPost(Object.assign({ action: 'bulk_delete', items: its }, its.some(x => x.pin_snap) ? { rid: newRid() } : {}));   // twins: a resend runs once
     selRows = new Set();
     await refreshFromGas();
     renderFilterStrip(); renderGrid();
@@ -7294,7 +7440,8 @@ function remChapter(r) {
 async function bookmarkFromReminder(r) {
   if (!r || !isEditor()) return;
   if (!bmLoaded) await loadBookmarks();
-  const b = remBook(r);
+  const c = linkTitles[r.url];
+  const b = libFind(r.title, { guid: c && c.parent ? (String(c.parent).match(/\/a\/([0-9a-z]+)/i) || [])[1] : '', url: r.url }).book;   // a title there twice: the copy you read
   const title = b ? b.title : String(r.title || '').trim();
   const source = b ? srcOf(b.source) : !r.url ? 'meb' : /wattpad\.com/i.test(r.url) ? 'wattpad' : 'raw';   // read from a link → RAW or Wattpad
   const g = bmGroupOf(bmKey(title));
