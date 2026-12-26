@@ -5589,11 +5589,11 @@ async function gasEdit(b, changes, setExtra, was) {   // was: a copy of b from b
    send(payload, novel) makes the request; onMoved() runs before the reload. */
 async function libPost(b, payload, send, onMoved, was) {
   send = send || (p => gasPost(p));
-  const pin = pinFor(b, was);
-  if (pin.pin_snap) payload.rid = payload.rid || newRid();   // twins: this request, if resent, runs once
+  let pin = pinFor(b, was);
   if (!gasCaps.pin && allBooks.filter(x => x.title === b.title).length > 1) {
     // an older Code.gs can't tell two copies of a title apart: send the row that copy has right now
     const now = (await gasGetBooks(true)).map(fromGas);
+    pin = pinFor(b, was);   // that list may have just told the caps: ❤️ in every snapshot of this request, or in none
     const m = pin.pin_snap ? [twinPick(now, b, pin)].filter(Boolean) : pinMatch(now, b);
     if (m.length !== 1) {
       const e = new Error(m.length ? LIB_TWINS(b.title) : pin.pin_snap ? TWIN_CHANGED : 'ไม่พบเรื่องนี้ในคลังแล้ว (อาจถูกลบหรือเปลี่ยนชื่อในเครื่องอื่น)');
@@ -5602,6 +5602,7 @@ async function libPost(b, payload, send, onMoved, was) {
     }
     payload.row = m[0].row;
   }
+  if (pin.pin_snap) payload.rid = payload.rid || newRid();   // twins: this request, if resent, runs once
   try { return await send(Object.assign(payload, pin), b); }
   catch (e) {
     if (!/^row_moved:/.test(e.code || '')) throw e;
