@@ -65,7 +65,7 @@ function stampAdded_(sh, row) {
 // 📖 progress (chapter read up to), last-read date and 📝 note live in their OWN
 // columns, found by their header name. The first time, they are added after your
 // last used column — the script never writes into a column you already use.
-const META_HEADERS = { progress: 'nv_progress', progress_at: 'nv_progress_at', note: 'nv_note', finished_at: 'nv_finished_at' };
+const META_HEADERS = { progress: 'nv_progress', progress_at: 'nv_progress_at', note: 'nv_note', finished_at: 'nv_finished_at', fav: 'nv_fav' };
 function metaCols_(sh, create) {
   const lastCol = Math.max(sh.getLastColumn(), 1);
   const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h == null ? '' : h).trim());
@@ -134,7 +134,8 @@ function readAll_() {
         progress: meta(r, 'progress'),
         progress_at: meta(r, 'progress_at'),
         note: meta(r, 'note'),
-        finished_at: meta(r, 'finished_at')
+        finished_at: meta(r, 'finished_at'),
+        fav: meta(r, 'fav')
       });
     });
   }
@@ -215,7 +216,8 @@ const NO_LOCK = { list: 1, remind_list: 1, push_pull: 1, sg_state: 1, cw_state: 
 const BUSY = 'busy: มีการบันทึกอื่นกำลังทำงานอยู่ — ลองใหม่อีกครั้ง';
 // What this script can do, so a newer app knows (an older script doesn't send it):
 // patch = edit writes only the fields sent · rid = a resent request (same rid) isn't run twice · claim = remind_claim
-const CAPS = { patch: 1, rid: 1, claim: 1, pin: 1 };   // pin: writes take pin_url / pin_source (keyRow_)
+// pin = writes take pin_url / pin_source (keyRow_) · fav = add / edit save ❤️ เรื่องโปรด (column nv_fav)
+const CAPS = { patch: 1, rid: 1, claim: 1, pin: 1, fav: 1 };
 function doPost(e) {
   let action = '', rid = '';
   try { const p = JSON.parse(e.postData.contents); action = String(p.action || ''); rid = String(p.rid || ''); } catch (x) {}
@@ -298,7 +300,8 @@ function snapOf_(v, mc, ks) {   // a row as the app sees it (readAll_ + fromGas)
   const st = String(v[7] || '').trim();
   const all = { summary: String(v[1] || '').replace(/\r\n?/g, '\n').trim(), tags: splitTags_(v[3]).join('|'), cover: String(v[5] || '').trim(),
     star: parseInt(v[6], 10) || 0, status: st ? STATUS_ALIAS_[st.toLowerCase()] || STATUS_ALIAS_[st] || '' : '', added: normDay_(addedText_(v[8])),
-    progress: meta('progress').trim(), progress_at: normDay_(meta('progress_at')), note: meta('note').trim(), finished_at: normDay_(meta('finished_at')) };
+    progress: meta('progress').trim(), progress_at: normDay_(meta('progress_at')), note: meta('note').trim(), finished_at: normDay_(meta('finished_at')),
+    fav: /^(1|true)$/i.test(meta('fav').trim()) ? '1' : '' };   // = favOf in the app
   const o = {};
   ks.forEach(k => { o[k] = k in all ? all[k] : null; });
   return JSON.stringify(o);
