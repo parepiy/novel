@@ -804,6 +804,11 @@ body.editor .suggest-tab{display:inline-block;}
 .nf-form-del{width:100%;min-height:40px;margin-top:10px;}
 .notify-view .off-banner{margin:0;}
 .off-banner .btn{min-height:36px;}
+.off-banner .ob-x{min-width:36px;padding:6px 0;background:none;color:var(--mute);font-size:1rem;}
+.off-banner a.btn{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;}
+.off-banner.sb{flex-wrap:wrap;}
+.off-banner.sb>div{flex:1 1 220px;}
+.sb-act{display:flex;gap:6px;margin-left:auto;}
 .nf-item.overdue{border-color:var(--overdue);box-shadow:0 0 0 1px var(--overdue);}
 .nf-item.overdue .nf-item-when{color:var(--overdue);font-weight:600;}
 .nf-item.editing{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint);}
@@ -2704,7 +2709,7 @@ function renderGrid() {
   document.getElementById('header-count').textContent = `แสดง ${filtered.length} จาก ${allBooks.length} เรื่อง${scope}`;
   const sgSec = sgLibrarySearchHtml(searchQ.trim());   // 💡 matching suggested novels + their marks
   if (!filtered.length) {
-    document.getElementById('main-content').innerHTML = offlineBannerHtml() + (allBooks.length ? emptyStateHtml(!!sgSec) : '') + sgSec;
+    document.getElementById('main-content').innerHTML = offlineBannerHtml() + senderBannerHtml() + (allBooks.length ? emptyStateHtml(!!sgSec) : '') + sgSec;
     return;
   }
   const noFilter = !activeSource && !activeStatus && !activeNew && activeStar === null && !activeTags.size && !excludedTags.size && !searchQ.trim();
@@ -2718,7 +2723,7 @@ function renderGrid() {
   const n = 'IntersectionObserver' in window ? Math.min(filtered.length, Math.max(GRID_STEP, keep ? gridShown : 0)) : filtered.length;
   gridList = filtered; gridPos = pos; gridSig = sig; gridShown = n;
   const a = window.scrollY > 300 && gridTop();   // near the top, let a new shelf/banner above push the cards down
-  document.getElementById('main-content').innerHTML = offlineBannerHtml() + (noFilter && !selMode ? shelfHtml() : '') +
+  document.getElementById('main-content').innerHTML = offlineBannerHtml() + senderBannerHtml() + (noFilter && !selMode ? shelfHtml() : '') +
     `<div class="grid" id="lib-grid">${filtered.slice(0, n).map(b => buildCard(b, pos.get(b))).join('')}</div>` +
     (n < filtered.length ? '<div class="grid-more" id="grid-more" aria-hidden="true"></div>' : '') + sgSec;
   gridWatch();
@@ -5999,6 +6004,7 @@ async function loadReminders() {
     // the อ่านต่อ shelf includes reminder novels: redraw it when they changed
     if (before !== JSON.stringify(reminders.map(r => [r.id, r.title, r.url, r.remind_at])) && view === 'all' && allBooks.length) renderGrid();
     fetchLinkTitles(reminders.map(r => r.url));   // 📖 chapter titles, in the background
+    senderCheck();   // ⏰ is GitHub still sending them? (background)
   } catch(e) {   // keep the list we already had (or the saved one)
     reminderError = e.message || 'error'; reminderErrScript = !!e.fromScript;
     if (!remCacheAt) { const c = remCacheRead(); remCacheAt = (c && c.at) || (remindersLoaded ? Date.now() : 0); }
@@ -6509,6 +6515,50 @@ function remBannerHtml() {
   return '<div class="off-banner" role="status"><span class="ob-ic">📶</span><div>โหลดการแจ้งเตือนล่าสุดไม่ได้ — กำลังแสดงรายการที่บันทึกไว้เมื่อ ' + esc(when) + ' น.</div>' +
     '<button class="btn btn-primary btn-sm" onclick="remRetry()">ลองใหม่</button></div>';
 }
+/* ⏰ Is the reminder sender still running? It's GitHub Actions' "reading-reminders" (a schedule), and GitHub
+   switches a schedule off by itself (60 days without repository activity) — then nothing is sent, silently.
+   keepalive.yml keeps it on; this is the safety net. Read from GitHub's public API (no secret, nothing of
+   yours is sent): only for the editor with reminders still to send, at most every 3 h (10 min while it's
+   down). Down = switched off, or no successful scheduled run in the 48 h before the check: GitHub runs the
+   5-minute schedule only a few times a day, so gaps up to ~25 h are normal. Judged only from an answer of
+   the last 6 h — an older stored one says nothing about now, so no answer (offline, rate limit) = say nothing. */
+const GH_REPO = 'parepiy/novel', SENDER_WF = 'reminders.yml', SENDER_STALE = 48 * 3600e3, SENDER_FRESH = 6 * 3600e3;
+let senderSt = null, senderTry = 0;
+try { senderSt = JSON.parse(localStorage.getItem('senderSt') || 'null'); } catch (e) {}
+const senderDown = () => !!(senderSt && Date.now() - senderSt.at < SENDER_FRESH && (senderSt.state !== 'active' || senderSt.at - senderSt.last > SENDER_STALE));
+const senderWanted = () => isEditor() && reminders.some(r => !Number(r.sent));
+async function senderCheck() {
+  if (!senderWanted() || navigator.onLine === false || Date.now() - senderTry < 600000) return;
+  if (senderSt && Date.now() - senderSt.at < (senderDown() ? 600000 : 3 * 3600e3)) return;
+  senderTry = Date.now();
+  const api = p => fetch('https://api.github.com/repos/' + GH_REPO + '/actions/workflows/' + SENDER_WF + p,
+    { headers: { Accept: 'application/vnd.github+json' }, credentials: 'omit', cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const was = senderDown();
+  try {
+    const [wf, runs] = await Promise.all([api(''), api('/runs?event=schedule&status=success&per_page=1')]);
+    const run = (runs.workflow_runs || [])[0];
+    senderSt = { at: Date.now(), state: String(wf.state || ''), last: run ? Date.parse(run.created_at) || 0 : 0 };
+  } catch (e) { return; }
+  try { localStorage.setItem('senderSt', JSON.stringify(senderSt)); } catch (e) {}
+  if (senderDown() !== was) { if (view === 'notify') renderNotify(); else if (view === 'all' && allBooks.length) renderGrid(); }
+}
+function senderBannerHtml() {
+  let hide = 0;
+  try { hide = +localStorage.getItem('senderHide') || 0; } catch (e) {}
+  if (!senderDown() || !senderWanted() || Date.now() < hide) return '';
+  const st = senderSt.state, h = Math.floor((senderSt.at - senderSt.last) / 3600e3);
+  const why = st === 'disabled_inactivity' ? 'GitHub ปิดตัวส่งไว้เอง เพราะ repo ไม่มีความเคลื่อนไหว 60 วัน'
+    : st !== 'active' ? 'ตัวส่งบน GitHub ถูกปิดอยู่'
+    : senderSt.last ? 'ตัวส่งบน GitHub ไม่ได้ทำงานมา ' + (h >= 72 ? Math.floor(h / 24) + ' วัน' : h + ' ชั่วโมง') + 'แล้ว' : 'ตัวส่งบน GitHub ยังไม่เคยทำงาน';
+  return '<div class="off-banner sb" role="status"><span class="ob-ic">⏰</span><div><b>การแจ้งเตือนอาจไม่เด้ง</b><br>' + why +
+    ' — เปิด GitHub แล้วกดปุ่ม “' + (st !== 'active' ? 'Enable workflow' : 'Run workflow') + '”</div><span class="sb-act">' +
+    '<a class="btn btn-primary btn-sm" href="https://github.com/' + GH_REPO + '/actions/workflows/' + SENDER_WF + '" target="_blank" rel="noopener">เปิด GitHub</a>' +
+    '<button class="btn btn-sm ob-x" onclick="senderHide()" aria-label="ซ่อนไว้ 1 วัน" title="ซ่อนไว้ 1 วัน">✕</button></span></div>';
+}
+function senderHide() {
+  try { localStorage.setItem('senderHide', String(Date.now() + 864e5)); } catch (e) {}   // back tomorrow if it's still down
+  if (view === 'notify') renderNotify(); else if (view === 'all') renderGrid();
+}
 function remRetry() { loadReminders().then(() => { if (view === 'notify') renderNotify(); }); }
 function remEmptyHtml() {
   if (!remindersLoaded && !reminderError) return '<div class="nf-list" aria-label="กำลังโหลด">' + '<div class="nf-item skel"><i></i><i></i></div>'.repeat(3) + '</div>';
@@ -6793,7 +6843,7 @@ function renderNotify() {
   if (cal) wkTop();   // read the top bar before writing
   const body = cal ? calendarHtml() : listBodyHtml();
   document.getElementById('main-content').innerHTML =
-    '<div class="notify-view' + (cal && calMode === 'week' ? ' wide' : '') + '"><div class="nf-status" id="nf-status">…</div>' + nfSegHtml() + remBannerHtml() + body + '</div>';
+    '<div class="notify-view' + (cal && calMode === 'week' ? ' wide' : '') + '"><div class="nf-status" id="nf-status">…</div>' + nfSegHtml() + remBannerHtml() + senderBannerHtml() + body + '</div>';
   document.getElementById('header-count').textContent = nfFilter
     ? '🔔 ' + nfFilter + ' · ' + nfVisible().length + ' รายการ'
     : !remindersLoaded && !reminders.length ? 'การแจ้งเตือน …' : 'การแจ้งเตือน ' + reminders.length + ' รายการ';
