@@ -1,0 +1,42 @@
+name: keep-reminders-on
+
+# In a public repo GitHub switches scheduled workflows off after 60 days without repository
+# activity (state "disabled_inactivity"), and then no reminders are sent. Re-enabling a
+# workflow through the REST API sets it active again and, as keepalive tools rely on, restarts
+# that count. So this job does that for reading-reminders and for itself: weekly, and after every push to
+# main (a deploy or a cover upload). While this workflow is still on, such a push can also switch the
+# reminders back on if GitHub had switched them off; the app's ⏰ banner is the backstop. It makes no
+# commits and uses only the built-in token.
+on:
+  schedule:
+    - cron: '37 4 * * 1'   # Mondays 04:37 UTC (11:37 in Bangkok)
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}   # nothing by default; the job below gets only what it needs
+
+concurrency:
+  group: keep-reminders-on
+  cancel-in-progress: false
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write   # PUT /repos/{owner}/{repo}/actions/workflows/{id}/enable (and read its state) — nothing else
+    steps:
+      - name: Re-enable the scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for wf in reminders.yml keepalive.yml; do
+            before=$(gh api "repos/$REPO/actions/workflows/$wf" --jq .state)
+            # switched off by hand on purpose: leave it off
+            if [ "$before" = disabled_manually ]; then echo "$wf: disabled_manually (left off)"; continue; fi
+            gh api --method PUT "repos/$REPO/actions/workflows/$wf/enable" --silent
+            echo "$wf: $before -> $(gh api "repos/$REPO/actions/workflows/$wf" --jq .state)"
+          done

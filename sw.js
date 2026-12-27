@@ -9,7 +9,7 @@
      deploys and holds at most IMG_MAX pictures (the longest unseen go first).
    - Apps Script replies (they hold your notes) are never cached.
    - Everything else (the Sheet CSV, …): network-first with a cache fallback. */
-const CACHE = 'novel-v59';
+const CACHE = 'novel-v60';
 const IMG = 'novel-img-v1';   // covers: NOT tied to the app version, so a deploy keeps them
 const IMG_MAX = 400;          // ≈ 10–20 MB: every small cover + the other sites' covers you see
 const SCOPE = self.registration.scope, SM = SCOPE + 'covers-sm/';   // small covers: covers-sm/<original>.webp
@@ -69,6 +69,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   /* Apps Script (your library with notes, reminders, …): straight to the network, never stored. */
   if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
+  /* GitHub's API (⏰ is the reminder sender running?): always fresh, never stored. */
+  if (url.hostname === 'api.github.com') return;
 
   /* Pictures (covers from this site, raw.githubusercontent, Drive, ReadAWrite, Wattpad …):
      from the cover cache at once, refreshed in the background. Another site's picture comes
