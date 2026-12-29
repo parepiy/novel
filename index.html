@@ -572,6 +572,8 @@ body.editor .suggest-tab{display:inline-block;}
 .sg-steps li{display:flex;gap:10px;font-size:.9rem;line-height:1.5;color:var(--text);}
 .sg-steps li::before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--grad);color:var(--on-grad);font-weight:700;font-size:.84rem;}
 .sg-steps a,.sg-fold a:not(.sg-bm){color:var(--raw2);text-decoration:underline;}
+.sg-edit{margin-top:12px;}
+.sg-edit .sg-link{min-height:36px;}
 .sg-switch{display:flex;align-items:center;gap:10px;min-height:48px;font-size:.9rem;}
 .sg-switch span{flex:1;}
 .sg-switch .fb{min-height:36px;}
@@ -3192,12 +3194,40 @@ function openSheet() {
    Refresh rule: marked novels (Reading / Finished / Not interested) are
    dropped at the next refresh, unmarked ones stay until marked, and new
    novels fill the free slots up to 20 per list. */
-const SG_TABS = [
-  { key: 't1', n: '①', short: 'แก้แค้น', label: '① แก้แค้น', desc: 'แท็ก <b>แก้แค้น</b>' },
-  { key: 't2', n: '②', short: 'จีนเกิดใหม่', label: '② จีนโบราณ + เกิดใหม่', desc: 'แท็ก <b>จีนโบราณ + เกิดใหม่</b>' },
-  { key: 't3', n: '③', short: 'ไทยย้อนยุค', label: '③ ไทยย้อนยุค', desc: 'แท็ก <b>พีเรียดไทย / ไทยย้อนยุค</b> (ไม่รวมเกิดใหม่ → ดูที่ ④)' },
-  { key: 't4', n: '④', short: 'ไทยเกิดใหม่', label: '④ เกิดใหม่ + ไทยย้อนยุค', desc: 'แท็ก <b>เกิดใหม่ + พีเรียดไทย / ไทยย้อนยุค</b>' }
+/* the 4 lists: ⚙️ edits them (kept in the script, shared by your devices; rw-collect.js gets them
+   from here). tags: "a, b/c" = must have a, and b or c · title: words in the name · not: tags to skip */
+const SG_DEFAULT_LISTS = [
+  { name: 'แก้แค้น', tags: 'แก้แค้น', title: '', not: '' },
+  { name: 'จีนเกิดใหม่', tags: 'จีนโบราณ, เกิดใหม่', title: '', not: '' },
+  { name: 'ไทยย้อนยุค', tags: 'พีเรียดไทย/ย้อนยุคไทย/ไทยย้อนยุค', title: '', not: 'เกิดใหม่' },
+  { name: 'เกิดใหม่ปัจจุบัน', tags: 'เกิดใหม่, ปัจจุบัน', title: '', not: 'ย้อนยุค, พีเรียด, จีนโบราณ' }
 ];
+const SG_TABS = ['①', '②', '③', '④'].map((n, i) => ({ key: 't' + (i + 1), n: n }));
+let sgLists = [];
+let sgListsServer = false;   // true when Code.gs can store the lists
+function sgApplyLists(v) {
+  sgLists = SG_DEFAULT_LISTS.map((d, i) => {
+    const l = Array.isArray(v) && v[i];
+    if (!l) return d;
+    const s = k => String(l[k] || '').trim();
+    return s('tags') || s('title') ? { name: s('name') || d.name, tags: s('tags'), title: s('title'), not: s('not') } : d;
+  });
+  SG_TABS.forEach((t, i) => {
+    const l = sgLists[i];
+    t.short = esc(l.name); t.label = t.n + ' ' + t.short;
+    t.desc = [l.tags && 'แท็ก <b>' + esc(l.tags) + '</b>', l.title && 'ชื่อเรื่องมีคำว่า <b>' + esc(l.title) + '</b>', l.not && 'ไม่เอาแท็ก ' + esc(l.not)].filter(Boolean).join(' · ');
+  });
+  try { localStorage.setItem('sgLists', JSON.stringify(sgLists)); } catch (e) {}
+}
+/* same rules as rw-collect.js */
+const sgWords = s => String(s || '').split(/[,，\/]/).map(t => t.trim()).filter(Boolean);
+function sgFits(x, l) {
+  const tags = (x.hl || []).concat(x.tags || []).map(String);
+  const has = w => tags.some(t => t.indexOf(w) >= 0);
+  return String(l.tags || '').split(/[,，]/).map(sgWords).every(g => !g.length || g.some(has)) &&
+    !sgWords(l.not).some(has) &&
+    (!l.title || String(x.name).toLowerCase().indexOf(l.title.toLowerCase()) >= 0);
+}
 const SG_MARKS = {
   reading:        { label: '📖 กำลังอ่าน', stamp: 'กำลังอ่าน!', cls: 'mk-reading' },
   finished:       { label: '🏁 อ่านจบ',    stamp: 'อ่านจบแล้ว', cls: 'mk-finished' },
@@ -3226,6 +3256,7 @@ let sgReasons = (function () {   // "not interested" reasons; the Sheet copy win
   return SG_DEFAULT_REASONS.slice();
 })();
 let sgReasonsServer = false;   // true when Code.gs can store the reason list
+sgApplyLists((function () { try { return JSON.parse(localStorage.getItem('sgLists') || 'null'); } catch (e) { return null; } })());
 
 let toastTimer = null;
 function toast(msg, ms) {
@@ -3286,15 +3317,13 @@ function sgMerge(current, pools, marks) {
   const hadPrev = current.length > 0;
   const out = [];
   let added = 0;
-  SG_TABS.forEach(({ key }) => {
+  SG_TABS.forEach(({ key }, i) => {
     const pool = (pools[key] || []).map(sgFromRow).sort((a, b) => b.views - a.views);
     const byGuid = new Map(pool.map(x => [x.guid, x]));
     const keep = [];
     const have = new Set();
-    // list ① used to match titles: old title-only entries (no แก้แค้น tag) don't carry over
-    const fits = x => key === 't3' ? !sgReborn3(x, pools)
-      : key !== 't1' || byGuid.has(x.guid) || (x.hl || []).some(t => t.indexOf('แก้แค้น') >= 0);
-    current.filter(x => x.tab === key && !sgMarkIn(mk, x) && !sgFindInLibrary(x) && fits(x)).forEach(x => {
+    // an old novel stays only if it still matches the list's settings
+    current.filter(x => x.tab === key && !sgMarkIn(mk, x) && !sgFindInLibrary(x) && (byGuid.has(x.guid) || sgFits(x, sgLists[i]))).forEach(x => {
       if (have.has(x.guid)) return;
       const fresh = byGuid.get(x.guid);
       keep.push(fresh ? Object.assign({}, fresh, { tab: key, syn: x.syn || fresh.syn || '', is_new: 0 }) : Object.assign({}, x, { is_new: 0 }));
@@ -3304,7 +3333,7 @@ function sgMerge(current, pools, marks) {
     keep.splice(SG_LIMIT);   // lists used to hold 20: keep the 10 most-viewed unmarked ones
     for (const c of pool) {
       if (keep.length >= SG_LIMIT) break;
-      if (have.has(c.guid) || sgMarkIn(mk, c) || sgFindInLibrary(c) || (key === 't3' && sgReborn3(c, pools))) continue;
+      if (have.has(c.guid) || sgMarkIn(mk, c) || sgFindInLibrary(c)) continue;
       have.add(c.guid);
       keep.push(Object.assign({}, c, { tab: key, is_new: hadPrev ? 1 : 0 }));
       if (hadPrev) added++;
@@ -3313,13 +3342,6 @@ function sgMerge(current, pools, marks) {
     out.push(...keep);
   });
   return { list: out, added };
-}
-
-/* ③ leaves reborn novels to ④: a เกิดใหม่ tag, or the novel is in list ④ */
-function sgReborn3(x, pools) {
-  if ((x.tags || []).concat(x.hl || []).some(t => String(t).indexOf('เกิดใหม่') >= 0)) return true;
-  if (sgList.some(y => y.tab === 't4' && y.guid === x.guid)) return true;
-  return !!(pools && (pools.t4 || []).some(y => y.guid === x.guid));
 }
 
 /* Is this suggestion already in the main library? (URL guid or near-identical title) */
@@ -3394,6 +3416,8 @@ async function loadSuggest() {
       sgUpdated = String(d.updated_at || '');
       sgReasonsServer = 'reasons' in d;
       if (Array.isArray(d.reasons)) sgSetReasonList(d.reasons, true);
+      sgListsServer = 'lists' in d;
+      if (sgListsServer) sgApplyLists(d.lists);
     } catch (e) { lastErr = e; }
     sgError = lastErr ? (lastErr.message || 'error') : '';   // on failure the previous list stays
     sgLoaded = true;
@@ -3592,7 +3616,7 @@ Object.assign(ACT, {
    (not in your library yet) are the 10 most viewed */
 function sgItems(k) {
   let free = 0;
-  return sgList.filter(x => x.tab === k && !(k === 't3' && sgReborn3(x))).sort((a, b) => b.views - a.views)
+  return sgList.filter(x => x.tab === k).sort((a, b) => b.views - a.views)
     .filter(x => sgMarkOf(x) || (!sgFindInLibrary(x) && free++ < SG_LIMIT));
 }
 function renderSuggest() {
@@ -3616,7 +3640,7 @@ function renderSuggest() {
     body = '<div class="sgs-h">🔍 “' + esc(q) + '” ในนิยายที่เคยแนะนำทั้งหมด <span>' + hits.length + ' เรื่อง · ทุกลิสต์ รวมที่คัดแล้ว</span></div>' +
       (hits.length ? sgHitsHtml(hits) : '<div class="sg-empty">ไม่พบในนิยายที่เคยแนะนำ</div>');
   } else if (!sgList.length) {
-    body = stateBox('💡', 'ยังไม่มีรายการแนะนำ', 'ดึงรายการจาก ReadAWrite ครั้งแรก ใช้เวลา 1–3 นาที',
+    body = stateBox('💡', 'ยังไม่มีรายการแนะนำ', 'ดึงรายการจาก ReadAWrite ครั้งแรก ใช้เวลา 2–5 นาที',
       '<button class="btn btn-primary st-btn" data-act="sgUpdate">🔄 อัปเดตครั้งแรก</button>');
   } else {
     body = '<div class="sg-head" id="sg-head"></div><div class="sg-grid">' +
@@ -3645,7 +3669,9 @@ function sgDrawHead() {
       '<br>คัดลิสต์นี้แล้ว ' + done + '/' + cur.it.length +
       '<div class="sg-prog" aria-hidden="true"><i style="width:' + (cur.it.length ? Math.round(done / cur.it.length * 100) : 0) + '%"></i></div></div>' +
       '<button class="sg-bell" data-act="sgWeekly" aria-pressed="' + weekly + '" aria-label="เตือนให้อัปเดตทุกศุกร์ 21:00">' + (weekly ? '🔔' : '🔕') + '</button>' +
+      '<button class="sg-bell" data-act="sgEdit" aria-label="ตั้งค่าลิสต์">⚙️</button>' +
       '<button class="btn btn-primary btn-sm" data-act="sgUpdate">🔄 อัปเดต</button></div>' +
+    (cur.it.some(x => !sgMarkOf(x) && !sgFits(x, sgLists[SG_TABS.indexOf(cur.t)])) ? '<div class="sg-warnbar"><span aria-hidden="true">⚙️</span><div><b>ลิสต์นี้เปลี่ยนการตั้งค่าแล้ว</b> — กด 🔄 อัปเดต เพื่อดึงเรื่องใหม่</div></div>' : '') +
     (sgError ? '<div class="sg-warnbar" role="alert"><span aria-hidden="true">⚠️</span><div><b>โหลดรายการล่าสุดไม่ได้</b> — แสดงรายการเดิมไว้ก่อน<div class="st-tech">' + esc(sgError) + '</div></div>' +
       '<button class="btn btn-ghost btn-sm" data-act="sgReload">ลองใหม่</button></div>' : '') +
     '<p class="sg-desc">' + cur.t.n + ' ' + cur.t.desc + ' · ไม่มีดราม่า · ไม่รวมเรื่องที่มีในคลัง · เรียงตามยอดวิว<br>' +
@@ -3828,7 +3854,7 @@ function sgUpdatePop() {
   openTools(
     '<ol class="sg-steps">' +
       '<li><span>เปิด <a href="https://www.readawrite.com" target="_blank" rel="noopener">readawrite.com</a> (ถ้าขึ้น “ยืนยันตัวตน” ให้กดยืนยันเอง)</span></li>' +
-      '<li><span>อยู่ที่แท็บ readawrite แล้วกดบุ๊กมาร์ก <b>💡 อัปเดตนิยายแนะนำ</b> จากแถบ Favorites (⇧⌘B) รอจนกล่องมุมขวาล่างขึ้น ✅</span></li>' +
+      '<li><span>อยู่ที่แท็บ readawrite แล้วกดบุ๊กมาร์ก <b>💡 อัปเดตนิยายแนะนำ</b> จากแถบ Favorites (⇧⌘B) กด <b>▶️ เริ่มดึง</b> แล้วรอจนกล่องมุมขวาล่างขึ้น ✅</span></li>' +
       '<li><span>กลับมาที่นี่ แล้วกด <b>⬇️ โหลดรายการใหม่</b> ด้านล่าง</span></li></ol>' +
     '<div class="sg-switch"><span>🔔 เตือนให้อัปเดตทุกศุกร์ 21:00</span><button class="fb' + (weekly ? ' active' : '') + '" data-act="sgWeekly" aria-pressed="' + weekly + '">' + (weekly ? 'เปิดอยู่' : 'ปิดอยู่') + '</button></div>' +
     '<details class="sg-fold"' + (sgList.length ? '' : ' open') + '><summary>ตั้งค่าครั้งแรก (บนคอมพิวเตอร์) ›</summary><div>' +
@@ -3850,6 +3876,10 @@ Object.assign(ACT, {
   sgList: sgSetTab,
   sgHide: () => sgToggleHide(!sgHideMarked),
   sgUpdate: sgUpdatePop,
+  sgEdit: () => sgEditPop(),
+  sgEditTab: v => { sgEditRead(); sgEditI = +v; sgEditDraw(); },
+  sgEditReset: () => { sgDraft[sgEditI] = Object.assign({}, SG_DEFAULT_LISTS[sgEditI]); sgEditDraw(); },
+  sgEditSave: () => sgEditSave(),
   sgReload: sgReload,
   sgWeekly: () => (sgWeeklyReminder() ? sgDisableWeekly() : sgEnableWeekly()),
   sgSyn: (v, el) => {
@@ -3864,6 +3894,52 @@ Object.assign(ACT, {
   sgWhyMore: v => sgOpenReasons(sgList[v])
 });
 
+/* ⚙️ what each list collects */
+let sgDraft = null, sgEditI = 0;
+function sgEditPop() {
+  sgDraft = sgLists.map(l => Object.assign({}, l));
+  sgEditI = Math.max(0, SG_TABS.findIndex(t => t.key === sgTab));
+  sgEditDraw();
+}
+function sgEditDraw() {
+  const l = sgDraft[sgEditI];
+  const row = (k, label, ph, note, max) => '<div class="f-row"><label for="sge-' + k + '">' + label + '</label><input id="sge-' + k + '" autocomplete="off" maxlength="' + max + '" value="' + esc(l[k]) + '" placeholder="' + ph + '">' +
+    (note ? '<div class="f-note">' + note + '</div>' : '') + '</div>';
+  openTools(
+    '<div class="sg-lists" role="group" aria-label="เลือกลิสต์ที่จะแก้">' + SG_TABS.map((t, i) =>
+      '<button data-act="sgEditTab" data-v="' + i + '" aria-pressed="' + (i === sgEditI) + '"><span class="nm"><i>' + t.n + '</i>' + esc(sgDraft[i].name) + '</span></button>').join('') + '</div>' +
+    '<div class="sg-edit">' +
+      row('name', 'ชื่อลิสต์', 'เช่น แฟนตาซี', '', 20) +
+      row('tags', 'แท็กที่ต้องมี', 'เช่น จีนโบราณ, เกิดใหม่', 'คั่นด้วย , = ต้องมีครบ · คั่นด้วย / = มีอันใดอันหนึ่ง', 120) +
+      row('title', 'ชื่อเรื่องมีคำว่า', 'เช่น ตัวร้าย', 'ใช้แทนแท็ก หรือใช้คู่กันก็ได้', 60) +
+      row('not', 'ไม่เอาแท็ก', 'เช่น เกิดใหม่', '', 120) +
+      '<div class="f-note">ทุกลิสต์: BL เท่านั้น · ไม่เอาดราม่า · 10 เรื่อง</div>' +
+      '<button class="sg-link" data-act="sgEditReset">คืนค่าเริ่มต้นของลิสต์นี้</button></div>',
+    '⚙️ ตั้งค่าลิสต์แนะนำ',
+    '<button class="btn btn-ghost" onclick="closeTools()">ยกเลิก</button><button class="btn btn-primary" data-act="sgEditSave">บันทึก</button>');
+}
+function sgEditRead() {
+  ['name', 'tags', 'title', 'not'].forEach(k => {
+    const el = document.getElementById('sge-' + k);
+    if (el) sgDraft[sgEditI][k] = el.value.trim();
+  });
+}
+async function sgEditSave() {
+  sgEditRead();
+  const bad = sgDraft.findIndex(l => !sgWords(l.tags).length && !l.title);
+  if (bad >= 0) { sgEditI = bad; sgEditDraw(); toast('ใส่แท็ก หรือคำในชื่อเรื่อง อย่างน้อยหนึ่งอย่าง'); return; }
+  if (!sgListsServer) { alert('ยังบันทึกไม่ได้ — อัปเดต Code.gs ก่อน: 🔑 › คัดลอก Code.gs › วางทับ › Deploy เวอร์ชันใหม่'); return; }
+  setBusy(true, 'กำลังบันทึกลิสต์');
+  try {
+    const r = await gasPost({ action: 'sg_lists', lists: sgDraft });
+    sgApplyLists(r.lists);
+    closeTools();
+    renderSuggest();
+    toast('บันทึกแล้ว ✓ — กด 🔄 อัปเดต เพื่อดึงเรื่องตามที่ตั้งไว้', 5000);
+  } catch (e) { alert('บันทึกไม่ได้: ' + e.message); }
+  finally { setBusy(false); }
+}
+
 /* ---- bookmarklet (built from rw-collect.js + this device's Sheet URL/secret) ---- */
 async function sgEnsureCollector() {
   if (sgCollectorSrc) return sgCollectorSrc;
@@ -3877,7 +3953,7 @@ function sgCollectorCode() {
   const src = sgCollectorSrc.replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/^[ \t]+/gm, '');
   const app = location.origin + location.pathname;
   // a local variable, not window.__NV: other scripts on readawrite.com can't read the secret
-  return '(function(){var __NV=' + JSON.stringify({ u: c.url, t: c.token, a: app }) + ';\n' + src + '\n})();';
+  return '(function(){var __NV=' + JSON.stringify({ u: c.url, t: c.token, a: app, l: sgLists }) + ';\n' + src + '\n})();';
 }
 async function sgPrepareBookmarklet() {
   const a = document.getElementById('sg-bm');
@@ -3913,6 +3989,7 @@ function sgUploadFile(input) {
     setBusy(true, 'กำลังอัปเดตรายการแนะนำ');
     try {
       const st = await gasPost({ action: 'sg_state' });
+      if ('lists' in st) sgApplyLists(st.lists);
       const res = sgMerge((st.list || []).map(sgFromRow), data.pools, st.marks || []);
       await gasPost({ action: 'sg_save', list: res.list.map(sgToRow), updated_at: data.generated_at || new Date().toISOString() });
       closeTools();
@@ -4191,6 +4268,13 @@ function sgStartBridge() {
         creds = isEditor() ? cfg() : { url: String(m.u || ''), token: String(m.t || '') };
         if (!creds.url || !creds.token) throw new Error('ยังไม่ได้ตั้งค่า URL/รหัสลับ');
         const st = await gasPostWith(creds, { action: 'sg_state' });
+        if ('lists' in st) sgApplyLists(st.lists);
+        // ▶️ start: the collector only wants the list settings, then closes this tab
+        if (m.want === 'lists') {
+          reply({ type: 'nv-lists', lists: sgLists });
+          clearTimeout(safety); setBusy(false); creds = null;
+          return;
+        }
         // your library, so the collector skips novels you already have
         let books = allBooks;
         try { const b = await gasPostWith(creds, { action: 'list' }); if (Array.isArray(b.books)) books = b.books; } catch (e) {}
@@ -5498,7 +5582,7 @@ async function fetchT(url, opts, ms) {
     if (timer) clearTimeout(timer);
   }
 }
-const GAS_REPEATABLE = new Set(['list', 'novel_info', 'remind_move', 'tag_edit', 'bulk_edit', 'bulk_delete', 'backup_dump', 'fill_covers', 'log_read', 'log_list', 'bm_list', 'bm_save', 'bm_delete', 'cw_state', 'cw_ack', 'cw_save', 'progress', 'link_titles', 'sg_state', 'sg_mark', 'sg_save', 'sg_reasons', 'remind_list', 'remind_delete', 'remind_mark', 'edit', 'sub_save', 'sub_remove', 'push_pull']);
+const GAS_REPEATABLE = new Set(['list', 'novel_info', 'remind_move', 'tag_edit', 'bulk_edit', 'bulk_delete', 'backup_dump', 'fill_covers', 'log_read', 'log_list', 'bm_list', 'bm_save', 'bm_delete', 'cw_state', 'cw_ack', 'cw_save', 'progress', 'link_titles', 'sg_state', 'sg_mark', 'sg_save', 'sg_reasons', 'sg_lists', 'remind_list', 'remind_delete', 'remind_mark', 'edit', 'sub_save', 'sub_remove', 'push_pull']);
 const GAS_RETRY_WAITS = [1500, 3500, 7000];
 const GAS_QUIET = new Set(['sub_save', 'list', 'novel_info', 'log_list', 'log_read', 'remind_list', 'sg_state', 'push_pull', 'link_titles', 'cw_state', 'bm_list']);
 const gasSleep = ms => new Promise(r => setTimeout(r, ms));

@@ -4,9 +4,9 @@
    bookmarklet (or pasted into DevTools › Console). The app wraps this file
    with a local __NV = { u: <Apps Script URL>, t: <secret> } (older ones: window.__NV).
 
-   Lists: ① แก้แค้น · ② จีนโบราณ + เกิดใหม่ · ③ ไทยย้อนยุค (not เกิดใหม่) ·
-          ④ เกิดใหม่ + ไทยย้อนยุค — all BL, no ดราม่า tag, 10 per list,
-          and never a novel that's already in your library.
+   Lists: 4 of them, set in the app (⚙️: tags to have, words in the title, tags
+   to skip) — all BL, no ดราม่า tag, 10 per list, and never a novel that's
+   already in your library. ▶️ opens the app once to read those settings.
 
    🆕 New chapters: the app also sends your Reading novels; each one is looked
    up on ReadAWrite (by its novel id, else by its exact title) and the chapter
@@ -31,11 +31,6 @@
   var CATS = [32, 55, 54];
   var CAT_SHORT = { 32: 'Lovely Room', 55: 'Party Room', 54: 'Secret Room' };
   var DRAMA = /ดราม่า|ดรามา/;
-  var RE_THAI = /พีเรียดไทย|ย้อนยุคไทย|ไทยย้อนยุค/;
-  var T2_SPECS = [{ g: ['11'] }, { g: ['1158'] }, { t: ['1324084'] }, { g: ['5995'] }, { g: ['11', '5995'] }];
-  var T3_SPECS = [{ g: ['6017'] }, { t: ['1324082'] }, { t: ['7690'] }];
-  /* ④ = Thai-period lists (from ③) + reborn lists (from ②) + Thai period AND reborn together */
-  var T4_SPECS = [{ g: ['6017', '5995'] }, { t: ['1324082'], g: ['5995'] }];
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   /* ---- on-page progress panel ---- */
@@ -128,73 +123,42 @@
   function okBase(it) {
     return !!it.guid && CATS.indexOf(it.catId) >= 0 && !it.allTags.some(function (t) { return DRAMA.test(t); });
   }
-  var RULES = {
-    t1: function (it) { return okBase(it) && it.allTags.some(function (t) { return t.indexOf('แก้แค้น') >= 0; }); },
-    t2: function (it) {
-      return okBase(it) &&
-        it.allTags.some(function (t) { return t.indexOf('จีนโบราณ') >= 0; }) &&
-        it.allTags.some(function (t) { return t.indexOf('เกิดใหม่') >= 0; });
-    },
-    /* ③ skips reborn novels — those belong to ④ */
-    t3: function (it) {
-      return okBase(it) && it.allTags.some(function (t) { return RE_THAI.test(t); }) &&
-        !it.allTags.some(function (t) { return t.indexOf('เกิดใหม่') >= 0; });
-    },
-    t4: function (it) {
-      return okBase(it) &&
-        it.allTags.some(function (t) { return t.indexOf('เกิดใหม่') >= 0; }) &&
-        it.allTags.some(function (t) { return RE_THAI.test(t); });
-    }
-  };
+  /* the list settings — same rules as the app: "a, b/c" = a, and b or c */
+  var LISTS = [];
+  function words(s) { return String(s || '').split(/[,，\/]/).map(function (t) { return t.trim(); }).filter(Boolean); }
+  function groups(l) { return String(l.tags || '').split(/[,，]/).map(words).filter(function (g) { return g.length; }); }
+  function fits(name, tags, l) {
+    var has = function (w) { return tags.some(function (t) { return t.indexOf(w) >= 0; }); };
+    return groups(l).every(function (g) { return g.some(has); }) && !words(l.not).some(has) &&
+      (!l.title || String(name).toLowerCase().indexOf(l.title.toLowerCase()) >= 0);
+  }
 
-  function pickTags(it, tab) {
-    var all = it.allTags;
+  /* highlight the tags the list asked for, then a few others */
+  function pickTags(it, l) {
     var hl = [];
-    if (tab === 't1') {
-      var r = all.find(function (t) { return t.indexOf('แก้แค้น') >= 0; });
-      if (r) hl.push(r);
-    } else if (tab === 't2') {
-      var a = all.find(function (t) { return t.indexOf('จีนโบราณ') >= 0; });
-      var b = all.find(function (t) { return t.indexOf('เกิดใหม่') >= 0; });
-      if (a) hl.push(a);
-      if (b && b !== a) hl.push(b);
-    } else if (tab === 't3') {
-      var c = all.find(function (t) { return RE_THAI.test(t); });
-      if (c) hl.push(c);
-      if (all.indexOf('ย้อนยุค') >= 0 && hl.indexOf('ย้อนยุค') < 0) hl.push('ย้อนยุค');
-    } else if (tab === 't4') {
-      var d = all.find(function (t) { return t.indexOf('เกิดใหม่') >= 0; });
-      var e = all.find(function (t) { return RE_THAI.test(t); });
-      if (d) hl.push(d);
-      if (e && e !== d) hl.push(e);
-    }
-    var skip = tab === 't1' ? /แก้แค้น/ : (tab === 't2' ? /จีนโบราณ|เกิดใหม่/ :
-      (tab === 't3' ? /พีเรียดไทย|ย้อนยุคไทย|ไทยย้อนยุค|ย้อนยุค/ : (tab === 't4' ? /เกิดใหม่|พีเรียดไทย|ย้อนยุคไทย|ไทยย้อนยุค|ย้อนยุค/ : null)));
-    var seen = {};
-    hl.forEach(function (t) { seen[t] = 1; });
+    groups(l).forEach(function (g) {
+      var hit = it.allTags.find(function (t) { return g.some(function (w) { return t.indexOf(w) >= 0; }); });
+      if (hit && hl.indexOf(hit) < 0) hl.push(hit);
+    });
     var other = [];
-    for (var i = 0; i < all.length; i++) {
-      var t = all[i];
-      if (hl.length + other.length >= 7) break;
-      if (seen[t] || t.charAt(0) === '#' || t.length > 28) continue;
-      if (skip && skip.test(t)) continue;
-      seen[t] = 1;
+    it.allTags.forEach(function (t) {
+      if (hl.length + other.length >= 7 || hl.indexOf(t) >= 0 || other.indexOf(t) >= 0 || t.charAt(0) === '#' || t.length > 28) return;
       other.push(t);
-    }
+    });
     return { hl: hl, tags: other };
   }
 
-  function buildPool(raw, tab) {
+  function buildPool(raw, tab, l) {
     var map = {};
     raw.map(norm).forEach(function (it) {
-      if (!RULES[tab](it)) return;
+      if (!okBase(it) || !fits(it.name, it.allTags, l)) return;
       var prev = map[it.guid];
       if (!prev || it.views > prev.views) map[it.guid] = it;
     });
     return Object.keys(map).map(function (k) { return map[k]; })
       .sort(function (a, b) { return b.views - a.views; })
       .map(function (it) {
-        var t = pickTags(it, tab);
+        var t = pickTags(it, l);
         return {
           tab: tab, guid: it.guid, uid: it.uid, name: it.name, author: it.author,
           cat: CAT_SHORT[it.catId] || '', ch: it.ch, views: it.views, hearts: it.hearts,
@@ -213,34 +177,15 @@
     }
   }
 
-  /* List ①: novels TAGGED แก้แค้น. Look up every tag whose name contains
-     แก้แค้น (tag search), list each one per BL category, and add a search by
-     tag name for extra coverage. The strict tag rule is applied afterwards. */
-  async function fetchT1() {
-    progress('① ค้นหาแท็ก "แก้แค้น"');
-    var found = await safeApi('ค้นหาแท็ก แก้แค้น', {
-      api_call: 'Search', method_call: 'userSearchTagNameAutoCompleteBySearchService',
-      app_id: 'RAW', app_platform: 'WEB', tag_name: 'แก้แค้น',
-      sort_by: 'article_count', sort_type: 'desc', result_per_page: 20, page_no: 1
-    }, 'tag_list') || [];
-    var specs = [];
-    var seen = {};
-    found.forEach(function (t) {
-      if (clean(t && t.tag_name).indexOf('แก้แค้น') < 0) return;
-      var id = String(t.tag_id || '');
-      var g = String(t.tag_group_id || '');
-      if (id && !seen['t' + id]) { seen['t' + id] = 1; specs.push({ t: [id] }); }
-      if (g && g !== '0' && !seen['g' + g]) { seen['g' + g] = 1; specs.push({ g: [g] }); }
-    });
-    specs = specs.slice(0, 10);
-    log('① พบแท็กที่มีคำว่า "แก้แค้น" ' + found.filter(function (t) { return clean(t && t.tag_name).indexOf('แก้แค้น') >= 0; }).length + ' แท็ก');
-    var out = specs.length ? await fetchTagLists('① แท็ก แก้แค้น', specs) : [];
+  /* search by words in the title, or by a tag name */
+  async function searchPages(label, title, tag) {
+    var out = [];
     for (var p = 1; p <= 12; p++) {
-      progress('① ค้นหาด้วยแท็ก "แก้แค้น" หน้า ' + p);
-      var list = await safeApi('ค้นหาด้วยแท็ก หน้า ' + p, {
+      progress(label + ' · ค้นหา หน้า ' + p);
+      var list = await safeApi(label + ' หน้า ' + p, {
         api_call: 'Search', method_call: 'userSearchArticlesBySearchService', token: '',
-        article_name: '', author_name: '', article_synopsis: '', publisher_name: '', category_name: '',
-        article_species: 'ALL', article_type: 'ALL', category_id_2: '', tag_name: 'แก้แค้น',
+        article_name: title, author_name: '', article_synopsis: '', publisher_name: '', category_name: '',
+        article_species: 'ALL', article_type: 'ALL', category_id_2: '', tag_name: tag,
         is_end: '', is_yourname: '', is_fanfiction: 0,
         excluded_article_species: ['CARTOON', 'TOPIC', 'CHAT'],
         sort_by: 'view_count', sort_type: 'DESC', app_id: 'RAW', app_platform: 'WEB',
@@ -253,6 +198,58 @@
       await sleep(250);
     }
     return out;
+  }
+
+  /* one tag word: every ReadAWrite tag whose name contains it, listed per BL
+     category, plus a search by that name. Shared between lists that reuse it. */
+  var tagCache = {};
+  async function fetchTag(label, word) {
+    if (tagCache[word]) return tagCache[word];
+    progress(label + ' · ค้นหาแท็ก "' + word + '"');
+    var found = await safeApi('ค้นหาแท็ก ' + word, {
+      api_call: 'Search', method_call: 'userSearchTagNameAutoCompleteBySearchService',
+      app_id: 'RAW', app_platform: 'WEB', tag_name: word,
+      sort_by: 'article_count', sort_type: 'desc', result_per_page: 20, page_no: 1
+    }, 'tag_list') || [];
+    var specs = [];
+    var seen = {};
+    found.forEach(function (t) {
+      if (clean(t && t.tag_name).indexOf(word) < 0) return;
+      var id = String(t.tag_id || '');
+      var g = String(t.tag_group_id || '');
+      if (g && g !== '0') { if (!seen['g' + g]) { seen['g' + g] = 1; specs.push({ g: [g] }); } }
+      else if (id && !seen['t' + id]) { seen['t' + id] = 1; specs.push({ t: [id] }); }
+    });
+    specs = specs.slice(0, 8);
+    var raw = specs.length ? await fetchTagLists(label + ' แท็ก ' + word, specs) : [];
+    raw = raw.concat(await searchPages(label + ' แท็ก ' + word, '', word));
+    tagCache[word] = { specs: specs, raw: raw };
+    return tagCache[word];
+  }
+
+  async function fetchList(label, l) {
+    if (l.title) return searchPages(label + ' ชื่อเรื่อง "' + l.title + '"', l.title, '');
+    var gs = groups(l);
+    var raw = [];
+    var first = [];
+    for (var i = 0; i < gs.length; i++) {
+      var specs = [];
+      for (var j = 0; j < gs[i].length; j++) {
+        var r = await fetchTag(label, gs[i][j]);
+        raw = raw.concat(r.raw);
+        if (r.specs[0]) specs.push(r.specs[0]);
+      }
+      first.push(specs);
+    }
+    /* novels having the first two tags together (they may be far down each single list) */
+    if (first.length > 1) {
+      var both = [];
+      first[0].forEach(function (a) {
+        first[1].forEach(function (b) { both.push({ g: (a.g || []).concat(b.g || []), t: (a.t || []).concat(b.t || []) }); });
+      });
+      raw = raw.concat(await fetchTagLists(label + ' แท็กคู่', both.slice(0, 4)));
+    }
+    return raw;
   }
 
   async function fetchTagLists(label, specs) {
@@ -370,11 +367,6 @@
   function markOf(m, x) {
     return m[String(x.guid)] || (x.uid && m[String(x.uid)]) || m['n:' + normName(x.name)] || '';
   }
-  /* List ① used to match titles; old title-only entries (no แก้แค้น tag) don't carry over. */
-  function stillFits(tab, x, inT4) {
-    if (tab === 't3') return !inT4[x.guid] && !(x.tags || []).concat(x.hl || []).some(function (t) { return t.indexOf('เกิดใหม่') >= 0; });
-    return tab !== 't1' || (x.hl || []).some(function (t) { return t.indexOf('แก้แค้น') >= 0; });
-  }
   /* your library (title + link) → is this suggestion already in it?
      Same rule as the app: the ReadAWrite novel id in the link, or (almost) the same title. */
   function libIndex(lib) {
@@ -390,22 +382,20 @@
       return b.n === n || (Math.min(b.n.length, n.length) >= 6 && (b.n.indexOf(n) >= 0 || n.indexOf(b.n) >= 0));
     });
   }
+  /* an old novel stays only if it still matches the list's settings */
   function merge(current, pools, marks, lib) {
     var mk = markMap(marks);
     var li = libIndex(lib);
-    /* reborn Thai-period novels (④) that were saved in ③ before the split leave ③ */
-    var inT4 = {};
-    (pools.t4 || []).concat(current.filter(function (x) { return x.tab === 't4'; })).forEach(function (x) { inT4[x.guid] = 1; });
     var hadPrev = current.length > 0;
     var out = [];
     var added = 0;
-    TABS.forEach(function (tab) {
+    TABS.forEach(function (tab, n) {
       var pool = pools[tab] || [];
       var byGuid = {};
       pool.forEach(function (x) { byGuid[x.guid] = x; });
       var keep = [];
       var have = {};
-      current.filter(function (x) { return x.tab === tab && !markOf(mk, x) && !inLib(li, x) && (byGuid[x.guid] || stillFits(tab, x, inT4)); }).forEach(function (x) {
+      current.filter(function (x) { return x.tab === tab && !markOf(mk, x) && !inLib(li, x) && (byGuid[x.guid] || fits(x.name, x.hl.concat(x.tags), LISTS[n])); }).forEach(function (x) {
         if (have[x.guid]) return;
         var fresh = byGuid[x.guid];
         var item = fresh ? Object.assign({}, fresh, { syn: x.syn || fresh.syn || '', is_new: 0 }) : Object.assign({}, x, { is_new: 0 });
@@ -521,6 +511,48 @@
     };
   }
 
+  /* open the app once, take the list settings from it, close it again */
+  function appLists() {
+    var appUrl = (CFG.a || 'https://parepiy.github.io/novel/').split('#')[0];
+    var appOrigin = new URL(appUrl, location.href).origin;
+    return new Promise(function (resolve) {
+      var w = null;
+      var timer = null;
+      function done(v) {
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        if (w) w.close();
+        resolve(v);
+      }
+      function onMsg(ev) {
+        if (ev.origin !== appOrigin || !ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'nv-ready') ev.source.postMessage({ type: 'nv-hello', want: 'lists', u: CFG.u || '', t: CFG.t || '' }, appOrigin);
+        else if (ev.data.type === 'nv-lists') done(ev.data.lists);
+      }
+      window.addEventListener('message', onMsg);
+      w = window.open(appUrl + '#sg-bridge', 'nv_bridge');
+      if (!w) { done(null); return; }
+      timer = setTimeout(function () { done(null); }, 40000);
+    });
+  }
+
+  /* ▶️ (a tap, so the app tab may open) → the lists from the Sheet, else from the app,
+     else the ones saved inside this bookmark */
+  async function getLists() {
+    if (CFG.u && CFG.t) {
+      try { var s = await gas({ action: 'sg_state' }); if (s.lists) return s.lists; } catch (e) {}
+    }
+    var go = btn('▶️ เริ่มดึง', true);
+    logEl.appendChild(go);
+    var v = await new Promise(function (resolve) {
+      go.onclick = function () { go.remove(); progress('⚙️ อ่านการตั้งค่าลิสต์จากแอป…'); resolve(appLists()); };
+    });
+    progress('');
+    if (v) return v;
+    if (CFG.l) { log('⚠️ อ่านการตั้งค่าจากแอปไม่ได้ — ใช้ค่าที่อยู่ในบุ๊กมาร์กนี้', '#f0a94d'); return CFG.l; }
+    throw new Error('อ่านการตั้งค่าลิสต์ไม่ได้ — สร้างบุ๊กมาร์กใหม่จากแอป (💡 แนะนำ › 🔄 อัปเดต)');
+  }
+
   function download(obj, name) {
     var blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
     var a = document.createElement('a');
@@ -533,21 +565,15 @@
 
   /* ---- main ---- */
   try {
-    log('เริ่มเก็บข้อมูลจาก ReadAWrite… ใช้เวลาประมาณ 1–3 นาที อย่าปิดแท็บนี้');
-    var t1raw = await fetchT1();
-    var t2raw = await fetchTagLists('② จีนโบราณ + เกิดใหม่', T2_SPECS);
-    var t3raw = await fetchTagLists('③ ไทยย้อนยุค', T3_SPECS);
-    var t4raw = await fetchTagLists('④ เกิดใหม่ + ไทยย้อนยุค', T4_SPECS);
-    var pools = {
-      t1: buildPool(t1raw, 't1'), t2: buildPool(t2raw, 't2'), t3: buildPool(t3raw, 't3'),
-      t4: buildPool([].concat(t4raw, t3raw, t2raw), 't4')
-    };
-    log('พบนิยายที่ตรงเงื่อนไข: ① ' + pools.t1.length + ' · ② ' + pools.t2.length + ' · ③ ' + pools.t3.length + ' · ④ ' + pools.t4.length + ' เรื่อง');
-    TABS.forEach(function (k) {
-      var top = pools[k][0];
-      if (top) console.log('[นิยายแนะนำ] ' + k + ' #1: ' + top.name + ' — ' + top.views.toLocaleString('en-US') + ' views');
-    });
-    if (!pools.t1.length && !pools.t2.length && !pools.t3.length && !pools.t4.length) throw new Error('ไม่พบข้อมูลเลย — API อาจเปลี่ยน ลองใหม่อีกครั้งหรือแจ้งผู้พัฒนา');
+    LISTS = await getLists();
+    log('เริ่มเก็บข้อมูลจาก ReadAWrite… ใช้เวลาประมาณ 2–5 นาที อย่าปิดแท็บนี้');
+    var pools = {};
+    for (var n = 0; n < TABS.length; n++) {
+      var label = '①②③④'.charAt(n) + ' ' + LISTS[n].name;
+      pools[TABS[n]] = buildPool(await fetchList(label, LISTS[n]), TABS[n], LISTS[n]);
+      log(label + ': พบ ' + pools[TABS[n]].length + ' เรื่อง');
+    }
+    if (TABS.every(function (k) { return !pools[k].length; })) throw new Error('ไม่พบข้อมูลเลย — ตรวจการตั้งค่าลิสต์ หรือ API อาจเปลี่ยน');
 
     var state = null;
     if (CFG.u && CFG.t) {

@@ -609,6 +609,14 @@ function sgReasons_() {
   } catch (e) { return null; }
 }
 
+// the 4 lists' settings; null = never saved → the app uses its defaults
+function sgLists_() {
+  try {
+    const v = JSON.parse(PropertiesService.getScriptProperties().getProperty('sg_lists') || 'null');
+    return Array.isArray(v) ? v : null;
+  } catch (e) { return null; }
+}
+
 function suggestRouter_(action, d) {
   if (action === 'sg_state') {
     return json_({
@@ -616,6 +624,7 @@ function suggestRouter_(action, d) {
       list: sgRead_('suggest_list', SG_COLS),
       marks: sgRead_('suggest_marks', SG_MARK_COLS),
       reasons: sgReasons_(),
+      lists: sgLists_(),
       updated_at: PropertiesService.getScriptProperties().getProperty('sg_updated_at') || ''
     });
   }
@@ -650,6 +659,15 @@ function suggestRouter_(action, d) {
       .map(x => String(x || '').trim()).filter(Boolean).slice(0, 60);
     PropertiesService.getScriptProperties().setProperty('sg_reasons', JSON.stringify(list));
     return json_({ ok: true, reasons: list });
+  }
+
+  if (action === 'sg_lists') {
+    const lists = (Array.isArray(d.lists) ? d.lists : []).slice(0, 4).map(l => {
+      const s = k => String((l && l[k]) || '').trim().slice(0, 120);
+      return { name: s('name'), tags: s('tags'), title: s('title'), not: s('not') };
+    });
+    PropertiesService.getScriptProperties().setProperty('sg_lists', JSON.stringify(lists));
+    return json_({ ok: true, lists: lists });
   }
 
   if (action === 'sg_save') {
