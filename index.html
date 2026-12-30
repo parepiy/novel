@@ -1323,6 +1323,7 @@ body.pop-lock{overflow:hidden;}   /* a popup is open: the page behind stays stil
 .sh-new{position:absolute;left:5px;top:5px;z-index:1;}
 .fb.st-new{color:#e11d48;border-color:rgba(244,63,94,.45);font-weight:600;}
 :root[data-theme="dark"] .fb.st-new{color:#fda4af;}
+.fb.st-fav:not(.active){color:var(--wk-now);border-color:var(--wk-now-glow);font-weight:600;}
 .m-newch{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(244,63,94,.35);background:rgba(244,63,94,.07);font-size:.86rem;line-height:1.6;}
 .m-newch:empty{display:none;}
 .m-bmk{margin:0 0 12px;}
@@ -2347,6 +2348,7 @@ function starMatch(b) {
 }
 let activeStatus = null;   // null = any, or a reading-status key
 let activeNew = false;     // 🆕 only novels with new chapters
+let activeFav = false;     // ❤️ only เรื่องโปรด
 let searchQ = '';
 let searchScope = 'title';
 let sortBy = (function(){ try { return localStorage.getItem('sortBy') || 'default'; } catch(e){ return 'default'; } })();
@@ -2617,9 +2619,11 @@ function renderAll() {
 /* the row under the search box: a few quick chips; everything else is in ตัวกรอง */
 function renderFilterStrip() {
   const nNew = isEditor() ? allBooks.filter(b => cwNew(b) > 0).length : 0;
+  const nFav = allBooks.filter(b => b.fav).length;
   const nf = activeFilterCount();
   const chips = [
     `<button class="fb flt-chip${nf ? ' active' : ''}" onclick="openFilterSheet()" aria-label="ตัวกรอง${nf ? ' ใช้อยู่ ' + nf : ''}"><svg class="ic-f" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>ตัวกรอง${nf ? ' <i class="fl-n">' + nf + '</i>' : ''}</button>`,
+    nFav || activeFav ? `<button class="fb st-fav${activeFav ? ' active' : ''}" onclick="setFavFilter()" aria-pressed="${activeFav}">❤️ เรื่องโปรด ${nFav}</button>` : '',
     ...Object.keys(SRC_NAME).map(k => `<button class="fb src-fb ${SRC_FB[k]}${activeSource === k ? ' active' : ''}" onclick="setSource('${k}')">${srcHtml(k)}</button>`),
     `<button class="fb st-reading${activeStatus === 'reading' ? ' active' : ''}" onclick="setStatus('reading')">📖 กำลังอ่าน</button>`,
     `<button class="sfb${activeStar === '4+' ? ' active' : ''}" onclick="setStar('4+')">★ 4+</button>`,
@@ -2631,7 +2635,7 @@ function renderFilterStrip() {
 }
 /* how many filters are on (search not counted) → the number on ตัวกรอง */
 function activeFilterCount() {
-  return (activeSource ? 1 : 0) + (activeStatus ? 1 : 0) + (activeStar !== null ? 1 : 0) + (activeNew ? 1 : 0) + activeTags.size + excludedTags.size + (sortBy !== 'default' ? 1 : 0);
+  return (activeSource ? 1 : 0) + (activeStatus ? 1 : 0) + (activeStar !== null ? 1 : 0) + (activeNew ? 1 : 0) + (activeFav ? 1 : 0) + activeTags.size + excludedTags.size + (sortBy !== 'default' ? 1 : 0);
 }
 function filtersChanged() {
   if (view !== 'all') switchTab('all');
@@ -2641,7 +2645,7 @@ function filtersChanged() {
 }
 
 function updateClearBtn() {
-  const active = activeTags.size > 0 || excludedTags.size > 0 || activeStar !== null || searchQ.trim().length > 0 || activeSource !== null || activeStatus !== null || activeNew;
+  const active = activeTags.size > 0 || excludedTags.size > 0 || activeStar !== null || searchQ.trim().length > 0 || activeSource !== null || activeStatus !== null || activeNew || activeFav;
   document.getElementById('clear-btn').classList.toggle('dim', !active);
   const n = activeFilterCount();
   const fb = document.getElementById('filter-btn');
@@ -2660,6 +2664,7 @@ function renderActiveFilters() {
   if (activeSource) chips.push(afChip(SRC_NAME[activeSource], "setSource('" + activeSource + "')", activeSource));
   if (activeStatus && STATUS_META[activeStatus]) chips.push(afChip(STATUS_META[activeStatus].label, "setStatus('" + activeStatus + "')", activeStatus));
   if (activeNew) chips.push(afChip('🆕 มีตอนใหม่', 'setNewFilter()', ''));
+  if (activeFav) chips.push(afChip('❤️ เรื่องโปรด', 'setFavFilter()', ''));
   if (activeStar !== null) chips.push(afChip(STAR_OPTS[activeStar] || activeStar, "setStar('" + activeStar + "')", 'star'));
   [...activeTags].forEach(t => chips.push(afChip(t, "setTag('" + jsq(t) + "')", '')));
   [...excludedTags].forEach(t => chips.push(afChip('🚫 ' + t, "unExclude('" + jsq(t) + "')", 'excl')));
@@ -2685,7 +2690,7 @@ function getFilteredBooks() {
     const tagOk = (activeTags.size === 0 || [...activeTags].every(t => b.tags.includes(t))) &&
       (excludedTags.size === 0 || !b.tags.some(t => excludedTags.has(t)));
     const starOk = starMatch(b);
-    const statusOk = (activeStatus === null || b.status === activeStatus || (activeStatus === 'none' && !b.status)) && (!activeNew || cwNew(b) > 0);
+    const statusOk = (activeStatus === null || b.status === activeStatus || (activeStatus === 'none' && !b.status)) && (!activeNew || cwNew(b) > 0) && (!activeFav || !!b.fav);
     const searchOk = !q || b.title.toLowerCase().includes(q) ||
       (searchScope === 'summary' && (b.summary.toLowerCase().includes(q) || (isEditor() && (b.note || '').toLowerCase().includes(q))));
     return tagOk && starOk && statusOk && searchOk;
@@ -2714,7 +2719,7 @@ function renderGrid() {
     document.getElementById('main-content').innerHTML = offlineBannerHtml() + senderBannerHtml() + (allBooks.length ? emptyStateHtml(!!sgSec) : '') + sgSec;
     return;
   }
-  const noFilter = !activeSource && !activeStatus && !activeNew && activeStar === null && !activeTags.size && !excludedTags.size && !searchQ.trim();
+  const noFilter = !activeSource && !activeStatus && !activeNew && !activeFav && activeStar === null && !activeTags.size && !excludedTags.size && !searchQ.trim();
   selVisible = filtered;
   // a big library: draw the first GRID_STEP cards, the rest as you scroll near them (gridMore).
   // The same list drawn again (a save, ☑️ เลือกทั้งหมด, back from another tab) or a redraw far down the
@@ -2813,6 +2818,7 @@ function emptyStateHtml(hasSuggest) {
   if (activeStatus && STATUS_META[activeStatus]) what.push(STATUS_META[activeStatus].label);
   if (activeStar !== null) what.push(STAR_OPTS[activeStar]);
   if (activeNew) what.push('🆕 มีตอนใหม่');
+  if (activeFav) what.push('❤️ เรื่องโปรด');
   activeTags.forEach(t => what.push('✓ ' + t));
   // novels that match everything except the 🚫 tags
   let hidden = 0;
@@ -3153,6 +3159,11 @@ function setSource(s) {
 function setNewFilter() {
   if (view !== 'all') switchTab('all');
   activeNew = !activeNew;
+  filtersChanged();
+}
+function setFavFilter() {
+  if (view !== 'all') switchTab('all');
+  activeFav = !activeFav;
   filtersChanged();
 }
 function setStatus(s) {
@@ -4402,7 +4413,7 @@ function setStar(k) {
   filtersChanged();
 }
 
-function resetFilters() { activeTags = new Set(); excludedTags = new Set(); activeStar = activeSource = activeStatus = null; activeNew = false; }
+function resetFilters() { activeTags = new Set(); excludedTags = new Set(); activeStar = activeSource = activeStatus = null; activeNew = activeFav = false; }
 function clearAll() {
   resetFilters();
   searchQ = '';
@@ -7229,6 +7240,7 @@ function renderFilterSheet() {
   const n = activeFilterCount();
   const seg = (v, l) => '<button class="' + (sortBy === v ? 'on' : '') + '" onclick="setSort(\'' + v + '\')">' + l + '</button>';
   const chip = (on, cls, fn, l) => '<button class="fb ' + cls + (on ? ' active' : '') + '" onclick="' + fn + '">' + l + '</button>';
+  const nFav = allBooks.filter(b => b.fav).length;
   const present = STATUS_ORDER.filter(k => allBooks.some(b => b.status === k));
   const nNew = isEditor() ? allBooks.filter(b => cwNew(b) > 0).length : 0;
   const rows = fsTags.map((t, i) => {
@@ -7245,7 +7257,7 @@ function renderFilterSheet() {
       srcHtml(k) + ' <small>' + allBooks.filter(b => b.source === k).length + '</small>')).join('') + '</div></div>' +
     '<div class="fs-sec"><div class="fs-l">สถานะ</div><div class="fs-chips">' + present.map(k => chip(activeStatus === k, STATUS_META[k].cls, "setStatus('" + k + "')", STATUS_META[k].label)).join('') +
       (nNew ? chip(activeNew, 'st-new', 'setNewFilter()', '🆕 มีตอนใหม่ ' + nNew) : '') + '</div></div>' +
-    '<div class="fs-sec"><div class="fs-l">ดาว</div><div class="fs-chips">' + STAR_ORDER.map(k => chip(activeStar === k, '', "setStar('" + k + "')", STAR_OPTS[k])).join('') + '</div></div>' +
+    '<div class="fs-sec"><div class="fs-l">ดาว · เรื่องโปรด</div><div class="fs-chips">' + (nFav || activeFav ? chip(activeFav, 'st-fav', 'setFavFilter()', '❤️ เรื่องโปรด ' + nFav) : '') + STAR_ORDER.map(k => chip(activeStar === k, '', "setStar('" + k + "')", STAR_OPTS[k])).join('') + '</div></div>' +
     '<div class="fs-sec fs-tags"><div class="fs-l">แท็ก <span class="fs-hint">· ✓ = ต้องมี · 🚫 = ซ่อนเรื่องที่มี</span>' + (isEditor() ? '<button class="sg-link fs-tm" onclick="closeFilterSheet();openTagManager()">🏷️ จัดการแท็ก</button>' : '') + '</div>' +
       '<input type="search" id="fs-q" class="fs-q" placeholder="🔍 ค้นหาแท็ก…" value="' + esc(fsQ) + '" oninput="fsQ=this.value;renderFilterSheet()" aria-label="ค้นหาแท็ก">' +
       '<div class="fs-tlist">' + (rows || '<div class="f-note">ไม่พบแท็ก</div>') + '</div></div>' +
