@@ -631,18 +631,65 @@ body.editor .suggest-tab{display:inline-block;}
 .sg-view .sgs-h{margin-top:4px;}
 .rs-novel{font-weight:700;font-size:.95rem;margin:-4px 0 4px;overflow-wrap:anywhere;}
 .rs-hint{font-size:.78rem;color:var(--dim);margin-bottom:10px;}
-.rs-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
-.rs-chip{background:var(--s2);border:1px solid var(--bd2);color:var(--text);border-radius:999px;padding:6px 13px;font-family:inherit;font-size:.86rem;cursor:pointer;transition:all .12s;}
-.rs-chip:hover{border-color:var(--overdue);}
-.rs-chip.on{background:rgba(224,137,43,.16);border-color:var(--overdue);color:var(--overdue);font-weight:600;}
+/* 🙅 the reasons popup: a floating card that grows from the button you tapped (transitions, so it can turn back half-way) */
+#reason-bg{opacity:0;transition:opacity .14s var(--pk-ease);}
+#reason-bg.open{opacity:1;transition-duration:.16s;}
+#reason-bg.closing{display:flex;pointer-events:none;}
+#reason-card{max-width:420px;max-height:90dvh;scroll-padding:64px 0 84px;outline:none;transform-origin:50% 50%;transform:translateY(8px) scale(.97);transition:transform .14s var(--pk-ease);}
+#reason-bg.open #reason-card{transform:none;transition-duration:.22s;}
+@starting-style{
+  #reason-bg.open{opacity:0;}
+  #reason-bg.open #reason-card{transform:translateY(12px) scale(.95);}
+}
+@media(max-width:560px){
+  #reason-bg{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom));}
+  body.standalone #reason-bg{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+  #reason-card{max-height:100%;transform-origin:50% 100%;}
+}
+#reason-card .rs-novel{font-size:1rem;line-height:1.5;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#reason-card .rs-hint{font-size:.82rem;line-height:1.5;margin-bottom:12px;}
+#reason-card button{transition:transform .16s var(--pk-ease);}
+#reason-card button:active{transform:scale(.97);transition-duration:.1s;}
+#reason-card .ov-close:active{transform:translateY(-50%) scale(.97);}
+#reason-card .ov-close::after{inset:-6px;}   /* the bigger tap area stays inside the card: no sideways scroll */
+#reason-card .pop-foot{margin-top:16px;padding:12px 18px;}
+#reason-card .pop-foot .btn{flex:2 1 0;min-height:48px;border-radius:12px;font-size:.95rem;}
+#reason-card .pop-foot .btn-ghost{flex-grow:1;}
+.rs-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.rs-chips .rs-hint{flex-basis:100%;}
+.rs-chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:6px 14px 6px 12px;border-radius:999px;border:1px solid var(--bd2);background:var(--s2);color:var(--text);font-family:inherit;font-size:.9rem;font-weight:500;line-height:1.4;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+@media(hover:hover){.rs-chip:hover{border-color:var(--overdue);}}
+/* the tint and the ✓ are layers that fade in: a picked chip keeps its size, so the row never reflows */
+.rs-chip::before{content:'';position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--overdue);background:var(--overdue-bg);opacity:0;pointer-events:none;transition:opacity .12s var(--pk-ease);}
+.rs-chip i{position:relative;flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute);font-style:normal;}
+.rs-chip i::after{content:'✓';position:absolute;inset:-1.5px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;background:var(--overdue);color:var(--panel-solid);opacity:0;transform:scale(.5);transition:opacity .1s var(--pk-ease),transform .1s var(--pk-ease);}
+.rs-chip span{position:relative;min-width:0;}
+.rs-chip[aria-pressed="true"]{color:var(--overdue);background:var(--panel-solid);}
+.rs-chip[aria-pressed="true"]::before{opacity:1;}
+.rs-chip[aria-pressed="true"] i::after{opacity:1;transform:none;transition:opacity .1s var(--pk-ease),transform .2s var(--pk-spring);}
 .rs-chip.rs-new{border-style:dashed;color:var(--raw2);background:none;}
-.rs-chip.del{border-color:#c46a6a;color:#c46a6a;}
-.rs-chip.del b{margin-left:3px;}
-.rs-add{display:flex;gap:6px;margin:-4px 0 12px;}
+.rs-chip.del{border-color:var(--overdue);color:var(--overdue);}
+.rs-chip.del i{border-color:transparent;}
+.rs-chip.del i::after{content:'✕';background:none;color:inherit;opacity:1;transform:none;}
+.rs-chips.enter>*{animation:rsIn .16s var(--pk-ease) calc(min(var(--i),4)*30ms) backwards;}
+.rs-chip.added{animation:rsAdded .16s var(--pk-ease);}
+@keyframes rsIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes rsAdded{from{opacity:0;transform:scale(.95)}}
+.rs-lbl{display:grid;justify-items:center;}
+.rs-lbl span{grid-area:1/1;}
+.rs-add{display:flex;gap:6px;margin-top:8px;}
+.rs-add input,.rs-add .btn{min-height:44px;}
 .rs-add input{flex:1;min-width:0;border:1px solid var(--bd2);border-radius:8px;padding:8px 11px;font-family:'Sarabun','Thonburi','Noto Sans Thai',-apple-system,sans-serif;font-size:16px;background:var(--bg);color:var(--text);outline:none;}
 .rs-add input:focus{border-color:var(--overdue);}
 :root[data-theme] .rs-add input{background:var(--input-bg);border-color:var(--line2);}
-.rs-manage{margin-left:auto;font-size:.8rem;}
+.rs-manage{display:block;margin:4px 0 0 auto;min-height:40px;font-size:.8rem;}
+@media(prefers-reduced-motion:reduce){   /* fades and tints stay, movement goes */
+  #reason-bg #reason-card,#reason-bg.open #reason-card{transform:none;transition:none;}
+  .rs-chips.enter>*,.rs-chip.added{animation:none;}
+  #reason-card button:not(.ov-close):active,.rs-chip i::after{transform:none;}
+  #reason-card .ov-close:active{transform:translateY(-50%);}
+  #reason-card button,#reason-card .rs-chip i::after{transition-property:opacity;}
+}
 
 /* TOAST */
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:600;max-width:calc(100vw - 32px);box-shadow:0 6px 20px rgba(0,0,0,.2);}
@@ -2175,7 +2222,7 @@ body:not(.editor) .tabs-seg.pk-tabs{--n:2 !important;}   /* 🔔 💡 🔖 are h
 
 <!-- 💡 NOT-INTERESTED REASONS -->
 <div class="overlay" id="reason-bg">
-  <div class="f-card" id="reason-card" role="dialog" aria-modal="true" aria-labelledby="reason-title" style="max-width:420px;"></div>
+  <div class="f-card" id="reason-card" role="dialog" aria-modal="true" aria-labelledby="reason-title" tabindex="-1"></div>
 </div>
 
 <!-- CALENDAR DAY POPUP -->
@@ -3415,7 +3462,7 @@ async function loadSuggest() {
   if (!isEditor()) return;
   // don't fire overlapping loads — but never wait on one that's been stuck for 2+ minutes
   if (sgLoading && Date.now() - sgLoadingAt < 120000) return sgLoading;
-  sgLoadingAt = Date.now();
+  const t0 = sgLoadingAt = Date.now();
   sgLoading = (async () => {
     let lastErr = null;
     try {   // gasPost already retries temporary Google errors
@@ -3424,6 +3471,7 @@ async function loadSuggest() {
       sgList = d.list.map(sgFromRow);
       sgMarks = Array.isArray(d.marks) ? d.marks : [];
       sgMarkMap = sgMakeMarkMap(sgMarks);
+      Object.values(sgSaves).forEach(q => { if (!q.done || q.done >= t0) sgApplyLocalMark(q.x, q.rec); });   // marks saved after this reply left
       sgUpdated = String(d.updated_at || '');
       sgReasonsServer = 'reasons' in d;
       if (Array.isArray(d.reasons)) sgSetReasonList(d.reasons, true);
@@ -3631,6 +3679,7 @@ function sgItems(k) {
     .filter(x => sgMarkOf(x) || (!sgFindInLibrary(x) && free++ < SG_LIMIT));
 }
 function renderSuggest() {
+  if (sgFrozen()) { sgHeld.stale = true; return; }
   const main = document.getElementById('main-content');
   document.getElementById('header-count').textContent = '💡 แนะนำ';
   if (!isEditor()) {
@@ -3728,39 +3777,67 @@ function sgCardHtml(x, rank) {
     '<div class="sg-acts">' + SG_MARK_ORDER.map(k => '<button class="sg-act ' + SG_MARKS[k].cls + '" data-act="sgMark" data-v="' + i + '|' + k + '">' + SG_MARKS[k].label + '</button>').join('') + '</div>' +
   '</article>';
 }
-/* 🙅 why: the chips are open only on the card you just marked (or ✎ เหตุผล) */
-let sgWhyOpen = '';   // guid
+/* 🙅 why, on a sorted row */
 function sgWhyHtml(x, i) {
   const rs = sgReasonsOf(x);
-  if (sgWhyOpen !== x.guid) return '<div class="sg-why"><span>' + (rs.length ? 'เพราะ: ' + esc(rs.join(', ')) : 'ยังไม่ใส่เหตุผล') + '</span>' +
-    '<button class="fb" data-act="sgWhyOpen" data-v="' + i + '">✎ เหตุผล</button></div>';
-  return '<div class="sg-why"><span>เพราะ (ไม่ต้องเลือกก็ได้):</span>' + sgReasons.concat(rs.filter(t => sgReasons.indexOf(t) < 0)).map(t => {
-    const on = rs.indexOf(t) >= 0;
-    return '<button class="fb' + (on ? ' active' : '') + '" data-act="sgWhy" data-v="' + i + '" data-r="' + esc(t) + '" aria-pressed="' + on + '">' + esc(t) + '</button>';
-  }).join('') + '<button class="fb" data-act="sgWhyMore" data-v="' + i + '">＋ อื่น ๆ</button></div>';
-}
-function sgOpenWhy(x) {
-  const was = sgList.find(y => y.guid === sgWhyOpen);
-  sgWhyOpen = x ? x.guid : '';
-  if (was && was !== x) sgRefresh(was);
-}
-const sgWhyTimers = {};
-function sgToggleWhy(x, t) {
-  const rs = sgReasonsOf(x), j = rs.indexOf(t);
-  if (j >= 0) rs.splice(j, 1); else rs.push(t);
-  sgApplyLocalMark(x, Object.assign({}, sgMarkRec(x), { reason: rs.join('|') }));
-  sgRefresh(x);
-  clearTimeout(sgWhyTimers[x.guid]);   // several taps → one save
-  sgWhyTimers[x.guid] = setTimeout(() => { delete sgWhyTimers[x.guid]; if (sgMarkOf(x) === 'not_interested') sgSaveMark(x, sgMarkRec(x)); }, 800);
+  return '<div class="sg-why"><span>' + (rs.length ? 'เพราะ: ' + esc(rs.join(', ')) : 'ยังไม่ใส่เหตุผล') + '</span>' +
+    '<button class="fb" data-act="sgReasons" data-v="' + i + '">✎ เหตุผล</button></div>';
 }
 /* redraw one novel after a mark: its card + the top; anywhere else, the whole view */
 function sgRefresh(x) {
+  if (sgFrozen()) { if (x.guid !== sgHeld.x.guid) sgHeld.stale = true; return; }
+  x = sgLive(x);
   if (view !== 'suggest' || searchQ.trim() || !document.getElementById('sg-head')) { sgRerender(); return; }
   const j = sgItems(sgTab).indexOf(x), card = document.getElementById('sgc-' + sgList.indexOf(x));
   if (j < 0 || (sgHideMarked && sgMarkOf(x))) { if (card) card.remove(); }
   else if (card) card.outerHTML = sgCardHtml(x, j + 1);
   else { renderSuggest(); return; }
   sgDrawHead();
+}
+
+const SG_EASE = 'cubic-bezier(.16,1,.3,1)';   // = --pk-ease, for element.animate()
+const sgLive = x => sgList.find(y => y.guid === x.guid && y.tab === x.tab) || x;   // the same novel after a reload
+/* the card you just tapped 🙅 on: while its reasons popup is up, the list behind stays as it is */
+let sgHeld = null;   // { x, card, saved, stale }
+const sgFrozen = () => !!sgHeld && sgHeld.card.isConnected;
+/* the popup closed: the card leaves (or becomes a row) and the top catches up */
+function sgSettle() {
+  const h = sgHeld, x = sgLive(h.x), frozen = sgFrozen(), ease = { duration: 160, easing: SG_EASE };
+  sgHeld = null;
+  if (!frozen) { sgRerender(); return; }
+  const it = sgItems(sgTab);
+  sgParty = it.indexOf(x) >= 0 && it.every(sgMarkOf);
+  let next;
+  if (h.stale) renderSuggest();
+  else if (sgHideMarked) {
+    next = h.card.nextElementSibling || h.card.previousElementSibling;
+    h.card.inert = true;
+    sgFlip(sgDrawHead);
+    if (noMotion()) h.card.remove();
+    else {
+      h.card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-32px) scale(.96)' }], Object.assign({ delay: 60, fill: 'forwards' }, ease));
+      setTimeout(() => sgFlip(() => h.card.remove()), 220);
+    }
+  } else {
+    sgFlip(() => sgRefresh(x));
+    next = document.getElementById('sgc-' + sgList.indexOf(x));
+    if (next && !noMotion()) next.animate([{ opacity: 0 }, { opacity: 1 }], ease);
+  }
+  const b = next && next.querySelector('.sg-act.mk-not,.sg-why .fb');
+  if (b) b.focus({ preventScroll: true });
+}
+/* the other cards glide to their new place */
+function sgFlip(change) {
+  if (noMotion()) { change(); return; }
+  const cards = () => [...document.querySelectorAll('.sg-grid>.sg-card:not([inert])')];
+  const old = new Map(cards().map(e => [e.id, e.getBoundingClientRect()]));
+  change();
+  cards().forEach(e => {
+    e.getAnimations().forEach(a => { if (a.id === 'flip') a.cancel(); });
+    const o = old.get(e.id), r = e.getBoundingClientRect();
+    if (!o || r.top > innerHeight + 300 || r.bottom < -300 || (o.left === r.left && o.top === r.top)) return;
+    e.animate([{ transform: 'translate(' + (o.left - r.left) + 'px,' + (o.top - r.top) + 'px)' }, { transform: 'none' }], { id: 'flip', duration: 220, easing: SG_EASE });
+  });
 }
 
 /* 🙅 the reasons under a "not interested" novel in 🔍 results (tap to change them) */
@@ -3900,9 +3977,7 @@ Object.assign(ACT, {
   },
   sgMark: v => { const p = v.split('|'); sgMarkCard(sgList[p[0]], p[1]); },
   sgUndo: v => { if (sgList[v]) sgUnmark(sgList[v]); },
-  sgWhyOpen: v => { const x = sgList[v]; if (x) { sgOpenWhy(x); sgRefresh(x); } },
-  sgWhy: (v, el) => { if (sgList[v]) sgToggleWhy(sgList[v], el.dataset.r); },
-  sgWhyMore: v => sgOpenReasons(sgList[v])
+  sgReasons: v => sgOpenReasons(sgList[v])
 });
 
 /* ⚙️ what each list collects */
@@ -4024,39 +4099,66 @@ function sgRec(x, mark, reasons) {
   return mark ? { guid: x.guid, uid: x.uid, name: x.name, mark: mark, marked_at: new Date().toISOString(),
     reason: (reasons || []).join('|'), author: x.author || '', thumb: x.thumb || '', tab: x.tab || '' } : null;
 }
-/* save a mark (null = clear it): on screen at once, put back if the Sheet says no.
+/* save a mark (null = clear it): on screen at once, put back to what the Sheet last took if it says no.
+   One novel's saves go out one at a time, so the last one is what the Sheet keeps.
    → the script's answer, or null when it wasn't saved */
+const sgSaves = {};   // guid → { x, rec: on screen, ok: in the Sheet, tail, n, done }
 async function sgSaveMark(x, rec) {
-  const prev = sgMarkRec(x);
+  let q = sgSaves[x.guid];
+  if (!q || q.done) q = sgSaves[x.guid] = { ok: sgMarkRec(x), tail: Promise.resolve(), n: 0, done: 0 };
+  const n = ++q.n;
+  q.x = x; q.rec = rec;
   sgApplyLocalMark(x, rec);
   sgRefresh(x);
+  const sent = q.tail.then(() => gasPost({
+    action: 'sg_mark', guid: x.guid, uid: x.uid, name: x.name, mark: rec ? rec.mark : '',
+    reason: rec ? rec.reason : '', author: x.author || '', thumb: x.thumb || '', tab: x.tab || ''
+  }));
+  q.tail = sent.catch(() => {});
   try {
-    return (await gasPost({
-      action: 'sg_mark', guid: x.guid, uid: x.uid, name: x.name, mark: rec ? rec.mark : '',
-      reason: rec ? rec.reason : '', author: x.author || '', thumb: x.thumb || '', tab: x.tab || ''
-    })) || {};
+    const res = await sent;
+    q.ok = rec;
+    if (n === q.n) q.done = Date.now();
+    return res || {};
   } catch (e) {
-    sgApplyLocalMark(x, prev);
-    sgRefresh(x);
-    alert(saveErr('บันทึกไม่ได้: ', e));
+    if (n !== q.n) return null;   // a newer save of this novel is on its way: that one decides
+    q.done = Date.now();
+    q.rec = q.ok;
+    sgApplyLocalMark(x, q.ok);
+    if (sgHeld && sgHeld.x.guid === x.guid) {   // its popup is up (or about to be): away with it first
+      const stale = sgHeld.stale;
+      clearTimeout(sgHeld.timer);
+      sgHeld = null;
+      sgCloseReasons();
+      if (stale) sgRerender(); else sgRefresh(x);
+      await new Promise(r => setTimeout(r, 160));
+    } else sgRefresh(x);
+    const kept = rec && q.ok && rec.mark === q.ok.mark && rec.mark === 'not_interested';
+    alert(saveErr(kept ? 'มาร์กไม่สนใจแล้ว แต่บันทึกเหตุผลไม่ได้: ' : 'บันทึกไม่ได้: ', e));
     return null;
   }
 }
-/* 📖 / 🏁 / 🙅 on a card: a stamp, then the card shrinks to one row, then a toast with ↩ เลิกทำ */
+/* 📖 / 🏁 on a card: a stamp, then the card shrinks to one row, then a toast with ↩ เลิกทำ.
+   🙅: saved at once, a stamp, then the reasons popup; the card moves when that closes (sgSettle) */
 function sgMarkCard(x, k) {
-  if (!x || !isEditor() || sgMarkOf(x)) return;
-  const card = document.getElementById('sgc-' + sgList.indexOf(x));
+  const not = k === 'not_interested';
+  if (!x || !isEditor() || sgMarkOf(x) || (not && sgHeld)) return;
+  const card = document.getElementById('sgc-' + sgList.indexOf(x)), still = !card || noMotion();
+  if (!still) card.insertAdjacentHTML('beforeend', '<span class="sg-stamp ' + SG_MARKS[k].cls + '" aria-hidden="true">' + SG_MARKS[k].stamp + '</span>');
+  if (!still || (not && card)) card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  if (not && card) {
+    sgHeld = { x: x, card: card };
+    sgHeld.saved = sgSaveMark(x, sgRec(x, k));
+    sgHeld.timer = setTimeout(() => sgOpenReasons(x, card.querySelector('.sg-act.mk-not')), still ? 0 : 200);
+    return;
+  }
   const go = async () => {
     const it = sgItems(sgTab);
     sgParty = it.indexOf(x) >= 0 && it.filter(y => !sgMarkOf(y)).length === 1;
-    if (k === 'not_interested') sgOpenWhy(x);   // its reason chips open right on the card
     const res = await sgSaveMark(x, sgRec(x, k));
     if (res) sgMarked(x, k, res, []);
   };
-  if (!card || noMotion()) { go(); return; }
-  card.insertAdjacentHTML('beforeend', '<span class="sg-stamp ' + SG_MARKS[k].cls + '" aria-hidden="true">' + SG_MARKS[k].stamp + '</span>');
-  card.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  setTimeout(go, 520);
+  if (still) go(); else setTimeout(go, 520);
 }
 /* chips in 🔍 results and the reasons popup: tap the active one again → no mark */
 async function sgMarkItem(x, k, reasons) {
@@ -4087,8 +4189,10 @@ async function sgMarked(x, k, res, reasons) {
 async function sgUnmark(x) {
   const lib = sgLibUndo[x.guid];
   delete sgLibUndo[x.guid];
-  if (sgWhyOpen === x.guid) sgWhyOpen = '';
-  if (!await sgSaveMark(x, null)) { if (lib) sgLibUndo[x.guid] = lib; return; }
+  let saved;
+  const clear = () => { saved = sgSaveMark(x, null); };
+  if (sgMarkOf(x) === 'not_interested') sgFlip(clear); else clear();
+  if (!await saved) { if (lib) sgLibUndo[x.guid] = lib; return; }
   let msg = 'เลิกทำแล้ว';
   if (lib && lib.add) {
     const b = allBooks.find(b => String(b.url || '') === lib.add.url && sgNormName(b.title) === sgNormName(lib.add.title));
@@ -4105,64 +4209,101 @@ async function sgUnmark(x) {
 }
 
 /* ---- 🚫 "why not interested?" popup ---- */
-let sgRs = null;   // { x, sel:Set, adding, editing }
-function sgOpenReasons(x) {
-  if (!x || !isEditor()) return;
-  sgRs = { x: x, sel: new Set(sgReasonsOf(x)), adding: false, editing: false };
+let sgRs = null;   // { x, sel: Set, how: 'new' (card just marked) | 'edit' | 'mark' (🔍, not marked yet), view: '' | 'add' | 'del' }
+let sgRsTimer = null;
+function sgOpenReasons(x, cardBtn) {   // cardBtn: the 🙅 of a card that was just marked
+  if (!x || !isEditor() || sgRs || (sgHeld && !cardBtn)) return;
+  const how = cardBtn ? 'new' : sgMarkOf(x) === 'not_interested' ? 'edit' : 'mark';
+  sgRs = { x: x, sel: new Set(how === 'edit' ? sgReasonsOf(x) : []), how: how, view: '' };
   sgRs.sel.forEach(t => { if (sgReasons.indexOf(t) < 0) sgReasons.push(t); });   // a reason saved on another device
-  renderReasons();
+  renderReasons(true);
+  const bg = document.getElementById('reason-bg'), card = document.getElementById('reason-card');
+  const ev = window.event, btn = cardBtn || (ev && ev.target && ev.target.closest && ev.target.closest('button'));
+  clearTimeout(sgRsTimer);
+  bg.inert = false;
   popOpen('reason-bg', sgCloseReasons);
+  bg.classList.remove('closing');
+  document.getElementById('toast').classList.add('top');   // the last novel's ↩ stays reachable, off this popup's buttons
+  const r = btn && btn.getBoundingClientRect(), at = (v, max) => Math.max(0, Math.min(max, v)) + 'px';   // grow from the button
+  card.style.transformOrigin = r && r.width ? at(r.left + r.width / 2 - card.offsetLeft, card.offsetWidth) + ' ' + at(r.top + r.height / 2 - card.offsetTop, card.offsetHeight) : '';
+  card.focus({ preventScroll: true });
 }
-function sgCloseReasons() {
-  popClose('reason-bg');
-  sgRs = null;
-}
-function renderReasons() {
+/* picked = the reasons to save with a card's mark; closing any other way drops the picks */
+function sgCloseReasons(picked) {
   if (!sgRs) return;
-  const card = document.getElementById('reason-card');
-  const marked = sgMarkOf(sgRs.x) === 'not_interested';
-  const chips = sgReasons.map((t, i) => sgRs.editing
-    ? '<button class="rs-chip del" onclick="sgDeleteReason(' + i + ')" title="ลบเหตุผลนี้">' + esc(t) + ' <b>✕</b></button>'
-    : '<button class="rs-chip' + (sgRs.sel.has(t) ? ' on' : '') + '" onclick="sgToggleReason(' + i + ')">' + (sgRs.sel.has(t) ? '✓ ' : '') + esc(t) + '</button>'
-  ).join('');
-  const add = sgRs.adding
-    ? '<div class="rs-add"><input type="text" id="rs-new" maxlength="40" placeholder="พิมพ์เหตุผลใหม่…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sgAddReason();}">' +
-        '<button class="btn btn-primary btn-sm" onclick="sgAddReason()">เพิ่ม</button><button class="btn btn-ghost btn-sm" onclick="sgRs.adding=false;renderReasons()">ยกเลิก</button></div>'
-    : (sgRs.editing ? '' : '<button class="rs-chip rs-new" onclick="sgRs.adding=true;renderReasons();document.getElementById(\'rs-new\').focus()">＋ เพิ่มเหตุผลใหม่</button>');
-  card.innerHTML = popHead('🙅 ไม่สนใจเพราะ…', 'sgCloseReasons', 'reason-title') +
-    '<div class="rs-novel">' + esc(sgRs.x.name) + '</div>' +
-    '<div class="rs-hint">' + (sgRs.editing ? 'แตะเหตุผลที่ต้องการลบออกจากรายการ (เรื่องที่มาร์กไว้แล้วยังเก็บเหตุผลเดิม)' : 'เลือกได้หลายข้อ หรือไม่เลือกก็ได้') + '</div>' +
-    '<div class="rs-chips">' + (chips || '<span class="rs-hint">ยังไม่มีเหตุผล — กด ＋ เพิ่มเหตุผลใหม่</span>') + (sgRs.adding ? '' : add) + '</div>' +
-    (sgRs.adding ? add : '') +
-    '<div class="f-actions">' +
-      (sgRs.editing
-        ? '<button class="btn btn-primary" onclick="sgRs.editing=false;renderReasons()">เสร็จ</button>'
-        : '<button class="btn btn-primary" onclick="sgSaveReasons()">' + (marked ? 'บันทึกเหตุผล' : 'บันทึก') + '</button>' +
-          '<button class="btn btn-ghost" onclick="sgCloseReasons()">ยกเลิก</button>') +
-      (sgRs.editing || !sgReasons.length ? '' : '<button class="sg-link rs-manage" onclick="sgRs.editing=true;sgRs.adding=false;renderReasons()">✎ จัดการรายการ</button>') +
-    '</div>';
+  const x = sgRs.x, bg = document.getElementById('reason-bg'), ev = window.event;
+  sgRs = null;
+  if (!(ev && ev.key === 'Escape')) bg.classList.add('closing');   // Esc: gone at once
+  clearTimeout(sgRsTimer);
+  sgRsTimer = setTimeout(() => bg.classList.remove('closing'), 150);
+  popClose('reason-bg');
+  bg.inert = true;
+  if (!sgHeld) return;
+  picked = picked || [];
+  const saved = picked.length ? sgSaveMark(x, sgRec(x, 'not_interested', picked)) : sgHeld.saved;
+  sgSettle();
+  const t = setTimeout(() => sgMarked(x, 'not_interested', { reason_saved: true }, picked), noMotion() ? 0 : 140);
+  saved.then(res => {
+    if (!res) { clearTimeout(t); document.getElementById('toast').classList.remove('show', 'act'); }
+    else if (picked.length && !res.reason_saved) sgMarked(x, 'not_interested', res, picked);   // an old Code.gs: says so
+  });
 }
-function sgToggleReason(i) {
-  const t = sgReasons[i];
-  if (!sgRs || t == null) return;
-  if (sgRs.sel.has(t)) sgRs.sel.delete(t); else sgRs.sel.add(t);
-  renderReasons();
+const sgSaveLabel = () => 'บันทึก' + (sgRs.sel.size ? ' ' + sgRs.sel.size + ' ข้อ' : '');
+/* fx: true = just opened (the chips come in one by one) · a reason = that chip was just added */
+function renderReasons(fx) {
+  if (!sgRs) return;
+  const card = document.getElementById('reason-card'), how = sgRs.how, add = sgRs.view === 'add', del = sgRs.view === 'del';
+  const list = del ? sgReasons : [...new Set(sgReasons.concat([...sgRs.sel]))];
+  const chips = list.map((t, i) => '<button class="rs-chip' + (del ? ' del' : t === fx ? ' added' : '') + '" style="--i:' + i + '" data-r="' + esc(t) + '" ' +
+    (del ? 'onclick="sgDeleteReason(this.dataset.r)" title="ลบเหตุผลนี้"' : 'onclick="sgToggleReason(this)" aria-pressed="' + sgRs.sel.has(t) + '"') +
+    '><i aria-hidden="true"></i><span>' + esc(t) + '</span></button>').join('');
+  card.innerHTML = popHead(how === 'edit' ? '✎ แก้เหตุผลที่ไม่สนใจ' : '🙅 ไม่สนใจเพราะ…', 'sgCloseReasons', 'reason-title') +
+    '<div class="rs-novel">' + esc(sgRs.x.name) + '</div>' +
+    '<div class="rs-hint">' + (del ? 'แตะเหตุผลที่ต้องการลบออกจากรายการ (เรื่องที่มาร์กไว้แล้วยังเก็บเหตุผลเดิม)'
+      : how === 'new' ? 'มาร์กแล้ว ✓ เลือกเหตุผลได้หลายข้อ หรือข้ามก็ได้'
+      : how === 'edit' ? 'เลือกได้หลายข้อ หรือเอาออกหมดก็ได้' : 'เลือกเหตุผลได้หลายข้อ แล้วกดบันทึกเพื่อมาร์ก') + '</div>' +
+    '<div class="rs-chips' + (fx === true ? ' enter' : '') + '">' + (chips || '<div class="rs-hint" style="--i:0">ยังไม่มีเหตุผล กด ＋ เพิ่มเหตุผลใหม่</div>') +
+      (add || del ? '' : '<button class="rs-chip rs-new" style="--i:' + list.length + '" onclick="sgReasonView(\'add\')"><span>＋ เพิ่มเหตุผลใหม่</span></button>') + '</div>' +
+    (add ? '<div class="rs-add"><input type="text" id="rs-new" maxlength="40" placeholder="พิมพ์เหตุผลใหม่…" aria-label="เหตุผลใหม่" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sgAddReason();}">' +
+      '<button class="btn btn-primary btn-sm" onclick="sgAddReason()">เพิ่ม</button><button class="btn btn-ghost btn-sm" onclick="sgReasonView(\'\')">ยกเลิก</button></div>' : '') +
+    (del || !sgReasons.length ? '' : '<button class="sg-link rs-manage" onclick="sgReasonView(\'del\')">✎ จัดการรายการ</button>') +
+    '<div class="pop-foot">' + (del ? '<button class="btn btn-primary" onclick="sgReasonView(\'\')">เสร็จ</button>'
+      : '<button class="btn btn-ghost" onclick="sgCloseReasons()">' + (how === 'new' ? 'ข้าม' : 'ยกเลิก') + '</button>' +
+        '<button class="btn btn-primary" onclick="sgSaveReasons()"><span class="rs-lbl"><span>' + sgSaveLabel() + '</span></span></button>') + '</div>';
+  const to = add ? document.getElementById('rs-new') : [...card.querySelectorAll('.rs-chip')].find(b => b.dataset.r === fx);
+  if (to) to.focus(); else card.focus({ preventScroll: true });   // the button you used was redrawn
+}
+function sgReasonView(v) { if (sgRs) { sgRs.view = v; renderReasons(); } }
+function sgToggleReason(chip) {   // only this chip and the save label change
+  if (!sgRs) return;
+  const t = chip.dataset.r, on = !sgRs.sel.has(t);
+  if (on) sgRs.sel.add(t); else sgRs.sel.delete(t);
+  chip.setAttribute('aria-pressed', on);
+  const box = document.querySelector('#reason-card .rs-lbl');
+  [...box.children].slice(0, -1).forEach(s => s.remove());   // fast taps: one old label at most
+  const was = box.firstElementChild, now = document.createElement('span');
+  now.textContent = sgSaveLabel();
+  box.append(now);
+  if (noMotion()) { was.remove(); return; }
+  was.setAttribute('aria-hidden', 'true');
+  was.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 100, easing: SG_EASE, fill: 'forwards' }).onfinish = () => was.remove();
+  now.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: SG_EASE });
 }
 function sgAddReason() {
+  if (!sgRs) return;
   const inp = document.getElementById('rs-new');
   const t = (inp && inp.value || '').replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) { if (inp) inp.focus(); return; }
   if (sgReasons.indexOf(t) < 0) sgSetReasonList(sgReasons.concat([t]));
   sgRs.sel.add(t);
-  sgRs.adding = false;
-  renderReasons();
+  sgRs.view = '';
+  renderReasons(t);
 }
-function sgDeleteReason(i) {
-  const t = sgReasons[i];
-  if (t == null) return;
+function sgDeleteReason(t) {
+  if (!sgRs) return;
   sgRs.sel.delete(t);
-  sgSetReasonList(sgReasons.filter((_, j) => j !== i));
-  if (!sgReasons.length) sgRs.editing = false;
+  sgSetReasonList(sgReasons.filter(r => r !== t));
+  if (!sgReasons.length) sgRs.view = '';
   renderReasons();
 }
 /* fromServer = just loaded from the Sheet (don't send it back) */
@@ -4175,10 +4316,11 @@ function sgSetReasonList(list, fromServer) {
 }
 function sgSaveReasons() {
   if (!sgRs) return;
-  const x = sgRs.x;
-  const picked = sgReasons.filter(t => sgRs.sel.has(t)).concat([...sgRs.sel].filter(t => sgReasons.indexOf(t) < 0));
-  sgCloseReasons();
-  sgMarkItem(x, 'not_interested', picked);
+  const x = sgRs.x, sel = sgRs.sel, how = sgRs.how, old = sgReasonsOf(x);
+  const picked = sgReasons.filter(t => sel.has(t)).concat([...sel].filter(t => sgReasons.indexOf(t) < 0));
+  sgCloseReasons(picked);
+  if (how === 'new' || (how === 'edit' && old.length === sel.size && old.every(t => sel.has(t)))) return;   // saved above · nothing changed
+  sgFlip(() => { sgMarkItem(x, 'not_interested', picked); });
 }
 
 /* 📖 / 🏁 → add to the main library (or change the status of the copy already there).
