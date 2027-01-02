@@ -2161,7 +2161,7 @@ body:not(.editor) .tabs-seg.pk-tabs{--n:2 !important;}   /* 🔔 💡 🔖 are h
         <input type="url" inputmode="url" autocomplete="off" id="f-url" placeholder="วางลิงก์ Wattpad / ReadAWrite / MEB" oninput="formDupHint();niUrlChanged()" onpaste="setTimeout(()=>niUrlChanged(true))">
         <button type="button" class="btn btn-ghost btn-sm" onclick="pasteUrl()" title="วางลิงก์ที่คัดลอก">📋 วาง</button>
       </div>
-      <div class="f-note" id="f-urlhint">ลิงก์ Wattpad หรือ ReadAWrite: แอปเติมชื่อ ปก เรื่องย่อ แท็กให้ (หน้าเรื่องหรือลิงก์ตอนก็ได้)</div>
+      <div class="f-note" id="f-urlhint">วางลิงก์แล้วแอปเติมชื่อ ปก เรื่องย่อ แท็กให้ (Wattpad / ReadAWrite: ลิงก์ตอนก็ได้)</div>
       <div class="f-fetch" id="f-fetch" aria-live="polite"></div>
     </div>
     <div class="f-row"><label id="f-src-l">ที่มา</label><div class="src-seg" id="f-src-seg" role="radiogroup" aria-labelledby="f-src-l"></div>
@@ -6031,6 +6031,7 @@ function todayYMD() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
+const mebId = u => (String(u || '').match(/mebmarket\.com\/(?:ebook-|[^#]*[?&]book_id=)(\d+)/i) || [])[1] || '';
 /* ⚠️ Same novel already in the library? Same link, the same ReadAWrite novel id,
    or (almost) the same title — the rule used for 💡 suggestions too. */
 function libDupOf(title, url, exceptRow) {
@@ -6038,10 +6039,11 @@ function libDupOf(title, url, exceptRow) {
   const u = String(url || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
   const id = (u.match(/readawrite\.com\/a\/([0-9a-z]{5,})/) || [])[1];
   const wid = (u.match(/wattpad\.com\/story\/(\d+)/) || [])[1];   // the same Wattpad story
+  const mid = mebId(url);   // the same MEB book (its id can be in the ?…, which u drops)
   return allBooks.find(b => {
     if (exceptRow != null && b.row === exceptRow) return false;
     const bu = String(b.url || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
-    if (u && bu && bu === u) return true;
+    if (mid ? mebId(b.url) === mid : u && bu && bu === u) return true;
     if (id && bu.indexOf('/a/' + id) >= 0) return true;
     if (wid && (bu.match(/wattpad\.com\/story\/(\d+)/) || [])[1] === wid) return true;
     const bn = sgNormName(b.title);
@@ -7987,7 +7989,23 @@ function niLink(u) {
   if (WP_PART.test(u)) return { site: 'wattpad', kind: 'part' };
   if (/(^|[\/.])w\.tt\//i.test(u)) return { site: 'wattpad', kind: 'short' };
   if (/wattpad\.com/i.test(u)) return { site: 'wattpad', kind: 'other' };
-  return niIsRw(u) ? { site: 'raw' } : null;
+  return niIsRw(u) ? { site: 'raw' } : mebId(u) ? { site: 'meb' } : null;
+}
+const NI_SITE = { raw: 'ReadAWrite', wattpad: 'Wattpad', meb: 'MEB' };
+/* a MEB name without its volume and labels: "อ่านฟรี ชื่อเรื่อง เล่ม 1", "SET ชื่อเรื่อง (ชุด 2 เล่มจบ)", "ชื่อเรื่อง [Mpreg]" → "ชื่อเรื่อง" */
+function mebClean(name) {
+  const cut = [];
+  let t = String(name || '').trim(), was;
+  const off = (re) => { const m = t.match(re), r = m && t.replace(re, '').trim(); if (r) { cut.push(m[0].trim()); t = r; } };
+  off(/^อ่านฟรี\s+/);
+  off(/^SET\s+/);
+  do {
+    was = t;
+    off(/\s*[([](?:[^()[\]]*(?:เล่ม|ตอนพิเศษ)[^()[\]]*|\s*(?:mpreg|ท้องได้|จบ|จบแล้ว|e-?book)\s*)[)\]]$/i);
+    off(/\s+mpreg$/i);
+    off(/\s*เล่ม\s*(?:ที่\s*)?[\d๐-๙]+(?:\s*[-–]\s*[\d๐-๙]+)?(?:\s*จบ)?$/);
+  } while (t !== was);
+  return { t: t, cut: cut.join(' · ') };
 }
 const NI_KIND = { story: 'หน้าเรื่อง', part: 'ลิงก์ตอน', short: 'ลิงก์ย่อ', other: 'ลิงก์อื่น' };
 function setFormSrc(v, how) {   // how: 'user' (tapped), 'auto' (from the link), or nothing (the form opened)
@@ -8033,13 +8051,13 @@ function niErr(em, title, text, retry) {
 async function niFetch(url) {
   if (!isEditor()) return;
   niLast = url;
-  const el = document.getElementById('f-fetch'), wp = (niLink(url) || {}).site === 'wattpad';
+  const el = document.getElementById('f-fetch'), site = (niLink(url) || {}).site || 'raw', wp = site === 'wattpad';
   if (wp) el.innerHTML = '<div class="tk-load"><span class="flipbook" aria-hidden="true"><i></i><i></i><i></i></span><div><b>กำลังเปิดหน้า Wattpad…</b><br>พิมพ์ช่องอื่นไปก่อนได้เลย</div></div>';
   else {
     const id = ((url.match(/readawrite\.com\/a\/([0-9a-z]{6,})/i) || [])[1] || '').toLowerCase();
     const sg = id && sgList.find(x => [x.guid, x.uid].some(g => g && String(g).toLowerCase() === id));
     if (sg) niApply({ name: sg.name, synopsis: sg.syn, image: sg.thumb, author: sg.author, category: sg.cat, chapters: sg.ch, end: !!sg.end, tags: sg.tags }, true);
-    el.innerHTML = (sg ? niSummaryHtml() + '<br>' : '') + '<span class="ni-spin"></span> กำลังอ่านข้อมูลจาก ReadAWrite…';
+    el.innerHTML = (sg ? niSummaryHtml() + '<br>' : '') + '<span class="ni-spin"></span> กำลังอ่านข้อมูลจาก ' + NI_SITE[site] + '…';
   }
   try {
     if (wp && !navigator.onLine) throw new Error('offline');
@@ -8054,6 +8072,11 @@ async function niFetch(url) {
         : /ไม่พบเรื่องนี้/.test(m) ? niErr('🙈', 'ไม่พบเรื่องนี้บน Wattpad', 'อาจถูกลบ ตั้งเป็นส่วนตัว หรือลิงก์ไม่ครบ · พิมพ์ข้อมูลเองได้เลย', true)
         : m === 'offline' || /^เชื่อมต่อ Google ไม่ได้/.test(m) ? niErr('📶', 'ยังต่ออินเทอร์เน็ตไม่ได้', 'ที่พิมพ์ไว้ยังอยู่ครบ ต่อเน็ตแล้วกดลองใหม่', true)
         : niErr('⚠️', 'ดึงข้อมูลจาก Wattpad ไม่ได้', esc(m) + ' · พิมพ์ข้อมูลเองได้เลย', true);
+      return;
+    }
+    if (site === 'meb') {
+      el.innerHTML = '<span class="f-note">' + (/เฉพาะลิงก์ ReadAWrite|unknown action/i.test(m) ? '🛠️ อัปเดต Code.gs ก่อน แล้วแอปจะดึงข้อมูลจาก MEB ได้ (🔑 › คัดลอก Code.gs › วางทับแล้ว Deploy ใหม่)' : '⚠️ ' + esc(m || 'อ่านข้อมูลไม่ได้') + ' · พิมพ์ข้อมูลเองได้เลย') +
+        '</span> <button type="button" class="sg-link" data-act="niGo">↻ ลองใหม่</button>';
       return;
     }
     if (/unknown action/i.test(m)) {
@@ -8071,12 +8094,18 @@ async function niFetch(url) {
 const NI_IDS = { title: 'f-title', summary: 'f-summary', prog: 'f-progress' };
 function niApply(info, fromSuggest) {
   if (!info) return;
-  const wp = info.site === 'wattpad';
-  if (wp) { const ct = wpClean(info.name); info = Object.assign({}, info, { name: ct.t, cut: ct.cut }); }
-  niInfo = Object.assign({}, wp ? {} : niInfo || {}, Object.fromEntries(Object.entries(info).filter(([k, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length))));
+  const wp = info.site === 'wattpad', meb = info.site === 'meb';
+  const fresh = !!info.site || !!(niInfo && niInfo.site);   // another site's link: don't mix in the last one's details
+  if (fresh && niInfo && niInfo.url !== info.url) {   // …nor its tags
+    Object.keys(niAuto).filter(k => k.indexOf('tag:') === 0).forEach(k => { if (niAuto[k] === 1) formTags.delete(k.slice(4)); delete niAuto[k]; });
+    niTagList = []; renderTagPicker();
+  }
+  if (wp || meb) { const ct = (wp ? wpClean : mebClean)(info.name); info = Object.assign({}, info, { name: ct.t, cut: ct.cut }); }
+  niInfo = Object.assign({}, fresh ? {} : niInfo || {}, Object.fromEntries(Object.entries(info).filter(([k, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length))));
   const filled = [], skip = [];
   const put = (key, val) => {
     const inp = document.getElementById(NI_IDS[key]);
+    if (meb && !val && inp && niAuto[key] && inp.value === niAuto[key]) { inp.value = ''; delete niAuto[key]; }   // the last link's text, not this 18+ book's
     if (!val || !inp) return;
     if (!inp.value.trim() || inp.value === niAuto[key]) { if (inp.value !== val) { inp.value = val; } niAuto[key] = val; filled.push(key); }
     else skip.push(key);
@@ -8091,7 +8120,7 @@ function niApply(info, fromSuggest) {
     const prev = document.getElementById('f-cover-prev');
     prev.src = info.image; prev.style.display = 'block';
     prev.onerror = () => { prev.style.display = 'none'; if (formCover === niAuto.cover) formCover = ''; };
-    document.getElementById('f-cover-note').innerHTML = '🖼️ ใช้ปกจาก ' + (wp ? 'Wattpad' : 'ReadAWrite') + ' · <button type="button" class="sg-link" onclick="niNoCover()">ไม่ใช้รูปนี้</button> (หรือเลือกรูปเองด้านบน)';
+    document.getElementById('f-cover-note').innerHTML = '🖼️ ใช้ปกจาก ' + NI_SITE[info.site || 'raw'] + ' · <button type="button" class="sg-link" onclick="niNoCover()">ไม่ใช้รูปนี้</button> (หรือเลือกรูปเองด้านบน)';
     filled.push('cover');
   } else if (info.image) skip.push('cover');
   // 🏷️ tags: the ones you already use are ticked for you, the rest are offered (Wattpad: only the rest)
@@ -8103,11 +8132,11 @@ function niApply(info, fromSuggest) {
       const own = mine.find(m => sgNormName(m) === sgNormName(t));
       const use = own || t;
       if (niTagList.indexOf(use) < 0 && !(wp && own)) niTagList.push(use);
-      if (own && !niAuto['tag:' + own]) { formTags.add(own); niAuto['tag:' + own] = 1; if (filled.indexOf('tags') < 0) filled.push('tags'); }
+      if (own && !niAuto['tag:' + own]) { niAuto['tag:' + own] = formTags.has(own) ? 2 : 1; formTags.add(own); if (filled.indexOf('tags') < 0) filled.push('tags'); }
     });
     renderTagPicker();
   }
-  niAuto.filled = [...new Set((wp ? [] : niAuto.filled || []).concat(filled))];
+  niAuto.filled = [...new Set((fresh ? [] : niAuto.filled || []).concat(filled))];
   niAuto.skip = skip;
   niAuto.fromSuggest = fromSuggest;
   document.getElementById('f-fetch').innerHTML = niSummaryHtml();
@@ -8133,7 +8162,9 @@ function niSummaryHtml() {
   const meta = [i.author ? '✍️ ' + esc(i.author) : '', i.category ? '📚 ' + esc(i.category) : '', i.chapters ? esc(String(i.chapters)) + ' ตอน' : '',
     i.end === true ? '✅ จบแล้ว' : i.end === false ? '⏳ ยังไม่จบ' : ''].filter(Boolean).join(' · ');
   return '<div class="ni-ok">✨ ' + (got.length ? 'เติมให้แล้ว: ' + got.join(' · ') : 'อ่านข้อมูลแล้ว (ช่องที่คุณพิมพ์เองไม่ถูกแทนที่)') + '</div>' +
-    (meta ? '<div class="ni-meta">' + meta + '</div>' : '');
+    (meta ? '<div class="ni-meta">' + meta + '</div>' : '') +
+    (i.cut && (niAuto.filled || []).indexOf('title') >= 0 ? '<div class="f-note">✂️ ตัด “' + esc(i.cut) + '” ออกจากชื่อให้</div>' : '') +
+    (i.locked ? '<div class="f-note">🔞 MEB ไม่เปิดเรื่องย่อและแท็กของเล่มนี้ถ้าไม่ล็อกอิน · พิมพ์เองได้เลย</div>' : '');
 }
 /* ✨ จาก Wattpad on a box the link filled (until you change it), ✍️ on one it left alone */
 function niMarks() {
@@ -8160,7 +8191,7 @@ function niRenderTags() {
   const el = document.getElementById('f-rwtags');
   if (!el) return;
   const wp = !!niInfo && niInfo.site === 'wattpad', list = wp && !niTagMore ? niTagList.slice(0, 8) : niTagList;   // Wattpad: 8, then "อีก N แท็ก"
-  el.innerHTML = !niTagList.length ? '' : '<div class="ni-tl">' + (wp ? '🏷️ แท็กจาก Wattpad (ไม่ได้ติ๊กให้) · แตะเพื่อเพิ่ม' : 'แท็กจาก ReadAWrite — แตะเพื่อเพิ่ม/เอาออก') + '</div>' + list.map((t, i) =>
+  el.innerHTML = !niTagList.length ? '' : '<div class="ni-tl">' + (wp ? '🏷️ แท็กจาก Wattpad (ไม่ได้ติ๊กให้) · แตะเพื่อเพิ่ม' : 'แท็กจาก ' + NI_SITE[(niInfo && niInfo.site) || 'raw'] + ' — แตะเพื่อเพิ่ม/เอาออก') + '</div>' + list.map((t, i) =>
     '<button type="button" class="tagpick ni-tag' + (wp ? ' wpt' : '') + (formTags.has(t) ? ' active' : '') + '" aria-pressed="' + formTags.has(t) + '" onclick="niTag(' + i + ')">' + (formTags.has(t) ? '✓ ' : '＋ ') + esc(t) + '</button>').join('') +
     (list.length < niTagList.length ? '<button type="button" class="tagpick" data-act="niTagMore">อีก ' + (niTagList.length - list.length) + ' แท็ก</button>' : '');
   niMarks();

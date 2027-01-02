@@ -3,7 +3,7 @@
  * Everything the app needs, in one file: library (add / edit / delete, reading
  * status, date added, date finished), cover upload, 🔔 reminders + push,
  * 💡 suggestions, 🔖 bookmarks, 💾 backup / restore, 🏷️ tag tools, ☑️ bulk edits,
- * ✨ filling the add form from a ReadAWrite or Wattpad link.
+ * ✨ filling the add form from a ReadAWrite, Wattpad or MEB link.
  *
  * HOW TO INSTALL
  *  1. In the app: 🔑 → "📋 คัดลอก Code.gs".
@@ -1256,7 +1256,8 @@ function novelInfoRouter_(action, d) {
   if (action !== 'novel_info') return null;
   const url = String(d.url || '').trim();
   if (/wattpad\.com|(^|[\/.])w\.tt\//i.test(url)) return json_(wpNovelInfo_(url));
-  if (!/readawrite\.com/i.test(url)) return json_({ ok: false, error: 'ตอนนี้ดึงข้อมูลได้เฉพาะลิงก์ ReadAWrite และ Wattpad' });
+  if (/mebmarket\.com/i.test(url)) return json_(mebNovelInfo_(url));
+  if (!/readawrite\.com/i.test(url)) return json_({ ok: false, error: 'ตอนนี้ดึงข้อมูลได้เฉพาะลิงก์ ReadAWrite, Wattpad และ MEB' });
   const src = {};
   let id = (url.match(/readawrite\.com\/a\/([0-9a-z]{6,})/i) || [])[1] || '';
   if (!id) {   // a chapter link → the novel's own page
@@ -1297,6 +1298,28 @@ function novelInfoRouter_(action, d) {
   } catch (e) { src.api = 'error: ' + (e && e.message ? e.message : e); }
   if (!info.name) return json_({ ok: false, error: 'ReadAWrite ไม่ให้อ่านหน้านี้ตอนนี้ (' + src.page + ') — ลองใหม่อีกครั้งภายหลัง', src: src });
   return json_({ ok: true, info: info, src: src });
+}
+
+// ---------------- 📗 MEB (the book's public page, no login) ----------------
+// …/ebook-123-… or …book_id=123 → the book's name, cover, synopsis, tags and writer.
+// An 18+ book shows only its name and cover without a login: locked = true.
+function mebNovelInfo_(url) {
+  const id = (url.match(/(?:\/ebook-|[?&]book_id=)(\d+)/i) || [])[1];
+  if (!id) return { ok: false, error: 'ลิงก์ MEB นี้ไม่ใช่หน้าหนังสือ' };
+  const page = 'https://www.mebmarket.com/ebook-' + id + '-';
+  const res = ltFetch_([page])[0], code = res ? res.getResponseCode() : 'error';
+  const html = code === 200 ? res.getContentText('UTF-8') : '';
+  // "ชื่อเรื่อง เล่ม 1:: e-book นิยาย โดย นามปากกา"
+  const t = ltDecode_((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').match(/^(.+?)\s*::\s*e-?book(?:.*?\sโดย\s+(.*))?/i);
+  if (!t) return { ok: false, error: 'MEB ไม่ให้อ่านหน้านี้ตอนนี้ (' + code + ')' };
+  const syn = html.match(/id=["']description_listing["'][^>]*>([\s\S]*?)<\/div>/i);
+  const tags = html.match(/id=["']wrap_genre_tag["'][^>]*>([\s\S]*?)<\/div>/i);
+  return { ok: true, info: {
+    site: 'meb', url: page, id: id, name: t[1], author: t[2] || '',
+    image: 'https://cdn-local.mebmarket.com/meb/server1/' + id + '/Thumbnail/large.gif',
+    synopsis: syn ? niText_(syn[1].replace(/<br\s*\/?>\s*\n/gi, '\n')).slice(0, 4000) : '',
+    tags: tags ? niTags_(tags[1]) : [], locked: !syn
+  } };
 }
 
 // ---------------- 🧡 Wattpad (its public API, no login) ----------------
